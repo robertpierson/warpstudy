@@ -6,7 +6,12 @@ import { tape, wake } from './audio.ts';
 import { btn, h } from './ui/dom.ts';
 import { menu } from './ui/menu.ts';
 import { plugNotes } from './ui/notes.ts';
+import { plugPhoto } from './ui/photo.ts';
 import { openLink, plugFriends, record } from './ui/friends.ts';
+import { plugMore } from './ui/more.ts';
+import { study } from './ui/study.ts';
+import { plugPages } from './ui/pages.ts';
+import { plugLive } from './ui/live.ts';
 import { plugHangar } from './ui/hangar.ts';
 import { plugSeason } from './ui/season.ts';
 import { T } from './i18n.ts';
@@ -20,9 +25,9 @@ function saveBar() {
   if (S.ask !== null) return; const bar = h('div', { class: 'savebar', role: 'region', 'aria-label': T('Saving') }), pick = (v: boolean) => { S.ask = v; flush(); bar.remove(); };
   bar.append(h('span', null, T('Save your ships and progress on this device? No tracking, no ads.')), h('div', { class: 'row' }, btn(T('Save my progress'), () => pick(true)), btn(T('Don\'t save'), () => pick(false)))); document.body.append(bar);
 }
-plugNotes(); plugFriends(); plugHangar(); plugSeason();
+plugNotes(); plugPhoto(); plugMore(); plugFriends(); plugLive(); plugHangar(); plugSeason(); plugPages();
 /** Hidden pages and shared links live after the #, so the site stays plain files. */
-async function route() { const h = location.hash.slice(1); if (h === 'maker') (await import('./ui/maker.ts')).maker(); else if (h === 'record') record(); else if (h.startsWith('r=')) { await openLink(h.slice(2)); history.replaceState({ in: true }, '', location.pathname + location.search); } else if (screen === 'menu' || !h) menu(); }
+async function route() { const h = location.hash.slice(1); if (h === 'maker') (await import('./ui/maker.ts')).maker(); else if (h === 'record') record(); else if (h === 'test') study(); else if (h.startsWith('r=')) { await openLink(h.slice(2)); history.replaceState({ in: true }, '', location.pathname + location.search); } else if (screen === 'menu' || !h) menu(); }
 addEventListener('hashchange', route);
 menu(); if (location.hash.length > 1) void route(); saveBar(); void keep;
 

@@ -34,13 +34,13 @@ export function lobby(trip: Trip) {
   const el = h('main', { class: 'page', style: 'max-width:760px' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, trip.title)),
     h('div', { class: 'panel col' }, h('div', { class: 'row' }, img(shipPic(S.eq, 96, 56, false, true), 'pix', 144, 84), h('div', { class: 'grow' }, best, info)), h('div', { class: 'row' }, btn(T('Launch'), start, 'main big grow'), btn(T('See the lesson again'), () => lesson(trip), 'ghost'))),
     trip.runs.length > 0 && h('div', { class: 'panel col', style: 'gap:.4rem' }, h('h2', null, T('Flying against')), trip.runs.map((r) => h('div', { class: 'row' }, img(shipPic(r.eq, 66, 38), 'pix', 66, 38), h('b', null, r.name), h('span', { class: 'tag' }, T('recorded')), r.own && h('span', { class: 'tag' }, T('own clock'))))),
+    extraLobby.friends?.(trip),
     h('div', { class: 'panel col', style: 'gap:1.1rem' },
       !hosted && pickRow(T('How long'), [['q', T('Quick flight')], ['f', T('Full race')]], () => (trip.quick ? 'q' : 'f'), (v) => { trip.quick = S.set.quick = v === 'q'; refresh(); }),
-      hosted ? h('p', null, T('Same questions as your friend: {d}.', { d: T(DIFFICULTY[hosted.diff].name) })) : pickRow<Difficulty>(T('Difficulty'), (Object.keys(DIFFICULTY) as Difficulty[]).map((d) => [d, T(DIFFICULTY[d].name)]), () => chosen.diff, (d) => { chosen.diff = S.set.diff = d; refresh(); }, () => ({ easy: T('Mostly remembering. Coins x1.'), medium: T('Use it somewhere new. Coins x1.5.'), hard: T('Mix two ideas. Coins x2.') })[chosen.diff]),
+      hosted ? h('p', null, trip.from || trip.runs.length ? T('Same questions as your friend: {d}.', { d: T(DIFFICULTY[hosted.diff].name) }) : T('Everyone gets the same questions: {d}.', { d: T(DIFFICULTY[hosted.diff].name) })) : pickRow<Difficulty>(T('Difficulty'), (Object.keys(DIFFICULTY) as Difficulty[]).map((d) => [d, T(DIFFICULTY[d].name)]), () => chosen.diff, (d) => { chosen.diff = S.set.diff = d; refresh(); }, () => ({ easy: T('Mostly remembering. Coins x1.'), medium: T('Use it somewhere new. Coins x1.5.'), hard: T('Mix two ideas. Coins x2.') })[chosen.diff]),
       pickRow<ClockSetting>(T('Clock'), CLOCKS.map(([v, t]) => [v, T(t)]), () => S.set.clock, (v) => { S.set.clock = v; }, () => T('Speed never scores. When time runs out you just get a clue.')),
       h('label', { class: 'row', style: 'min-height:48px;flex-wrap:nowrap' }, h('input', { type: 'checkbox', checked: S.set.ready, onchange: (e: Event) => { S.set.ready = (e.target as HTMLInputElement).checked; keep(); } }), T('Start each clock when I press Ready')),
-      !hosted && pickRow<Learner>(T('My level'), LEARNERS.map((l) => [l.id, T(l.name)]), () => S.set.learner, (v) => { S.set.learner = v; refresh(); }, () => T('Sets the clocks, the number of questions and how much gets read to you.'))),
-    extraLobby.friends?.(trip));
+      !hosted && pickRow<Learner>(T('My level'), LEARNERS.map((l) => [l.id, T(l.name)]), () => S.set.learner, (v) => { S.set.learner = v; refresh(); }, () => T('Sets the clocks, the number of questions and how much gets read to you.'))));
   refresh(); show('lobby', el, { scene: 'town', tune: 'town', title: trip.title });
 }
 export const shownBest = (plain: number, n: number) => Math.round(plain * Math.max(1, 10 / n));

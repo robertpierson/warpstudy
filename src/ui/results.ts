@@ -1,6 +1,6 @@
 import { bannerPic, coinPic, img, screen, shipPic, show, stage } from '../app.ts';
 import { flyCoins } from './pieces.ts';
-import { btn, h, math, rich, say, spoken, toast } from './dom.ts';
+import { btn, fill, h, math, rich, say, spoken, toast } from './dom.ts';
 import { T } from '../i18n.ts';
 import { S } from '../save.ts';
 import { DIFFICULTY, zoneIndex, zoneSaid } from '../tuning.ts';
@@ -12,15 +12,17 @@ import { topicById } from '../topics/index.ts';
 import { quizOnce } from './lesson.ts';
 import { flyTwins, lobby } from './lobby.ts';
 import { menu } from './menu.ts';
+import { studyAfter } from './study.ts';
 import type { RaceCtl } from '../racectl.ts';
 import { fx, music } from '../audio.ts';
 import { after, onFrame } from '../time.ts';
 void math;
-export const extraResults: { share?: (ctl: RaceCtl, trip: Trip, out: Settled) => HTMLElement | null } = {};
+export const extraResults: { share?: (ctl: RaceCtl, trip: Trip, out: Settled) => HTMLElement | null; redraw?: () => void } = {};
 /** After the beams: the "after" question, then the results. */
 export function finish(ctl: RaceCtl, trip: Trip) {
   const out = settle(ctl, trip); if (trip.again) return results(ctl, trip, out);
-  trip.room ??= newRoom(); const s = ctl.s, runs = [...trip.runs, out.run].slice(-7); remember({ id: trip.room, topic: trip.topic, title: trip.title, when: Date.now(), n: ctl.total, diff: s.diff, learner: s.learner, clock: s.hostClock ?? s.clock, quick: s.quick, seed: s.seed, order: s.order.map((q) => q.id), worm: s.worm?.id, runs, mine: runs.length - 1, ...(topicById(trip.topic) ? {} : { deck: trip.deck }), looked: trip.deck.looked, from: trip.from });
+  trip.room ??= newRoom(); const s = ctl.s, runs = [...trip.runs, ...ctl.runners.filter((r) => r.now && r.run!.d.length >= ctl.total && !trip.runs.some((x) => x.name === r.name)).map((r) => r.run!), out.run].slice(-7); remember({ id: trip.room, topic: trip.topic, title: trip.title, when: Date.now(), n: ctl.total, diff: s.diff, learner: s.learner, clock: s.hostClock ?? s.clock, quick: s.quick, seed: s.seed, order: s.order.map((q) => q.id), worm: s.worm?.id, runs, mine: runs.length - 1, ...(topicById(trip.topic) ? {} : { deck: trip.deck }), looked: trip.deck.looked, from: trip.from });
+  if (trip.study && !trip.study.done) return studyAfter(trip, () => results(ctl, trip, out));
   const box = h('div', { class: 'panel col' }), el = h('main', { class: 'lesson' }, box);
   box.append(h('h1', { class: 'cyan', style: 'font-size:1.05rem' }, T('One last thing. No score.')), quizOnce(trip.deck.after, (ok) => {
     trip.after = ok; if (ok) mission('after'); fx(ok ? 'right' : 'soft'); const c = trip.deck.lesson.cards[trip.deck.after.card], next = btn(T('See the results'), () => results(ctl, trip, out), 'main big');
@@ -30,19 +32,20 @@ export function finish(ctl: RaceCtl, trip: Trip) {
 }
 export function results(ctl: RaceCtl, trip: Trip, out: Settled) {
   const k = scale(ctl.race), d = ctl.dist, n = ctl.total, p = ctl.me, sh = (x: number) => Math.round(x * k), topic = trip.title;
-  const everyone = [{ name: S.name || T('You'), kind: 'you', eq: S.eq, d, hi: highlight(out.run, n), own: ctl.ownClock }, ...ctl.runners.filter((r) => r.kind !== 'best').map((r) => ({ name: r.name, kind: r.kind as string, eq: r.eq, d: sh(r.run ? r.run.d[r.run.d.length - 1] : ctl.runnerAt(r, n)), hi: r.run ? highlight(r.run, n) : T('Still flying'), own: r.run?.own }))].sort((a, b) => b.d - a.d);
+  const everyone = () => [{ name: S.name || T('You'), kind: 'you', eq: S.eq, d, hi: highlight(out.run, n), own: ctl.ownClock }, ...ctl.runners.filter((r) => r.kind !== 'best').map((r) => ({ name: r.name, kind: r.kind as string, eq: r.eq, d: sh(r.now ? r.now(n) : r.run!.d.at(-1)!), hi: r.now && r.run!.d.length < n ? (r.kind === 'away' ? T('Left early') : T('Still flying')) : highlight(r.run!, n), own: r.run?.own }))].sort((a, b) => b.d - a.d);
+  const rows = h('tbody'), board = () => fill(rows, everyone().map((r) => h('tr', null, h('td', null, img(shipPic(r.eq, 66, 40), 'pix')), h('td', null, img(bannerPic(r.eq.banner), 'pix flag', 36, 20), h('b', null, r.name), r.kind !== 'you' && h('span', { class: 'tag' }, T(r.kind)), r.own && h('span', { class: 'tag' }, T('own clock')), h('div', { class: 'small dim' }, r.hi)), h('td', { class: 'num' }, h('b', { class: 'gold' }, String(r.d)), h('div', { class: 'small dim' }, T(zoneSaid(r.d))))))); board(); extraResults.redraw = board;
   const missed = p.log.map((l, i) => ({ l, i, q: ctl.questionAt(i) })).filter((x) => x.l.score < 100 && !x.l.flagged), ids = missed.map((x) => x.q.id).filter((x) => ctl.s.order.some((q) => q.id === x));
   const num = h('span', { class: 'huge num gold' }, String(stage.calm ? d : 0)), coins = h('span', { class: 'num' }, `+${stage.calm ? out.coins : 0}`), hero = h('div', { class: 'hero' }, h('h1', { style: 'font-size:1.2rem' }, trip.again ? T('Practice flight done') : topic), h('div', null, num), h('p', { style: 'font-size:1.35rem;font-weight:800' }, T('You\'re {z}.', { z: T(zoneSaid(d)) })));
   const purse = h('span', { class: 'stat gold' }, img(coinPic(), 'pix', 22, 22), coins, ' ', T('coins'));
   const best = trip.again ? null : out.newBest ? (out.had === null ? T('First flight here. That\'s your best to beat.') : T('New best! {a} farther than before.', { a: sh(p.dist - out.had) })) : T('Your best here is {b}. You were {a} away.', { a: Math.max(0, sh((out.had ?? 0) - p.dist)), b: sh(out.had ?? 0) });
   const ba = trip.before !== undefined && trip.after !== undefined ? h('div', { class: 'row' }, h('span', { class: `stat ${trip.before ? 'mint' : ''}` }, T('Before:'), ' ', trip.before ? T('got it') : T('not yet')), h('span', { class: `stat ${trip.after ? 'mint' : ''}` }, T('After:'), ' ', trip.after ? T('got it') : T('not yet'))) : trip.after !== undefined ? h('span', { class: 'stat' }, T('After:'), ' ', trip.after ? T('got it') : T('not yet')) : null;
-  const again = btn(T('Fly again'), () => { lobby({ ...trip, again: undefined, runs: trip.friends ? trip.runs : [], after: undefined, room: trip.friends ? trip.room : undefined }); }, 'main big');
+  const again = btn(T('Fly again'), () => { lobby({ ...trip, study: undefined, again: undefined, runs: trip.friends ? trip.runs : [], after: undefined, room: trip.friends ? trip.room : undefined }); }, 'main big');
   const el = h('main', { class: 'page results' }, hero, h('div', { class: 'row' }, again, ids.length > 0 && btn(T('Fly these again'), () => flyTwins(trip, ids), 'big'), extraResults.share && !trip.again && btn(T('Challenge a friend'), () => { const s = document.getElementById('share'); s?.scrollIntoView({ behavior: stage.calm ? 'auto' : 'smooth' }); s?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); }, ''), btn(T('Menu'), menu, 'ghost')),
     h('div', { class: 'two' },
       h('div', { class: 'panel col' }, ba, best && h('p', { style: 'font-weight:750' }, best), out.fixed && h('div', { class: 'note' }, h('b', { class: 'mint' }, T('One thing you fixed: ')), ...rich(out.fixed.why)),
         h('div', { class: 'row' }, purse, h('span', { class: 'stat' }, `+${out.xp} XP`), ctl.s.diff !== 'easy' && h('span', { class: 'dim small' }, T('{d} pays x{n}', { d: T(DIFFICULTY[ctl.s.diff].name), n: DIFFICULTY[ctl.s.diff].coins }))), out.level.to > out.level.from && h('p', { class: 'gold', style: 'font-weight:800' }, T('Pilot level {n}!', { n: out.level.to })), missionNews.length > 0 && h('p', { class: 'mint' }, T('Mission done: {m}', { m: missionNews.splice(0).map((m) => T(m)).join(', ') })), out.brought > 0 && h('p', { class: 'mint' }, T('You brought back {n} from last time.', { n: out.brought })),
         out.suggest && h('div', { class: 'row' }, h('span', null, T(out.suggest.why)), btn(T('Try {d}?', { d: T(DIFFICULTY[out.suggest.diff].name) }), () => { S.set.diff = out.suggest!.diff; lobby({ ...trip, again: undefined, runs: [], friends: false, host: undefined, after: undefined }); }, 'small')), out.pace && h('div', { class: 'row' }, h('span', null, T(out.pace.why)), btn(T('Use the {c} clock', { c: out.pace.clock + 'x' }), () => { S.set.clock = out.pace!.clock; toast(T('Saved. You can change it in Settings.')); }, 'small'))),
-      h('div', { class: 'panel' }, h('h2', null, everyone.length > 1 ? T('How far everyone got') : T('Your flight')), h('table', { class: 'table' }, h('tbody', null, everyone.map((r) => h('tr', null, h('td', null, img(shipPic(r.eq, 66, 40), 'pix')), h('td', null, img(bannerPic(r.eq.banner), 'pix flag', 36, 20), h('b', null, r.name), r.kind !== 'you' && h('span', { class: 'tag' }, T(r.kind)), r.own && h('span', { class: 'tag' }, T('own clock')), h('div', { class: 'small dim' }, r.hi)), h('td', { class: 'num' }, h('b', { class: 'gold' }, String(r.d)), h('div', { class: 'small dim' }, T(zoneSaid(r.d)))))))))),
+      h('div', { class: 'panel' }, h('h2', null, everyone().length > 1 ? T('How far everyone got') : T('Your flight')), h('table', { class: 'table' }, rows))),
     missed.length > 0 && h('section', { class: 'panel col' }, h('h2', null, T('What you missed')), h('p', { class: 'dim small' }, T('These come back in later flights, after 1, 3, 7 and 14 days.')), missed.map(({ l, i, q }) => { const g = ctl.firstGuess[i]; return h('details', null, h('summary', null, h('span', null, ...rich(q.ask))), h('div', { class: 'col', style: 'gap:.4rem;padding:.2rem 0 .8rem' }, g !== undefined ? h('p', null, h('b', null, T('Your first guess: ')), ...rich(q.kind === 'expression' ? `[[${g}]]` : g), '. ', ...rich(mistakeWhy(q, g) ?? '')) : h('p', { class: 'dim' }, l.clues ? T('You got there with help.') : T('This one flew less than Hyperspeed.')), h('p', null, h('b', { class: 'mint' }, T('Answer') + ': '), ...rich(q.kind === 'expression' ? `[[${q.answer}]]` : q.answer)), h('ol', { style: 'margin:0;padding-left:1.4rem' }, q.steps.map((s) => h('li', null, ...rich(s)))), h('p', { class: 'small dim' }, T('From the notes: '), h('q', null, ...rich(q.source))))); })),
     extraResults.share && !trip.again ? h('section', { class: 'panel col', id: 'share' }, extraResults.share(ctl, trip, out)) : null);
   const racers = [{ id: 'me', name: '', kind: 'you' as const, eq: S.eq, dist: d }, ...ctl.runners.filter((r) => r.kind !== 'best').slice(0, 3).map((r) => ({ id: r.id, name: r.name, kind: r.kind, eq: r.eq, dist: sh(r.run?.d.at(-1) ?? 0) }))];

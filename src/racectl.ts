@@ -8,7 +8,7 @@ import type { Deck, Question } from './types.ts';
 import type { Equip, Resume, Run } from './save.ts';
 
 export type Setup = { topic: string; deck: Deck; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; hostClock?: ClockSetting; ready?: boolean; seed: number; order: Question[]; worm?: Question; friends: boolean; note?: string };
-export type Runner = { id: string; name: string; kind: 'recorded' | 'live' | 'best'; eq: Equip; run?: Run; dist?: (q: number) => number };
+export type Runner = { id: string; name: string; kind: 'recorded' | 'live' | 'away' | 'best'; eq: Equip; run?: Run; dist?: (q: number) => number; now?: (q: number) => number };
 
 /** Picks the questions: the right mix, not too many choices, retired ones left out, wanted ones first. */
 export function pickQuestions(deck: Deck, o: { diff: Difficulty; learner: Learner; quick: boolean; seed: number; first?: boolean; skip?: string[]; want?: string[] }): { order: Question[]; worm?: Question; note?: string } {
@@ -49,7 +49,7 @@ export class RaceCtl {
   /** Farthest plain distance any other player had at this question. */
   lead() { return Math.max(0, ...this.runners.filter((r) => r.kind !== 'best').map((r) => this.runnerAt(r, this.me.q))); }
   runnerAt(r: Runner, q: number): number { if (r.dist) return r.dist(q); const d = r.run?.d ?? []; if (!d.length || q <= 0) return 0; return this.me.done ? d[d.length - 1] : d[Math.min(q, d.length) - 1]; }
-  shownAt(r: Runner, q = this.me.q) { return Math.round(this.runnerAt(r, q) * scale(this.race)); }
+  shownAt(r: Runner, q = this.me.q) { return Math.round((r.now ? r.now(q) : this.runnerAt(r, q)) * scale(this.race)); }
   send(e: Omit<Ev, 'p' | 's' | 'q'> & { q?: number }): Player { const ev: Ev = { p: this.id, q: this.me.q, s: this.seq++, ...e }, was = this.me; this.me = step(this.race, was, ev); if (this.me !== was) { this.events.push(ev); this.onEvent?.(ev); } return was; }
   private finishIf(was: Player, v: Result['v'], say: string): Result {
     if (this.me.log.length > was.log.length || (inSecond(this.race, was) && this.me.done)) { this.lastSlot = was.q; this.times.push(this.spent); this.reveal = { v, say, reveal: true, gained: Math.round((this.me.dist - was.dist) * scale(this.race)), log: this.me.log[inSecond(this.race, was) ? was.second : this.me.log.length - 1] }; this.clock = stop(this.clock, 'feedback'); return this.reveal; }

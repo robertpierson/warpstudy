@@ -17,7 +17,7 @@ import { fx } from '../audio.ts';
 import type { Deck, Question } from '../types.ts';
 
 const draft = { text: '', level: '' as '' | Learner }, MAX = 60000;
-export const extraNotes: { photo?: (put: (t: string) => void) => HTMLElement; more?: (notes: () => string, level: () => string, done: (r: Report, notes: string) => void) => HTMLElement | null } = {};
+export const extraNotes: { photo?: (put: (t: string) => void) => HTMLElement; more?: (notes: () => string, level: () => string) => HTMLElement | null } = {};
 const top = (title: string, back: () => void = menu, label = T('Menu')) => h('div', { class: 'top' }, btn(label, back, 'ghost'), h('h1', null, title));
 const hash = (s: string) => { let a = 5381; for (const c of s) a = ((a * 33) ^ c.charCodeAt(0)) >>> 0; return a.toString(36); };
 export const isMine = (id: string) => id in S.decks;
@@ -43,7 +43,7 @@ export function notes() {
       way('first', T('Play now'), T('No AI. I ask only what your notes say, in their own words.'), btn(T('Play now'), now, 'main big')),
       way('', T('Make a real lesson'), ai ? T('{m} writes a lesson and questions on your own computer. It takes a few minutes, and code checks every question.', { m: ai.model }) : T('An AI on your own computer can write the lesson and questions. Free, and your notes stay with you.'), ai ? btn(T('Make my lesson'), () => { if (need()) making(ai, tidy(box.value), draft.level); }, 'big') : btn(T('Connect my AI'), connect, 'big')),
       way('', T('Use any AI chat'), T('Copy a request, paste it in the AI chat you already use, then bring the reply back.'), btn(T('Copy and paste'), () => { draft.text = box.value; paste(); }, 'big'))),
-    extraNotes.more?.(() => tidy(box.value), () => draft.level, finish),
+    extraNotes.more?.(() => tidy(box.value), () => draft.level),
     h('label', { class: 'panel row' }, h('span', null, T('Who is the AI lesson for?')), level));
   look(); show('notes', el, { scene: 'town', tune: 'town', title: T('Use my notes') });
 }

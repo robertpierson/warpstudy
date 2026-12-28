@@ -28,11 +28,15 @@ npm run dev
 
 Every question an AI writes has to pass checks in code: its line must be in the notes, its math must work out, its clues can't give the answer away, and its wrong choices must be wrong. A question that fails is tried once more and then dropped. The checks can't prove a question is right or well written, so there is a page to look every one over first.
 
-I ran this for real on December 28, 2026 with a local model (qwen3.5:9b through Ollama) and six kinds of notes: algebra, biology, economics, Python, a history outline and weather notes full of typos. 101 of 114 questions passed the checks (89%). The worst deck was algebra at 14 of 19, the best were Python and weather at 19 of 19. Each deck took about three minutes. Reading them by hand still turned up repeated situations and one "why" question that didn't fit its answer, which is why the look-over page is there. The hidden page at `#maker` shows every check for your own notes.
+I ran this for real on December 28, 2026 with a local model (qwen3.5:9b through Ollama) and six kinds of notes: algebra, biology, economics, Python, a history outline and weather notes full of typos. 101 of 114 questions passed the checks (89%). The worst deck was algebra at 14 of 19, the best were Python and weather at 19 of 19. Each deck took about three minutes. Reading them by hand still turned up repeated situations and one "why" question that didn't fit its answer, which is why the look-over page is there. I also tried a small AI running inside the browser. It took almost five minutes a deck on a strong graphics card and only 12 of 19 questions passed, so it isn't in the game.
+
+The hidden page at `#maker` shows every check for your own notes.
 
 ## Racing a friend
 
 The whole race is inside the link: the questions, the settings and up to 6 recorded ships. No server holds anything. A friend's run comes back as a code under 150 characters. Links have a checksum, so a cut-off one says so instead of breaking.
+
+Live races are off until you turn them on in Settings, because players' devices connect directly and can see each other's network address. Turn it on and friends with the same link fly at the same time, with four set cheers and no chat. If a network blocks it, nothing breaks and the recorded ships fly as usual.
 
 ## Ships, coins and the season
 
@@ -60,6 +64,9 @@ A college senior designed WarpStudy and directed Claude Code, which wrote the co
 
 - Real students. Nobody has used this in a class yet.
 - Real phones. Phone sizes were tested in a desktop browser.
+- Live races between two different networks. Two separate browsers on one computer found each other, raced and cheered over the real internet service.
+- Photos of real handwriting. The photo reader is made for printed or typed pages, and it was tested on a made picture of one.
+- The online helper with a real AI service. It is off, and it was tested with a pretend one.
 - A real screen reader. Keyboard play, labels and spoken messages were tested by code.
 
 [SIMULATION.md](SIMULATION.md) has the balance numbers. They come from computer players with guessed skill, not from people.

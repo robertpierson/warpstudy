@@ -11,7 +11,7 @@ import { Launch, LAUNCH_LEN } from './launch.ts';
 import { ambient, drawBeam, sway } from './show.ts';
 import { victoryById, type Path } from './moves.ts';
 
-export type Racer = { id: string; name: string; kind: 'you' | 'recorded' | 'live' | 'best'; eq: Equip; dist: number };
+export type Racer = { id: string; name: string; kind: 'you' | 'recorded' | 'live' | 'away' | 'best'; eq: Equip; dist: number };
 type Lane = Racer & { view: ShipView; dd: number; y: number; h: number; push: number; roll: number; wob: number; hidden: boolean; beam: number };
 export type Spot = { id: string; x: number; y: number; h: number; side: -1 | 0 | 1; gap: number; dist: number; hidden: boolean };
 type Bit = { x: number; y: number; vx: number; vy: number; g: number; life: number; age: number; c: number; s: number };
@@ -59,6 +59,9 @@ export class Stage {
     this.setMode('race'); this.px.clearShips(); this.me = me; this.focus = me; this.focusDist = from; this.zone = zoneIndex(from); this.zoneT = 9; this.px.zoneA = this.px.zoneB = this.zone; this.px.mix = 0; this.px.bodyOff = [0, 0]; this.bits = [];
     this.lanes = racers.map((r) => ({ ...r, view: this.px.add(new ShipView(r.eq.ship, r.eq.skin, r.kind === 'best')), dd: r.dist, y: 0, h: 0, push: 0, roll: 0, wob: 0, hidden: false, beam: 0 })); this.onZone?.(this.zone);
   }
+  /** Someone joined after the start. */
+  join(r: Racer) { this.lanes.push({ ...r, view: this.px.add(new ShipView(r.eq.ship, r.eq.skin, false)), dd: r.dist, y: 0, h: 0, push: 0, roll: 0, wob: 0, hidden: false, beam: 0 }); }
+  part(id: string) { const l = this.lane(id); if (!l) return; this.px.remove(l.view); this.lanes = this.lanes.filter((x) => x !== l); if (this.focus === id) this.focus = this.me; }
   lane(id: string) { return this.lanes.find((l) => l.id === id); }
   /** A right answer: hold, wind up, surge. Bigger levels go bigger. */
   surge(id: string, dist: number, power: number, called = false) { const l = this.lane(id); if (!l) return; l.dist = dist; if (id === this.me) { l.push = power; this.stretch = power >= 0.95 && !this.calm ? 1.2 : 0; if (called && !this.calm) { l.roll = 1; fx('roll'); } fx('surge', power); } }

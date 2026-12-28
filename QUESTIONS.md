@@ -896,13 +896,1022 @@ Answer: 24. The chain rule gives `2(x^2 - 1) * 2x`, and at x = 2 that is 2 times
 
 Answer: `cos(x^2)`. `x^2` is inside the cosine, and nothing else is multiplied by it.
 
+## Fractions
+
+48 questions.
+
+**fb** (before) You eat 1/2 of a pizza. Later you eat 1/4 of the same pizza. How much did you eat in all?
+  - 2/6
+  - 3/4
+
+Answer: 3/4. 1/2 is the same as 2/4. Then 2/4 + 1/4 = 3/4.
+
+**fa** (after) You drink 1/3 of a jug. Later you drink 1/6 of the same jug. How much did you drink in all?
+  - 2/9
+  - 2/6
+  - 1/2
+
+Answer: 1/2. 1/3 is the same as 2/6. Then 2/6 + 1/6 = 3/6, which is 1/2.
+
+**f1** (easy) A pizza is cut into 8 equal pieces. You eat 3 of them. What fraction of the pizza is that?
+
+Answer: 3/8. 3 of 8 equal pieces is 3/8.
+
+**f2** (easy) A chocolate bar has 5 equal pieces. 2 are gone. What fraction is left?
+
+Answer: 3/5. 5 - 2 = 3 pieces are left out of 5.
+
+**f3** (easy) Which is the biggest?
+  - 1/6
+  - 1/10
+  - 1/3
+  - 1/4
+
+Answer: 1/3. Cutting into 3 makes bigger parts than cutting into 4, 6 or 10.
+
+**f4** (easy) Fill in the missing top number: 1/2 = ?/6
+
+Answer: 3. 2 x 3 = 6, so the top is 1 x 3 = 3.
+
+**f5** (easy) What is 2/7 + 3/7?
+
+Answer: 5/7. Same size parts, so add the tops: 2 + 3 = 5.
+
+**f6** (easy) What is 1/4 of 12?
+
+Answer: 3. 12 / 4 = 3, and 1 x 3 = 3.
+
+**f7** (easy) In 5/9, what does the 9 tell you?
+  - How many parts you have
+  - How many equal parts make one whole
+  - How big the whole thing is in inches
+
+Answer: How many equal parts make one whole. The bottom number counts the equal parts in one whole.
+
+**f8** (medium) You read 1/2 of a book on Monday and 1/6 of it on Tuesday. What fraction of the book have you read?
+
+Answer: 2/3. 1/2 is 3/6 and 1/6 is 1/6. Together that is 4/6.
+
+**f9** (medium) A bottle is 3/4 full. You drink 1/8 of a bottle. How full is it now? Give a fraction.
+
+Answer: 5/8. 3/4 is 6/8 and 1/8 is 1/8, so 5/8 is left.
+
+**f10** (medium) A class has 24 students. 2/3 of them ride the bus. How many ride the bus?
+
+Answer: 16. 24 / 3 = 8, and 2 x 8 = 16.
+
+**f11** (medium) Ana eats 1/6 of a cake. Ben eats 1/5 of the same cake. Who eats more?
+  - Ben, because fifths are bigger than sixths
+  - Ana, because 6 is bigger than 5
+  - They eat the same, one slice each
+
+Answer: Ben, because fifths are bigger than sixths. A cake cut into 5 has bigger slices than a cake cut into 6.
+
+**f12** (medium) Fill in the missing top number: 3/5 = ?/20
+
+Answer: 12. 5 x 4 = 20, so the top is 3 x 4 = 12.
+
+**f13** (medium) Which one is the same size as 6/8?
+  - 4/6
+  - 6/4
+  - 5/7
+  - 3/4
+
+Answer: 3/4. Divide the top and the bottom by 2: 6/8 is the same as 3/4.
+
+**f14** (medium) You have 30 stickers and give away 3/5 of them. How many are left?
+
+Answer: 12. 3/5 of 30 is 18, so 30 - 18 = 12 are left.
+
+**f15** (hard) A trail is 2/3 mile to the lake and then 1/4 mile to the camp. How long is the whole trail, in miles? Give a fraction.
+
+Answer: 11/12. 2/3 is 8/12 and 1/4 is 3/12. Together that is 11/12.
+
+**f16** (hard) You have 5/6 of a yard of ribbon and use 3/8 of a yard. How much is left, in yards? Give a fraction.
+
+Answer: 11/24. 5/6 is 20/24 and 3/8 is 9/24, so 11/24 is left.
+
+**f17** (hard) Sam says 1/3 + 1/3 = 2/6. What went wrong?
+  - Sam should have multiplied the tops
+  - Sam added the bottoms too
+  - Nothing, 2/6 is right
+  - Sam needed a new bottom number
+
+Answer: Sam added the bottoms too. Two thirds is 2/3. The bottom only tells the size, so it stays.
+
+**f18** (hard) A game has 56 levels. You finished 5/8 of them. How many levels did you finish?
+
+Answer: 35. 56 / 8 = 7, and 5 x 7 = 35.
+
+**f19** (hard) Which bottom number makes this true? 1/4 is bigger than 1/?, and 1/? is bigger than 1/6.
+
+Answer: 5. 1/5 is smaller than 1/4 and bigger than 1/6.
+
+**f20** (hard) Which is bigger, 2/3 or 3/5?
+  - 2/3
+  - 3/5
+  - They are the same size
+
+Answer: 2/3. 2/3 is 10/15 and 3/5 is 9/15, so 2/3 is a little bigger.
+
+**f21** (hard) A bus has 45 seats. 4/9 of them are taken. How many seats are empty?
+
+Answer: 25. 4/9 of 45 is 20, so 45 - 20 = 25 are left.
+
+**f22** (wormhole) 18 cookies are left. That is 3/4 of the batch. How many cookies were in the whole batch?
+
+Answer: 24. One part is 18 / 3 = 6, and 4 parts make 24.
+
+**f23** (wormhole) You have 40 coins. You spend 1/4 of them. Then you spend 2/3 of what is left. How many coins do you still have?
+
+Answer: 10. 40 - 10 = 30, then 2/3 of 30 is 20, so 10 are left.
+
+**f1t** (easy, twin of f1) A cake is cut into 10 equal pieces. You eat 7 of them. What fraction of the cake is that?
+
+Answer: 7/10. 7 of 10 equal pieces is 7/10.
+
+**f2t** (easy, twin of f2) A loaf of bread has 9 equal pieces. 4 are gone. What fraction is left?
+
+Answer: 5/9. 9 - 4 = 5 pieces are left out of 9.
+
+**f3t** (easy, twin of f3) Which is the smallest?
+  - 1/2
+  - 1/12
+  - 1/5
+  - 1/8
+
+Answer: 1/12. Cutting into 12 makes the smallest parts.
+
+**f4t** (easy, twin of f4) Fill in the missing top number: 1/3 = ?/12
+
+Answer: 4. 3 x 4 = 12, so the top is 1 x 4 = 4.
+
+**f5t** (easy, twin of f5) What is 4/9 + 3/9? Your answer can stay in ninths.
+
+Answer: 7/9. Same size parts, so add the tops: 4 + 3 = 7.
+
+**f6t** (easy, twin of f6) What is 1/5 of 35?
+
+Answer: 7. 35 / 5 = 7, and 1 x 7 = 7.
+
+**f7t** (easy, twin of f7) In 4/7, what does the 4 tell you?
+  - How many equal parts make one whole
+  - How many wholes there are
+  - How many parts you have
+
+Answer: How many parts you have. The top number counts the parts you have.
+
+**f8t** (medium, twin of f8) You paint 1/3 of a wall before lunch and 1/2 of it after lunch. What fraction of the wall is painted?
+
+Answer: 5/6. 1/3 is 2/6 and 1/2 is 3/6. Together that is 5/6.
+
+**f9t** (medium, twin of f9) A tank is 1/2 full. The car uses 1/6 of a tank. How full is it now? Give a fraction.
+
+Answer: 1/3. 1/2 is 3/6 and 1/6 is 1/6, so 2/6 is left.
+
+**f10t** (medium, twin of f10) A team played 28 games and won 3/7 of them. How many games did they win?
+
+Answer: 12. 28 / 7 = 4, and 3 x 4 = 12.
+
+**f11t** (medium, twin of f11) Leo drinks 1/9 of a jug. Mia drinks 1/7 of the same jug. Who drinks less?
+  - Mia, because 7 is smaller than 9
+  - Leo, because ninths are smaller than sevenths
+  - They drink the same, one part each
+
+Answer: Leo, because ninths are smaller than sevenths. A jug cut into 9 parts has smaller parts than one cut into 7.
+
+**f12t** (medium, twin of f12) Fill in the missing top number: 2/7 = ?/35
+
+Answer: 10. 7 x 5 = 35, so the top is 2 x 5 = 10.
+
+**f13t** (medium, twin of f13) Which one is the same size as 10/15?
+  - 2/3
+  - 5/10
+  - 15/10
+  - 9/14
+
+Answer: 2/3. Divide the top and the bottom by 5: 10/15 is the same as 2/3.
+
+**f14t** (medium, twin of f14) A box holds 42 crayons and 4/7 of them are broken. How many are not broken?
+
+Answer: 18. 4/7 of 42 is 24, so 42 - 24 = 18 are left.
+
+**f15t** (hard, twin of f15) A recipe needs 3/5 cup of milk and 1/3 cup of cream. How much is that together, in cups? Give a fraction.
+
+Answer: 14/15. 3/5 is 9/15 and 1/3 is 5/15. Together that is 14/15.
+
+**f16t** (hard, twin of f16) A board is 7/8 of a yard long. You cut off 5/12 of a yard. How long is it now, in yards? Give a fraction.
+
+Answer: 11/24. 7/8 is 21/24 and 5/12 is 10/24, so 11/24 is left.
+
+**f17t** (hard, twin of f17) Kim says 2/5 + 1/5 = 3/10. What went wrong?
+  - Kim should have multiplied the tops
+  - Nothing, 3/10 is right
+  - Kim added the bottoms too
+  - Kim needed a new bottom number
+
+Answer: Kim added the bottoms too. Three fifths is 3/5. The bottom only tells the size, so it stays.
+
+**f18t** (hard, twin of f18) A farm has 63 trees. 7/9 of them are apple trees. How many apple trees are there?
+
+Answer: 49. 63 / 9 = 7, and 7 x 7 = 49.
+
+**f19t** (hard, twin of f19) Which bottom number makes this true? 1/8 is bigger than 1/?, and 1/? is bigger than 1/10.
+
+Answer: 9. 1/9 is smaller than 1/8 and bigger than 1/10.
+
+**f20t** (hard, twin of f20) Which is bigger, 3/4 or 5/7?
+  - 5/7
+  - 3/4
+  - They are the same size
+
+Answer: 3/4. 3/4 is 21/28 and 5/7 is 20/28, so 3/4 is a little bigger.
+
+**f21t** (hard, twin of f21) A theater has 60 seats. 5/12 of them are sold. How many seats are not sold?
+
+Answer: 35. 5/12 of 60 is 25, so 60 - 25 = 35 are left.
+
+**f22t** (wormhole, twin of f22) 14 kids are in the pool. That is 2/5 of the camp. How many kids are at the camp?
+
+Answer: 35. One part is 14 / 2 = 7, and 5 parts make 35.
+
+**f23t** (wormhole, twin of f23) A store has 60 kites. It sells 1/3 of them on Saturday. On Sunday it sells 3/4 of what is left. How many kites are left now?
+
+Answer: 10. 60 - 20 = 40, then 3/4 of 40 is 30, so 10 are left.
+
+## Photosynthesis
+
+48 questions.
+
+**yb** (before) A tiny seed grows into a huge tree. Where did most of the wood come from?
+  - The soil
+  - The air
+  - The sunlight
+
+Answer: The air. Leaves take carbon dioxide out of the air and build sugar from it. Wood is built from that sugar.
+
+**ya** (after) A pumpkin gets 50 pounds heavier over the summer. Apart from the water in it, what is most of it built from?
+  - Minerals from the soil
+  - Heat from the sun
+  - Carbon dioxide from the air
+
+Answer: Carbon dioxide from the air. The solid part is built from sugar, and sugar is built from carbon dioxide.
+
+**y1** (easy) What gas from the air does a plant use to make sugar?
+
+Answer: carbon dioxide. Plants build sugar from carbon dioxide, the gas you breathe out.
+
+**y2** (easy) What are the small green parts of a plant cell where photosynthesis happens?
+
+Answer: chloroplasts. Chloroplasts are the tiny kitchens where the sugar is made.
+
+**y3** (easy) Why do most leaves look green?
+  - They take in green light
+  - They bounce green light back
+  - The water in them is green
+
+Answer: They bounce green light back. Chlorophyll takes in red and blue light and sends green back to your eyes.
+
+**y4** (easy) What are the tiny openings in a leaf called?
+
+Answer: stomata. Stomata let carbon dioxide in and oxygen out.
+
+**y5** (easy) How many carbon dioxide molecules does a plant need to make 1 glucose molecule?
+
+Answer: 6. The recipe is 6 carbon dioxide and 6 water for 1 glucose.
+
+**y6** (easy) What gas does the plant let go of?
+  - Carbon dioxide
+  - Glucose
+  - ATP
+  - Oxygen
+
+Answer: Oxygen. Splitting water sets oxygen free, and it leaves the leaf.
+
+**y7** (easy) What sugar does the plant make?
+
+Answer: glucose. Glucose is the sugar plants make and live on.
+
+**y8** (medium) A tree gains 100 pounds of wood. Where did most of that weight come from?
+  - Food in the soil
+  - Sunlight
+  - Carbon dioxide in the air
+
+Answer: Carbon dioxide in the air. Wood is built from sugar, and sugar is built from carbon dioxide.
+
+**y9** (medium) A leaf makes 4 glucose molecules. How many carbon dioxide molecules did it use?
+
+Answer: 24. Each glucose goes with 6 carbon dioxide, and 4 x 6 = 24.
+
+**y10** (medium) You put a plant in total darkness. Which stage stops right away because it needs light: the light reactions or the Calvin cycle?
+
+Answer: light reactions. The first stage catches the light itself, so no light means it stops at once.
+
+**y11** (medium) You grow the same plant under three lamps. Which lamp should make it grow slowest?
+  - Green
+  - Red
+  - Blue
+
+Answer: Green. Green light mostly bounces off, so the plant gets less energy from it.
+
+**y12** (medium) A plant uses 30 carbon dioxide molecules. How many glucose molecules can it make?
+
+Answer: 5. 30 / 6 = 5, so there is enough for 5 glucose.
+
+**y13** (medium) The oxygen a plant lets go of used to be part of something else. What was it part of?
+
+Answer: water. Light splits water, and the oxygen in it floats away.
+
+**y14** (medium) You cover the bottom of a leaf with clear nail polish. The holes get blocked. What can't the leaf get?
+  - Light
+  - Carbon dioxide
+  - Water
+  - Chlorophyll
+
+Answer: Carbon dioxide. Stomata are the doors for carbon dioxide, and you just shut them.
+
+**y15** (hard) It is a hot, dry afternoon. Why does the plant make less sugar, even in bright sun?
+  - The sun is too bright for chlorophyll
+  - Heat turns the sugar back into light
+  - It closed its stomata, so little carbon dioxide gets in
+  - It lets in too much oxygen
+
+Answer: It closed its stomata, so little carbon dioxide gets in. Shutting the stomata saves water, but it also keeps carbon dioxide out.
+
+**y16** (hard) A leaf makes 3 glucose molecules. Add the carbon dioxide molecules and the water molecules it used. How many is that?
+
+Answer: 36. Each glucose goes with 12 carbon dioxide and water, and 3 x 12 = 36.
+
+**y17** (hard) A cell has plenty of light and water, but no carbon dioxide. Which stage can't build anything: stage 1 or stage 2?
+
+Answer: stage 2. The Calvin cycle builds sugar out of carbon dioxide, so it has nothing to build with.
+
+**y18** (hard) Which one carries energy from the first stage to the second?
+  - ATP
+  - Oxygen
+  - Chlorophyll
+  - Carbon dioxide
+
+Answer: ATP. ATP and NADPH are charged in stage 1 and used up in stage 2.
+
+**y19** (hard) A water plant lets go of 42 oxygen molecules. How many glucose molecules did it make?
+
+Answer: 7. 42 / 6 = 7, so there is enough for 7 glucose.
+
+**y20** (hard) A plant has a sickness that turns its leaves white. What green thing is it missing, so it can't catch light?
+
+Answer: chlorophyll. Without chlorophyll the leaf is not green, and nothing catches the light.
+
+**y21** (hard) A sealed glass jar holds a plant in the sun. After hours it makes sugar more slowly. What probably ran low?
+  - Sunlight
+  - Carbon dioxide
+  - Oxygen
+  - Chlorophyll
+
+Answer: Carbon dioxide. The plant keeps using carbon dioxide, and no new air gets in.
+
+**y22** (wormhole) A leaf has 24 carbon dioxide molecules and 18 water molecules, with plenty of light. How many glucose molecules can it finish?
+
+Answer: 3. 18 runs out first, and 18 / 6 = 3.
+
+**y23** (wormhole) A leaf makes 5 glucose molecules. Add the carbon dioxide molecules it took in and the oxygen molecules it gave off. How many is that?
+
+Answer: 60. Each glucose goes with 12 gas molecules, carbon dioxide in and oxygen out, and 5 x 12 = 60.
+
+**y1t** (easy, twin of y1) What do the roots bring up for photosynthesis?
+
+Answer: water. Roots drink water from the soil and send it up to the leaves.
+
+**y2t** (easy, twin of y2) What is the green color in a leaf called?
+
+Answer: chlorophyll. Chlorophyll is the green color that catches light.
+
+**y3t** (easy, twin of y3) Which light does chlorophyll take in?
+  - Red and blue
+  - Only green
+  - Every color the same
+
+Answer: Red and blue. It takes in red and blue. The green comes back to your eyes.
+
+**y4t** (easy, twin of y4) Which part of the plant has the tiny openings that let gas in?
+
+Answer: leaf. The openings, called stomata, are in the leaf.
+
+**y5t** (easy, twin of y5) A plant makes 1 glucose molecule. How many oxygen molecules does it let go of?
+
+Answer: 6. The recipe makes 1 glucose and 6 oxygen.
+
+**y6t** (easy, twin of y6) What does light energy split in stage 1?
+  - Glucose
+  - Water
+  - Oxygen
+  - Carbon dioxide
+
+Answer: Water. Light splits water, and the oxygen in it leaves.
+
+**y7t** (easy, twin of y7) Photosynthesis needs water, carbon dioxide and one more thing that shines. What is it?
+
+Answer: light. Light is the energy that runs the recipe.
+
+**y8t** (medium, twin of y8) A seed grows into a big plant in a pot. The soil weighs almost the same as before. What is the plant mostly built from?
+  - Carbon dioxide from the air
+  - Soil it ate
+  - Light that turned solid
+
+Answer: Carbon dioxide from the air. The plant builds itself out of sugar, and sugar out of carbon dioxide.
+
+**y9t** (medium, twin of y9) A leaf makes 7 glucose molecules. How many water molecules did it use?
+
+Answer: 42. Each glucose goes with 6 water, and 7 x 6 = 42.
+
+**y10t** (medium, twin of y10) Which stage builds the sugar: the light reactions or the Calvin cycle?
+
+Answer: calvin cycle. The Calvin cycle uses the stored energy to build sugar.
+
+**y11t** (medium, twin of y11) A sea plant looks red, not green. Which light does it bounce back the most?
+  - Green
+  - Blue
+  - Red
+
+Answer: Red. A thing looks like the color it sends back to your eyes.
+
+**y12t** (medium, twin of y12) A plant uses 48 water molecules. How many glucose molecules can it make?
+
+Answer: 8. 48 / 6 = 8, so there is enough for 8 glucose.
+
+**y13t** (medium, twin of y13) Tiny bubbles come off a water plant in the sun. What gas is in them?
+
+Answer: oxygen. In the light, plants split water and let the oxygen go.
+
+**y14t** (medium, twin of y14) You forget to water a plant for weeks, and the soil turns to dust. Which part of the recipe can't come up from the roots any more?
+  - Light
+  - Carbon dioxide
+  - Oxygen
+  - Water
+
+Answer: Water. Roots bring water, so with dry soil there is none to bring.
+
+**y15t** (hard, twin of y15) Farmers sometimes pump extra carbon dioxide into a greenhouse. Why can that help?
+  - It makes the light brighter
+  - Plants build more sugar from it
+  - It turns the leaves greener
+  - It keeps the soil wet
+
+Answer: Plants build more sugar from it. Carbon dioxide is the building block for sugar, so more of it can mean more sugar.
+
+**y16t** (hard, twin of y16) A leaf makes 6 glucose molecules. Add the water molecules it used and the oxygen molecules it gave off. How many is that?
+
+Answer: 72. Each glucose goes with 12 water and oxygen, and 6 x 12 = 72.
+
+**y17t** (hard, twin of y17) A cell has lots of carbon dioxide, but no light and no stored energy. Which stage has to run first: stage 1 or stage 2?
+
+Answer: stage 1. The light reactions have to store energy before the Calvin cycle can use it.
+
+**y18t** (hard, twin of y18) A poison stops a plant from making ATP and NADPH. What happens next?
+  - It makes sugar faster
+  - It takes in green light
+  - Stage 2 stops, so no new sugar
+  - Only the roots stop
+
+Answer: Stage 2 stops, so no new sugar. The Calvin cycle runs on ATP and NADPH, so it stops without them.
+
+**y19t** (hard, twin of y19) A plant took in 54 carbon dioxide molecules and used all of them. How many glucose molecules did it make?
+
+Answer: 9. 54 / 6 = 9, so there is enough for 9 glucose.
+
+**y20t** (hard, twin of y20) A plant cell from a root has no green parts, so it can't make sugar. Which parts of the cell is it missing?
+
+Answer: chloroplasts. No chloroplasts means no place to make sugar. Leaves send it some.
+
+**y21t** (hard, twin of y21) A leaf in bright light has water and open stomata, but the air has almost no carbon dioxide. What happens?
+  - It makes very little sugar
+  - It makes sugar from oxygen instead
+  - It makes sugar from light alone
+  - Nothing changes
+
+Answer: It makes very little sugar. With no carbon dioxide there is nothing to build sugar from.
+
+**y22t** (wormhole, twin of y22) A leaf has 30 carbon dioxide molecules and 48 water molecules, with plenty of light. How many glucose molecules can it finish?
+
+Answer: 5. 30 runs out first, and 30 / 6 = 5.
+
+**y23t** (wormhole, twin of y23) A leaf makes 8 glucose molecules. Add the carbon dioxide molecules it took in and the oxygen molecules it gave off. How many is that?
+
+Answer: 96. Each glucose goes with 12 gas molecules, carbon dioxide in and oxygen out, and 8 x 12 = 96.
+
+## Supply and demand
+
+48 questions.
+
+**eb** (before) Bad weather ruins half of this year's oranges. What happens to the price, and to how many are sold?
+  - The price goes up, and more are sold
+  - The price goes up, and fewer are sold
+  - The price goes down, and fewer are sold
+
+Answer: The price goes up, and fewer are sold. There is less supply. People compete for fewer oranges, so the price rises and fewer are sold.
+
+**ea** (after) A ship gets stuck, and half of the new sneakers never arrive. What happens to the price, and to how many are sold?
+  - The price goes down, and more are sold
+  - The price goes up, and more are sold
+  - The price goes up, and fewer are sold
+
+Answer: The price goes up, and fewer are sold. Less supply again: the price rises, and fewer pairs are sold.
+
+**e1** (easy) What is the price called where the amount people want equals the amount sellers offer?
+
+Answer: equilibrium. At equilibrium the two amounts balance, so nothing pushes the price.
+
+**e2** (easy) At $20, people want 900 concert tickets and sellers offer 500. How big is the shortage?
+
+Answer: 400. 900 - 500 = 400, and people wanted more than there was, so it is a shortage.
+
+**e3** (easy) The price of movie tickets goes up. Nothing else changes. What do people do?
+  - Buy more tickets
+  - Buy fewer tickets
+  - Buy exactly the same number
+
+Answer: Buy fewer tickets. A higher price means some people skip it. That is the rule of demand.
+
+**e4** (easy) There is more for sale than people want to buy. What is that called?
+
+Answer: surplus. Extra goods that nobody buys at that price are a surplus.
+
+**e5** (easy) Something you buy instead of something else, like tea for coffee. What is it called?
+
+Answer: substitute. A substitute takes the place of the other thing.
+
+**e6** (easy) The price of T-shirts goes up. Nothing else changes. What do T-shirt makers do?
+  - Offer more shirts
+  - Offer fewer shirts
+  - Stop making shirts
+
+Answer: Offer more shirts. A higher price makes selling more worth it, so more is offered.
+
+**e7** (easy) At $1: people want 80, sellers offer 20. At $2: people want 50, sellers offer 50. At $3: people want 30, sellers offer 70. What is the equilibrium price of lemonade, in dollars?
+
+Answer: 2. Both amounts are 50 at $2, so nothing pushes the price.
+
+**e8** (medium) A heat wave makes everyone want fans. What happens to fans?
+  - The price goes up and fewer are sold
+  - The price goes down and more are sold
+  - The price goes up and more are sold
+
+Answer: The price goes up and more are sold. More demand pushes the price up, and makers sell more at that price.
+
+**e9** (medium) At $150, people want 45 used bikes and sellers offer 80. How big is the surplus?
+
+Answer: 35. 80 - 45 = 35, and there was more than people wanted, so it is a surplus.
+
+**e10** (medium) At a price of p dollars, people want 72 - 4p smoothies and sellers offer 8p. What price is the equilibrium, in dollars?
+
+Answer: 6. 72 - 4p = 8p gives 72 = 12p, so p = 6.
+
+**e11** (medium) A game console sells out in minutes at its price, and people line up for more. Is that a surplus or a shortage?
+
+Answer: shortage. People want more consoles than there are at that price, so it is a shortage.
+
+**e12** (medium) Hot dogs get much cheaper. What happens to the demand for hot dog buns?
+  - It goes down
+  - It stays the same
+  - It goes up
+
+Answer: It goes up. Buns are a complement: more hot dogs means more buns.
+
+**e13** (medium) Only the price of pens changes. Do you move along the demand curve, or does the whole curve shift?
+
+Answer: move along the curve. The curve already has every price on it, so you just go to another point.
+
+**e14** (medium) At a price of p dollars, people want 90 - 7p phone cases and sellers offer 8p. What price is the equilibrium, in dollars?
+
+Answer: 6. 90 - 7p = 8p gives 90 = 15p, so p = 6.
+
+**e15** (hard) Which one shifts the demand curve for ice cream?
+  - A lower price for ice cream
+  - A higher price for ice cream
+  - A cheaper way to make ice cream
+  - A hot summer
+
+Answer: A hot summer. Hot days make people want more at every price, so the whole curve shifts.
+
+**e16** (hard) A store has a pile of coats nobody buys at $90. To clear the pile, should the price go up or down?
+
+Answer: down. A surplus pushes the price toward the point where people buy them all.
+
+**e17** (hard) At a price of p dollars, people want 84 - 9p tacos and sellers offer 3p. What price is the equilibrium, in dollars?
+
+Answer: 7. 84 - 9p = 3p gives 84 = 12p, so p = 7.
+
+**e18** (hard) The price of eggs rose and fewer eggs were sold. What most likely happened?
+  - People suddenly loved eggs
+  - Many hens got sick, so supply fell
+  - Farmers got many more hens
+  - People stopped liking eggs
+
+Answer: Many hens got sick, so supply fell. Price up with less sold is the mark of less supply.
+
+**e19** (hard) Coffee gets very expensive. What happens to the price of tea?
+  - It goes up, because people switch to tea
+  - It goes down, because nobody wants hot drinks
+  - It stays the same, because tea did not change
+  - It goes down, because tea is a complement
+
+Answer: It goes up, because people switch to tea. Tea is a substitute, so demand for tea grows and pushes its price up.
+
+**e20** (hard) At $12, people want 340 winter hats and sellers offer 515. How big is the surplus?
+
+Answer: 175. 515 - 340 = 175, and there was more than people wanted, so it is a surplus.
+
+**e21** (hard) At $8 people want 40 and sellers offer 70. At $5 people want 65 and sellers offer 35. Is the equilibrium price between $5 and $8, or above $8?
+
+Answer: between $5 and $8. $8 is pushed down and $5 is pushed up, so they meet in the middle.
+
+**e22** (wormhole) The price of milk is stuck at $3. People want 400, and sellers offer 250. How many dollars do the sellers take in?
+
+Answer: 750. Only 250 get sold, and 250 x $3 = $750.
+
+**e23** (wormhole) At a price of p dollars, people want 60 - 5p posters and sellers offer 10p. Then demand grows, and people want 30 more at every price. How many dollars does the equilibrium price rise?
+
+Answer: 2. The price goes from $4 to $6, a rise of $2.
+
+**e1t** (easy, twin of e1) People want more than there is for sale. What is that called?
+
+Answer: shortage. Not enough for everyone who wants it at that price is a shortage.
+
+**e2t** (easy, twin of e2) At $4, people want 320 pumpkins and sellers offer 210. How big is the shortage?
+
+Answer: 110. 320 - 210 = 110, and people wanted more than there was, so it is a shortage.
+
+**e3t** (easy, twin of e3) The price of video games goes down. Nothing else changes. What do people do?
+  - Buy more games
+  - Buy fewer games
+  - Buy exactly the same number
+
+Answer: Buy more games. A lower price brings in people who said no before.
+
+**e4t** (easy, twin of e4) At the equilibrium price, how much extra is left on the shelves: some or none?
+
+Answer: none. The amount offered equals the amount wanted, so nothing is left over.
+
+**e5t** (easy, twin of e5) Something you buy together with something else, like buns with hot dogs. What is it called?
+
+Answer: complement. A complement goes with the other thing.
+
+**e6t** (easy, twin of e6) The price of honey goes down. Nothing else changes. What do honey sellers do?
+  - Offer more honey
+  - Offer less honey
+  - Give it away
+
+Answer: Offer less honey. A lower price makes selling less worth it, so less is offered.
+
+**e7t** (easy, twin of e7) At $2: people want 90, sellers offer 30. At $3: people want 70, sellers offer 55. At $4: people want 60, sellers offer 60. What is the equilibrium price of muffins, in dollars?
+
+Answer: 4. Both amounts are 60 at $4, so nothing pushes the price.
+
+**e8t** (medium, twin of e8) A late frost kills half the peach trees. What happens to peaches?
+  - The price goes up and fewer are sold
+  - The price goes up and more are sold
+  - The price goes down and fewer are sold
+
+Answer: The price goes up and fewer are sold. Less supply pushes the price up, and there is less to sell.
+
+**e9t** (medium, twin of e9) At $60, people want 75 skateboards and sellers offer 130. How big is the surplus?
+
+Answer: 55. 130 - 75 = 55, and there was more than people wanted, so it is a surplus.
+
+**e10t** (medium, twin of e10) At a price of p dollars, people want 72 - 5p wraps and sellers offer 4p. What price is the equilibrium, in dollars?
+
+Answer: 8. 72 - 5p = 4p gives 72 = 9p, so p = 8.
+
+**e11t** (medium, twin of e11) A bakery throws away 40 unsold cakes every night at its price. Is that a surplus or a shortage?
+
+Answer: surplus. More cakes than people want at that price is a surplus.
+
+**e12t** (medium, twin of e12) Printers get much cheaper, so more people own one. What happens to the demand for printer ink?
+  - It goes up
+  - It goes down
+  - It stays the same
+
+Answer: It goes up. Ink is a complement: more printers means more ink.
+
+**e13t** (medium, twin of e13) People earn more money and want more restaurant meals at every price. Do you move along the demand curve, or does the whole curve shift?
+
+Answer: the whole curve shifts. Income changed, not the price, so people want more at every price.
+
+**e14t** (medium, twin of e14) At a price of p dollars, people want 55 - 2p key chains and sellers offer 3p. What price is the equilibrium, in dollars?
+
+Answer: 11. 55 - 2p = 3p gives 55 = 5p, so p = 11.
+
+**e15t** (hard, twin of e15) Which one shifts the supply curve for bread?
+  - A higher price for bread
+  - A cheaper oven that bakes faster
+  - More people wanting toast
+  - A lower price for bread
+
+Answer: A cheaper oven that bakes faster. Easier baking means more bread at every price, so the whole curve shifts.
+
+**e16t** (hard, twin of e16) Tickets at $10 sell out at once and hundreds of people miss out. If the price is free to move, will it go up or down?
+
+Answer: up. A shortage pushes the price toward the point where the amounts match.
+
+**e17t** (hard, twin of e17) At a price of p dollars, people want 98 - 11p burritos and sellers offer 3p. What price is the equilibrium, in dollars?
+
+Answer: 7. 98 - 11p = 3p gives 98 = 14p, so p = 7.
+
+**e18t** (hard, twin of e18) The price of flat TVs fell and more were sold. What most likely happened?
+  - People got bored of TVs
+  - A key part ran out
+  - They got cheaper to make, so supply grew
+  - Everyone suddenly wanted one
+
+Answer: They got cheaper to make, so supply grew. Price down with more sold is the mark of more supply.
+
+**e19t** (hard, twin of e19) Gas gets very expensive. What happens to the demand for big cars that burn a lot of it?
+  - It grows, because cars replace gas
+  - It falls, because gas is bought with the car
+  - It stays the same, because the car did not change
+  - It grows, because gas is a substitute
+
+Answer: It falls, because gas is bought with the car. Gas is a complement, so when it costs more, fewer people want thirsty cars.
+
+**e20t** (hard, twin of e20) At $9, people want 265 beach towels and sellers offer 430. How big is the surplus?
+
+Answer: 165. 430 - 265 = 165, and there was more than people wanted, so it is a surplus.
+
+**e21t** (hard, twin of e21) At $6 people want 90 and sellers offer 50. At $9 people want 72 and sellers offer 64. Is the equilibrium price between $6 and $9, or above $9?
+
+Answer: above $9. Even at $9 people want 72 and there are only 64, so the price goes on rising.
+
+**e22t** (wormhole, twin of e22) The price of umbrellas is stuck at $8. People want 120, and sellers offer 200. How many dollars do the sellers take in?
+
+Answer: 960. Only 120 get sold, and 120 x $8 = $960.
+
+**e23t** (wormhole, twin of e23) At a price of p dollars, people want 48 - 7p stickers and sellers offer 5p. Then demand grows, and people want 36 more at every price. How many dollars does the equilibrium price rise?
+
+Answer: 3. The price goes from $4 to $7, a rise of $3.
+
+## How AI language models work
+
+48 questions.
+
+**mb** (before) An AI chatbot tells you a fact and sounds completely sure. What does that tell you?
+  - It must have looked it up
+  - Nothing about whether it is true
+  - It is true, or it would sound unsure
+
+Answer: Nothing about whether it is true. It writes what sounds likely. A false answer can sound exactly as sure as a true one.
+
+**ma** (after) A chatbot gives you an exact date and a page number for a quote. Does that mean the quote is real?
+  - No, exact details can be made up too
+  - Yes, nobody makes up a page number
+  - Yes, if it is written politely
+
+Answer: No, exact details can be made up too. Page numbers and dates are just more tokens to guess. Only a check shows if they are real.
+
+**m1** (easy) What are the small pieces of text called that a language model reads and writes?
+
+Answer: tokens. Models work with tokens: words, parts of words, or single characters.
+
+**m2** (easy) What does a language model do, again and again?
+  - Look up the answer in a list
+  - Guess the next piece of text
+  - Copy a page from the internet
+
+Answer: Guess the next piece of text. It guesses the next token, adds it, and guesses again.
+
+**m3** (easy) A model writes something false that sounds right. What is that called?
+
+Answer: hallucination. It is called a hallucination, and it can sound just as sure as the truth.
+
+**m4** (easy) The text so far is "The cat sat on the". The model gives "mat" 60%, "rug" 25%. What percent is left for all other tokens together?
+
+Answer: 15. 100 - 85 = 15, because all the chances add up to 100%.
+
+**m5** (easy) What are the numbers inside a model called, the ones that change in training?
+
+Answer: parameters. Training changes the parameters a little each time.
+
+**m6** (easy) What is a context window?
+  - The box where you type
+  - The list of websites it knows
+  - How much text the model can look back at
+
+Answer: How much text the model can look back at. Text inside the window can be used. Text outside it can't.
+
+**m7** (easy) A model has a context window of 8000 tokens. Your chat already uses 6500. How many tokens still fit?
+
+Answer: 1500. 8000 - 6500 = 1500 tokens are still free.
+
+**m8** (medium) A model gives you a book title and an author for your report. What should you do?
+  - Look the book up somewhere else
+  - Trust it, because it sounds sure
+  - Ask it "Are you sure?" and trust the answer
+
+Answer: Look the book up somewhere else. A model can invent a book that sounds real, so check it in a library or a catalog.
+
+**m9** (medium) A reply has 20 words. 15 of them are one token each, and the other 5 are split into 2 tokens each. How many times did the model have to guess?
+
+Answer: 25. 15 + 5 x 2 = 25 tokens, and each token is one guess.
+
+**m10** (medium) A model guesses "dog", but the real next word was "door". What changes a little: its tokens or its parameters?
+
+Answer: parameters. Each wrong guess in training changes the numbers so the next guess is a bit better.
+
+**m11** (medium) A model gives the token "blue" a chance of 80%. You run the same text 50 times, and it picks by chance. About how many times do you expect "blue"?
+
+Answer: 40. 80% of 50 is 40.
+
+**m12** (medium) You ask a model the same thing twice and get two different answers. Why can that happen?
+  - It learned new facts in between
+  - It picks from several likely tokens
+  - One of them must be an error message
+
+Answer: It picks from several likely tokens. It picks by chance among likely tokens, so the text can turn out different.
+
+**m13** (medium) A model learned from old writing where every doctor is a man, so it always writes "he" for a doctor. What is that kind of unfair pattern called?
+
+Answer: bias. It copied an unfair pattern from people's writing. That is bias.
+
+**m14** (medium) You told a model your name at the start of a very long chat. Now it doesn't know it. Why?
+  - That part fell out of its context window
+  - It is being rude
+  - Names are not tokens
+
+Answer: That part fell out of its context window. Only text inside the window can be used, and your name is now outside it.
+
+**m15** (hard) A model was trained on text up to last year. You ask who won a game yesterday, and it has no way to search. What is most likely?
+  - It knows, because models know everything
+  - It guesses, and it may be wrong
+  - It waits until it finds out
+  - It always says it does not know
+
+Answer: It guesses, and it may be wrong. The game is not in anything it has seen, so it can only make a likely-sounding guess.
+
+**m16** (hard) A reply has 48 words. 36 of them are one token each, and the other 12 are split into 3 tokens each. How many times did the model have to guess?
+
+Answer: 72. 36 + 12 x 3 = 72 tokens, and each token is one guess.
+
+**m17** (hard) A company takes a finished model and trains it more on thousands of good customer chats. What is this extra training called?
+
+Answer: fine-tuning. More training on examples of one task is called fine-tuning.
+
+**m18** (hard) The text so far is "Once upon a". The model gives "time" 91%, "midnight" 4%, "hill" 2%. What percent is left for all other tokens together?
+
+Answer: 3. 100 - 97 = 3, because all the chances add up to 100%.
+
+**m19** (hard) Which job is the riskiest to give a model without checking its work?
+  - Giving ten ideas for a birthday party
+  - Making a poem sound more cheerful
+  - Thinking of names for a hamster
+  - Telling you how much medicine to take
+
+Answer: Telling you how much medicine to take. A made-up number could hurt someone. Facts that matter need a check.
+
+**m20** (hard) A model gives the token "river" a chance of 15%. You run the same text 400 times, and it picks by chance. About how many times do you expect "river"?
+
+Answer: 60. 15% of 400 is 60.
+
+**m21** (hard) A friend says: "The AI looked it up in its memory of every web page." What is wrong with that?
+  - Nothing, that is how it works
+  - It reads the pages again each time
+  - It keeps patterns as numbers, not pages
+  - It only knows books, not web pages
+
+Answer: It keeps patterns as numbers, not pages. Training leaves billions of parameters behind. They hold patterns, not saved pages.
+
+**m22** (wormhole) A model's context window holds 4000 tokens and drops the oldest text first. You paste a story of 3000 tokens. Then come 5 messages of 300 tokens each. How many tokens of the story can it no longer see?
+
+Answer: 500. 3000 + 1500 = 4500, and 4500 - 4000 = 500 tokens fall out at the start.
+
+**m23** (wormhole) The model needs two more tokens. It gives "ice" 50%, and after "ice" it gives "cream" 60%. If it picks by chance, how likely is "ice cream", in percent?
+
+Answer: 30. In 100 tries, 50 start with "ice", and 60% of 50 is 30.
+
+**m1t** (easy, twin of m1) Which of these can be a token?
+  - Only a whole page
+  - Part of a word, like "ing"
+  - Only a picture of a word
+
+Answer: Part of a word, like "ing". A token can be a word, part of a word, or one character.
+
+**m2t** (easy, twin of m2) A model writes "Good", then "Good morning", then "Good morning everyone". How many tokens does it guess at a time: one or many?
+
+Answer: one. It guesses a single token, adds it, and then guesses again.
+
+**m3t** (easy, twin of m3) A model learns unfair ideas from the writing it was trained on. What is that called?
+
+Answer: bias. Unfair patterns picked up from people's writing are called bias.
+
+**m4t** (easy, twin of m4) The text so far is "The sky is". The model gives "blue" 70%, "gray" 18%. What percent is left for all other tokens together?
+
+Answer: 12. 100 - 88 = 12, because all the chances add up to 100%.
+
+**m5t** (easy, twin of m5) What is it called when a model practices on huge amounts of text?
+
+Answer: training. In training it guesses over and over, and its numbers get changed.
+
+**m6t** (easy, twin of m6) What happens to text outside the context window?
+  - The model can't use it
+  - The model reads it twice
+  - It gets saved for the next chat
+
+Answer: The model can't use it. The model only sees what is inside the window.
+
+**m7t** (easy, twin of m7) A model has a context window of 5000 tokens. A pasted article already uses 3200. How many tokens still fit?
+
+Answer: 1800. 5000 - 3200 = 1800 tokens are still free.
+
+**m8t** (medium, twin of m8) A model says a famous person said a certain sentence. How can you find out if that is true?
+  - See if the sentence sounds like them
+  - Find the sentence in a source you trust
+  - Ask the same model to say it again
+
+Answer: Find the sentence in a source you trust. A model can make up a quote that fits the person, so find where it was really said.
+
+**m9t** (medium, twin of m9) A reply has 30 words. 22 of them are one token each, and the other 8 are split into 2 tokens each. How many times did the model have to guess?
+
+Answer: 38. 22 + 8 x 2 = 38 tokens, and each token is one guess.
+
+**m10t** (medium, twin of m10) Before training, a model's guesses are random. What makes them better: more parameters being added, or its parameters being changed?
+
+Answer: its parameters being changed. Each wrong guess turns the knobs a little, until the guesses get good.
+
+**m11t** (medium, twin of m11) A model gives the token "rain" a chance of 70%. You run the same text 30 times, and it picks by chance. About how many times do you expect "rain"?
+
+Answer: 21. 70% of 30 is 21.
+
+**m12t** (medium, twin of m12) The text so far is "Peanut butter and". Why does a model almost always write "jelly" next?
+  - It likes the taste
+  - Someone typed in a rule for sandwiches
+  - It saw those words together very often
+
+Answer: It saw those words together very often. It learned the pattern from lots of text, so "jelly" gets a high chance.
+
+**m13t** (medium, twin of m13) A model tells you about a river in your town that doesn't exist. What is that kind of mistake called?
+
+Answer: hallucination. A made-up fact that sounds real is a hallucination.
+
+**m14t** (medium, twin of m14) You want help with one page of a 900-page book, but the book is too long for the model. What is the best plan?
+  - Paste the whole book again
+  - Type the question in capital letters
+  - Paste just the page you need
+
+Answer: Paste just the page you need. The page has to be inside the window, and one page fits easily.
+
+**m15t** (hard, twin of m15) Two models read the same text, but one was then trained more to follow instructions. You type "List three fruits." What might the other one do?
+  - Go on with more text, like another task
+  - Refuse, because it hates fruit
+  - Do nothing at all
+  - Learn to follow you after one try
+
+Answer: Go on with more text, like another task. Before fine-tuning a model just goes on with the text, which may not be an answer.
+
+**m16t** (hard, twin of m16) A reply has 65 words. 50 of them are one token each, and the other 15 are split into 4 tokens each. How many times did the model have to guess?
+
+Answer: 110. 50 + 15 x 4 = 110 tokens, and each token is one guess.
+
+**m17t** (hard, twin of m17) A hospital trains a ready model more on examples of clear notes for patients. What is this step called?
+
+Answer: fine-tuning. Extra training for one kind of task is fine-tuning.
+
+**m18t** (hard, twin of m18) The text so far is "Happy birthday to". The model gives "you" 88%, "my" 5%, "the" 3%. What percent is left for all other tokens together?
+
+Answer: 4. 100 - 96 = 4, because all the chances add up to 100%.
+
+**m19t** (hard, twin of m19) Which answer from a model can you check most easily by yourself?
+  - The number of people in a city long ago
+  - What a law says
+  - A sum with two small numbers
+  - Which pill is safe for your dog
+
+Answer: A sum with two small numbers. You can work out a small sum yourself. The others need a source you trust.
+
+**m20t** (hard, twin of m20) A model gives the token "dragon" a chance of 35%. You run the same text 200 times, and it picks by chance. About how many times do you expect "dragon"?
+
+Answer: 70. 35% of 200 is 70.
+
+**m21t** (hard, twin of m21) You turn off the internet, and a model on your own computer still writes a good story. How?
+  - It saved every web page first
+  - The patterns are in its parameters
+  - It secretly uses a phone line
+  - It can only copy a story it saw
+
+Answer: The patterns are in its parameters. What it learned is stored as numbers inside the model, so it needs no internet.
+
+**m22t** (wormhole, twin of m22) A model's context window holds 6000 tokens and drops the oldest text first. You paste a story of 4500 tokens. Then come 4 messages of 550 tokens each. How many tokens of the story can it no longer see?
+
+Answer: 700. 4500 + 2200 = 6700, and 6700 - 6000 = 700 tokens fall out at the start.
+
+**m23t** (wormhole, twin of m23) The model needs two more tokens. It gives "hot" 40%, and after "hot" it gives "dog" 70%. If it picks by chance, how likely is "hot dog", in percent?
+
+Answer: 28. In 100 tries, 40 start with "hot", and 70% of 40 is 28.
+
 
 ---
 
 # How these were checked
 
 1. The game's own code works out every math answer: sums with exact fractions, slopes by small steps.
-2. All 170 questions in the first four topics were solved a second time from scratch by a separate Claude helper that saw only the notes and the questions. All 170 answers matched. It also flagged nine questions for wording, and those were rewritten.
+2. All 170 questions in the first four topics were solved a second time from scratch by a separate Claude helper that saw only the notes and the questions. All 170 answers matched. It also flagged nine questions for wording, and those were rewritten. For the four later topics (fractions, photosynthesis, supply and demand, language models) the same was done again: 192 of 192 answers matched. It flagged one question with two fair answers and several with loose wording, and those were rewritten.
 3. The facts were compared with the pages below, which were opened and read on December 28, 2026.
 
 No teacher or student has checked them yet. If you find a mistake, please open an issue on GitHub.
@@ -920,5 +1929,24 @@ No teacher or student has checked them yet. If you find a mistake, please open a
 - Dates and order: [Wikipedia, July Crisis](https://en.wikipedia.org/wiki/July_Crisis) and [HISTORY, Austria-Hungary declares war on Serbia](https://www.history.com/this-day-in-history/july-28/austria-hungary-declares-war-on-serbia)
 - Alliances, militarism, imperialism and nationalism as causes: [Wikipedia, Causes of World War I](https://en.wikipedia.org/wiki/Causes_of_World_War_I)
 - Historians still argue about how much each cause mattered. The lesson keeps to the order of events and the causes most schools teach.
+
+**Photosynthesis**
+- The recipe, stomata, chloroplasts, the two stages and why hot, dry days slow it down: OpenStax Concepts of Biology, [5.1 Overview](https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis), [5.2 The Light-Dependent Reactions](https://openstax.org/books/concepts-biology/pages/5-2-the-light-dependent-reactions-of-photosynthesis) and [5.3 The Calvin Cycle](https://openstax.org/books/concepts-biology/pages/5-3-the-calvin-cycle)
+- Green light and chlorophyll: [National Geographic Education, Photosynthesis](https://education.nationalgeographic.org/resource/photosynthesis/)
+- The lesson counts whole molecules and leaves out many small steps. Real leaves use a little green light too.
+
+**Supply and demand**
+- The laws of demand and supply, equilibrium, surplus and shortage: [OpenStax Principles of Economics 3e, 3.1](https://openstax.org/books/principles-economics-3e/pages/3-1-demand-supply-and-equilibrium-in-markets-for-goods-and-services)
+- Shifts, substitutes and complements: [OpenStax Principles of Economics 3e, 3.2](https://openstax.org/books/principles-economics-3e/pages/3-2-shifts-in-demand-and-supply-for-goods-and-services) and [Wikipedia, Supply and demand](https://en.wikipedia.org/wiki/Supply_and_demand)
+- The stories and prices are made up. Real markets have more going on than one curve.
+
+**How AI language models work**
+- Tokens, next-token guesses, training and context: [Google, Machine Learning Crash Course: LLMs](https://developers.google.com/machine-learning/crash-course/llm), with its pages on [transformers](https://developers.google.com/machine-learning/crash-course/llm/transformers) and [tuning](https://developers.google.com/machine-learning/crash-course/llm/tuning)
+- Context window, fine-tuning and tokens in short definitions: [Anthropic glossary](https://platform.claude.com/docs/en/about-claude/glossary)
+- Hallucination and bias: [Wikipedia, Large language model](https://en.wikipedia.org/wiki/Large_language_model)
+- The percentages in the questions are made up to show the idea.
+
+**Fractions**
+- The words and methods follow [OpenStax Prealgebra 2e, 4.1 Visualize Fractions](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions). The answers are checked by exact math.
 
 **Percent changes** and **Derivatives** are worked out from the rules, so the check is the math itself.

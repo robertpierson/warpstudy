@@ -41,7 +41,7 @@ export function mission(on: string, n = 1) {
   for (const id of m.list) { const x = MISSIONS.find((y) => y.id === id); if (!x || x.on !== on || m.done.includes(id)) continue; m.got[id] = Math.min(x.need, (m.got[id] ?? 0) + n); if (m.got[id] >= x.need) { m.done.push(id); S.coins += MISSION_PAY.coins; gainXp(MISSION_PAY.xp); missionNews.push(x.text); } }
   keep();
 }
-export type Trip = { topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string };
+export type Trip = { topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; study?: import('./study.ts').Study };
 export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string }; fixed?: { q: Question; why: string } };
 const words = (n: number) => (n === 1 ? 'one' : String(n));
 export const bestKey = (t: Trip | { topic: string }, n: number) => `${t.topic}|${n}`;

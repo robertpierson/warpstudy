@@ -16,9 +16,10 @@ import { download } from './settings.ts';
 import { fx } from '../audio.ts';
 const ready = (id: string) => topicById(id)?.deck, top = (t: string, back = menu, l = T('Menu')) => h('div', { class: 'top' }, btn(l, back, 'ghost'), h('h1', null, t));
 const sharedOf = (r: PastRace): Shared => ({ room: r.id, topic: r.topic, title: r.title, deck: r.deck ?? S.decks[r.topic], diff: r.diff, learner: r.learner, clock: r.clock, quick: r.quick, seed: r.seed, order: r.order, worm: r.worm, runs: [...r.runs.slice(0, r.mine), ...r.runs.slice(r.mine + 1), ...r.runs.slice(r.mine, r.mine + 1)], looked: r.looked, from: S.name || undefined });
-async function copyText(b: HTMLButtonElement, text: string, box?: HTMLTextAreaElement | HTMLInputElement) { const was = b.textContent!; try { await navigator.clipboard.writeText(text); } catch { box?.select(); document.execCommand('copy'); } b.textContent = T('Copied'); say(T('Copied')); fx('coin'); setTimeout(() => { b.textContent = was; }, 1800); }
+export async function copyText(b: HTMLButtonElement, text: string, box?: HTMLTextAreaElement | HTMLInputElement) { const was = b.textContent!; try { await navigator.clipboard.writeText(text); } catch { box?.select(); document.execCommand('copy'); } b.textContent = T('Copied'); say(T('Copied')); fx('coin'); setTimeout(() => { b.textContent = was; }, 1800); }
 /** The link, then a smaller link, then a file: always one that works. */
-function sender(r: PastRace): HTMLElement {
+export const extraFriends: { live?: (again: () => void) => HTMLElement } = {};
+export function sender(r: PastRace): HTMLElement {
   const el = h('div', { class: 'col' }), draw = async () => {
     try {
       const s = sharedOf(r); let link = linkFor(await pack(s, ready)), small = false; if (link.length > DISCORD) { const t = linkFor(await pack(s, ready, true)); small = t.length < link.length; if (small) link = t; } const long = link.length > DISCORD;
@@ -47,7 +48,7 @@ export function friends() {
   const open = async () => { const v = box.value; if (/F1[0-9a-z]{7}/.test(v) && !/R1[0-9a-z]{7}/.test(v)) { const r = takeCode(v); if (typeof r === 'string') { out.textContent = r; return; } toast(T('{n} joined the race.', { n: r.runs.at(-1)!.name })); return friends(); } const r = await unpack(v, ready); if (!r.ok) { out.textContent = T(r.say); return; } invited(r.race); };
   show('friends', h('main', { class: 'page' }, top(T('Friends')), h('div', { class: 'two' },
     h('section', { class: 'panel col' }, h('h2', null, T('Paste a race')), box, h('div', { class: 'row' }, btn(T('Open it'), open, 'main'), btn(T('Open a file'), () => file.click(), 'ghost'), file), out),
-    h('section', { class: 'panel col' }, h('h2', null, T('Challenge someone')), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, img(folkPic(7, 3), 'pix', 42, 42), h('p', null, T('Fly a topic first. Then send the link. Your friend gets the lesson, the same questions, and your ship to chase.'))), h('div', { class: 'row' }, TOPICS.map((t) => btn(t.deck.title, () => lobby(tripFor(t.id, t.deck.title, t.deck)), 'small'))))),
+    h('section', { class: 'panel col' }, h('h2', null, T('Challenge someone')), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, img(folkPic(7, 3), 'pix', 42, 42), h('p', null, T('Fly a topic first. Then send the link. Your friend gets the lesson, the same questions, and your ship to chase.'))), h('div', { class: 'row' }, TOPICS.map((t) => btn(t.deck.title, () => lobby(tripFor(t.id, t.deck.title, t.deck)), 'small'))), extraFriends.live?.(friends))),
     S.past.length > 0 && h('h2', { class: 'onsky' }, T('Your last races')), S.past.map((r, i) => h('details', { class: 'panel', open: i === 0 }, h('summary', null, h('span', { class: 'grow' }, r.title), h('span', { class: 'small dim' }, T(DIFFICULTY[r.diff].name) + ', ' + new Date(r.when).toLocaleDateString()), h('span', { class: 'tag' }, r.runs.length === 1 ? T('1 ship') : T('{n} ships', { n: r.runs.length }))), h('div', { class: 'col' }, board(r), sender(r), h('div', { class: 'row' }, btn(T('Pass it on'), () => passOn(r), 'small')))))), { scene: 'town', tune: 'town', title: T('Friends') });
 }
 /** What a friend sees first: who sent it, what it is, and one button into the lesson. */

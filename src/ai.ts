@@ -2,7 +2,7 @@
 import { checkQuestion, readDeck, readJson, shapeCard, shapeQuestion, WHY_TEXT, type Report, type Why } from './check.ts';
 import { sentences, SKIP } from './playnow.ts';
 import type { Card, Deck, QLevel, Question } from './types.ts';
-export type AI = { kind: 'ollama' | 'openai'; url: string; model: string; run?: (system: string, user: string, o: AskOpts) => Promise<Reply> };
+export type AI = { kind: 'ollama' | 'openai'; url: string; model: string };
 export type Reply = { text: string; cut: boolean };
 type AskOpts = { schema?: object; signal?: AbortSignal; onText?: (n: number) => void; max?: number };
 type Code = 'off' | 'blocked' | 'model' | 'busy' | 'junk' | 'stopped';
@@ -26,7 +26,7 @@ export async function models(ai: Pick<AI, 'kind' | 'url'>, signal?: AbortSignal)
 const strip = (s: string) => s.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '').trim();
 /** One question to the AI, streamed. */
 export async function ask(ai: AI, system: string, user: string, o: AskOpts = {}): Promise<Reply> {
-  if (ai.run) return ai.run(system, user, o); const messages = [{ role: 'system', content: system }, { role: 'user', content: user }], max = o.max ?? 5000;
+  const messages = [{ role: 'system', content: system }, { role: 'user', content: user }], max = o.max ?? 5000;
   const body = (schema: boolean) => ai.kind === 'ollama' ? { model: ai.model, messages, stream: true, think: false, ...(o.schema ? { format: o.schema } : {}), options: { temperature: 0, num_ctx: 16384, num_predict: max } } : { model: ai.model, messages, stream: true, temperature: 0, max_tokens: max, chat_template_kwargs: { enable_thinking: false }, ...(schema && o.schema ? { response_format: { type: 'json_schema', json_schema: { name: 'reply', schema: o.schema } } } : {}) };
   const go = (schema: boolean) => call(ai.url + (ai.kind === 'ollama' ? '/api/chat' : '/v1/chat/completions'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body(schema)), signal: o.signal });
   let r = await go(true); if (r.status === 400 && ai.kind === 'openai' && o.schema) r = await go(false);

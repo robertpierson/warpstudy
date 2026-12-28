@@ -19,7 +19,7 @@ import type { Racer } from '../scene/stage.ts';
 import { isWord, loadWords } from '../words.ts';
 
 const CHEERS = ['Go, go, go!', 'Look at you fly!', 'Save me a seat!', 'That was slick!', 'Wave back!', 'Keep it burning!'];
-export const liveHook: { start?: (ctl: RaceCtl, trip: Trip, redraw: () => void) => void; stop?: () => void; cheers?: () => HTMLElement | null } = {};
+export const liveHook: { start?: (ctl: RaceCtl, trip: Trip, redraw: () => void, cheer: (name: string, text: string) => void) => void; stop?: () => void; cheers?: () => HTMLElement | null } = {};
 export const aiHook: { explain?: (ctl: RaceCtl, guess: string) => HTMLElement | null; flagged?: (topic: string, q: Question) => void } = {};
 /** The race screen: scene on top, map bar under it, question at the bottom. */
 export function raceView(ctl: RaceCtl, trip: Trip) {
@@ -32,10 +32,13 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
   const root = h('main', { class: 'race' }, h('h1', { class: 'sr' }, trip.title), h('div', { class: 'scene-wrap', style: 'position:relative;min-height:0' }, scene, tools), h('div', { style: 'position:relative' }, map, cardSlot), q);
   ZONES.forEach((z, i) => track.append(h('div', { class: 'zone', style: `left:${i * 10}%`, 'data-z': i }, img(zonePic(i), 'pix', 18, 18), h('span', null, T(i === 7 ? 'Galaxy edge' : i === 10 ? 'The edge' : z.name))))); track.prepend(h('div', { class: 'rail' }, done)); map.append(track);
   const kindText = (r: { kind: string }) => (r.kind === 'you' ? T('live') : r.kind === 'best' ? T('your recorded best') : T(r.kind));
-  for (const r of racers()) {
+  const seat = (r: Racer) => {
     const b = h('button', { type: 'button', class: `mini ${r.id === me ? 'me' : ''}`, onclick: () => lookAt(r.id) }, img(shipPic(r.eq, 44, 26, r.kind === 'best'), 'pix', 44, 26), h('span', null, r.name)); minis.set(r.id, b); track.append(b);
     const l = h('div', { class: `lane num ${r.id === me ? 'me' : ''}` }), o = h('div', { class: 'off num' }); labels.set(r.id, l); offs.set(r.id, o); scene.append(l, o);
-  }
+  };
+  racers().forEach(seat);
+  /** Live pilots can come and go while you fly. */
+  function crew() { const now = racers(); for (const r of now) if (!minis.has(r.id)) { seat(r); stage.join(r); } for (const id of [...minis.keys()]) if (!now.some((r) => r.id === id)) { if (viewing === id) back(); stage.part(id); minis.get(id)!.remove(); minis.delete(id); for (const m of [labels, offs]) { m.get(id)!.remove(); m.delete(id); } } sync(); }
   scene.append(nextZone);
   const place = (id: string) => 1 + racers().filter((r) => r.kind !== 'best' && r.dist > racers().find((x) => x.id === id)!.dist).length;
   let marks: HTMLElement[] = [];
@@ -106,7 +109,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
     const flagBtn = !ctl.me.flagUsed && !l.flagged ? btn(T('This question is wrong'), () => { const g = ctl.flag(); const id = `${trip.topic}/${Q.id}`; if (!S.retired.includes(id)) S.retired.push(id); save(); aiHook.flagged?.(trip.topic, Q); const x = stage.lane(me); if (x) x.dist = ctl.dist; drawMap(); more.replaceChildren(h('p', { class: 'mint' }, T('Thanks. It won\'t come up again.') + (g > 0 ? ' ' + T('You move up {n}.', { n: g }) : ''))); say(more.textContent ?? ''); next.focus(); }, 'small ghost') : null;
     const more = h('div', { class: 'col', style: 'gap:.4rem' }, flagBtn);
     fill(inn, h('div', { class: 'qhead' }, h('span', { class: won ? 'mint' : 'gold', style: 'font-size:1.25rem' }, title), h('span', { class: 'gold num', style: 'font-size:1.25rem' }, `+${r.gained}`)), h('p', { class: 'dim small' }, ...rich(Q.ask)),
-      h('p', { class: 'qtext', tabindex: '-1' }, ...(won ? [] : [T('Answer') + ': ', ...rich(Q.kind === 'expression' ? `[[${Q.answer}]]` : Q.answer), '. ']), ...rich(Q.why)), l.tail && h('p', { class: 'cyan' }, T('Tailwind: you were far behind, so this one flew 50% farther.')), !won && r.v === 'wrong' && r.say && r.say !== Q.why && h('p', null, h('b', null, T('Your guess: ')), ...rich(r.say)), h('div', { class: 'row after' }, next, offer),
+      h('p', { class: 'qtext', tabindex: '-1' }, ...(won ? [] : [T('Answer') + ': ', ...rich(Q.kind === 'expression' ? `[[${Q.answer}]]` : Q.answer), '. ']), ...rich(Q.why)), l.tail && h('p', { class: 'cyan' }, T('Tailwind: you were far behind, so this one flew 50% farther.')), !won && r.v === 'wrong' && r.say && r.say !== Q.why && h('p', null, h('b', null, T('Your guess: ')), ...rich(r.say)), h('div', { class: 'row after' }, next, offer), liveHook.cheers?.(),
       h('details', { open: !won }, h('summary', null, T('Every step')), h('ol', { style: 'margin:.2rem 0 .6rem;padding-left:1.4rem' }, Q.steps.map((s) => h('li', null, ...rich(s)))), h('p', { class: 'small dim' }, T('From the notes: '), h('q', null, ...rich(Q.source))), more));
     (offer ? offer.querySelector('button') : next)?.focus({ preventScroll: true });
   }
@@ -148,6 +151,6 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
   show('race', root, { tune: 'race', focus: false, leave: () => { over = true; stopFrame(); ro.disconnect(); hush(); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onHide); vv?.removeEventListener('resize', onVV); stage.onSpots = undefined; stage.onZone = undefined; stage.marks = []; liveHook.stop?.(); } });
   stage.startRace(racers(), me, ctl.dist); fit(); ro.observe(scene); addEventListener('keydown', onKey); document.addEventListener('visibilitychange', onHide); vv?.addEventListener('resize', onVV); root.addEventListener('focusin', onVV); root.addEventListener('focusout', () => setTimeout(onVV, 80));
   stopFrame = onFrame((_, dt) => { if (over) return; const e = ctl.tick(dt * 1000); if (e === 'timeout') settle(ctl.timeout(), ''); else if (e === 'warn') { const s = T('{n} seconds left. Then you get a clue.', { n: Math.ceil(ctl.clock.left) }); fb.textContent = s; say(s); fx('notice'); } tickText(); });
-  liveHook.start?.(ctl, trip, () => { sync(); }); if (solo && !ctl.runners.length && ctl.me.q === 0) after(0.4, () => { if (!over && !ctl.me.log.length) { const e = h('div', { class: 'cheer first' }, T('Fly once to set your best')); scene.append(e); after(3.2, () => e.remove()); } });
+  liveHook.start?.(ctl, trip, () => { if (!over) crew(); }, (name, text) => { if (over) return; const c = h('div', { class: 'cheer' }, h('b', null, name), h('span', null, text)); scene.append(c); fx('cheer'); after(2.4, () => c.remove()); }); if (solo && !ctl.runners.length && ctl.me.q === 0) after(0.4, () => { if (!over && !ctl.me.log.length) { const e = h('div', { class: 'cheer first' }, T('Fly once to set your best')); scene.append(e); after(3.2, () => e.remove()); } });
   void trailById; void plural; draw();
 }

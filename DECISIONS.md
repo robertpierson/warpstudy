@@ -17,3 +17,14 @@
 - A season or gift item you already own pays half its price in coins instead.
 - The judges' switch is never saved. After a reload, borrowed items go back to the starter ones.
 - "Picked for you" changes after each race instead of on a timer, so it can't push anyone to hurry.
+- Daily Digs: its code was read on GitHub (read only). One idea was borrowed: the chest shakes harder the rarer the prize. No code was copied. From ReEnvision: characters you can poke, and the language button.
+- The four extra topics are written from public pages I read (listed in SOURCES.md), then checked by code and by a second solver that saw only the notes and the questions.
+- Packages added in stage 7: tesseract.js and its English data (reads a photo on the device), trystero (connects players in a live race with no server of ours). The photo reader's files are served from this site, so no photo or request goes anywhere else.
+- Live races use trystero's public Nostr relays to introduce the devices. The room code from the link scrambles those first messages. After that the players' devices talk directly.
+- In a live race each device sends only its own distances. A ship that leaves glides at its own average, 60 a question at most, labeled "away". Someone who comes back under the same nickname gets their ship back.
+- Live ships show where they are right now. Tailwind still compares everyone at the same question, so a fast player gets no edge.
+- Live results: a friend's finished run is saved with the race. An unfinished one is shown but not saved.
+- The server helper stays off and its button is hidden until an address is put in the page.
+- AI inside the browser was built, tested and left out. Qwen 3.5 2B through @mlc-ai/web-llm is a 1.1 GB download. On an RTX 4070 it took 286 seconds to make one deck from the biology notes, and 12 of its 19 questions passed the checks (63%, against 89% for the 9B model on the same computer across six sets of notes). Reading that deck by hand turned up a "wrong" choice that was really right and a clue that said only "seconds". Its answer-format engine also crashed after a few long answers. Only that one set of notes ran to the end. A student's laptop would be slower.
+- The menus are in English and Spanish. Names of ships, skins, trails and other items stay in English, like names. So do lessons, which stay in the language of the notes.
+- The #test page takes its six "before" and six "after" questions from the same ideas, as twins with different facts. Which half comes first is mixed, and the race in between uses neither.

@@ -83,11 +83,11 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] 45-minute stopping point line
 
 ## Stage 7: more
-- [ ] Fractions, Photosynthesis, Supply and demand, How AI language models work
-- [ ] AI in this browser (experimental) or left out with the reason
-- [ ] Server helper, off, tested with a fake provider
-- [ ] Photo reading on the device
-- [ ] Live races (off by default, warning), 4 cheers, away gliding
+- [x] Fractions, Photosynthesis, Supply and demand, How AI language models work
+- [x] AI in this browser (experimental) or left out with the reason
+- [x] Server helper, off, tested with a fake provider
+- [x] Photo reading on the device
+- [x] Live races (off by default, warning), 4 cheers, away gliding
 
 ## Stage 8: polish and submission
 - [ ] English and Spanish menus, checked twice
