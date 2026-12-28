@@ -1,0 +1,87 @@
+// One race for one player: which question is up, the clock, and what each answer does. No page code here.
+import { type Ev, type Player, type Race, canCall, canClue, canScout, distAt, inSecond, newPlayer, oneTry, scale, step, wormOffered, worth } from './engine.ts';
+import { type Clock, type ClockSetting, go, limit, newClock, ready, start, stop, tick, topUp } from './clock.ts';
+import { checkAnswer, checkChoice, mistakeWhy } from './answers.ts';
+import { DIFFICULTY, LEARNERS, LEVELS, T, type Difficulty, type Learner } from './tuning.ts';
+import { rng, shuffle } from './rng.ts';
+import type { Deck, Question } from './types.ts';
+import type { Equip, Resume, Run } from './save.ts';
+
+export type Setup = { topic: string; deck: Deck; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; hostClock?: ClockSetting; ready?: boolean; seed: number; order: Question[]; worm?: Question; friends: boolean; note?: string };
+export type Runner = { id: string; name: string; kind: 'recorded' | 'live' | 'best'; eq: Equip; run?: Run; dist?: (q: number) => number };
+
+/** Picks the questions: the right mix, not too many choices, retired ones left out, wanted ones first. */
+export function pickQuestions(deck: Deck, o: { diff: Difficulty; learner: Learner; quick: boolean; seed: number; first?: boolean; skip?: string[]; want?: string[] }): { order: Question[]; worm?: Question; note?: string } {
+  const r = rng(o.seed), ok = (q: Question) => !q.twinOf && !o.skip?.includes(q.id) && !o.skip?.includes(q.ask), all = deck.questions.filter((q) => ok(q) && q.level !== 'wormhole');
+  const size = deck.big ? (o.quick ? 4 : 6) : o.quick ? T.quickRace : LEARNERS.find((l) => l.id === o.learner)!.questions, n = Math.min(size, all.length), mix = DIFFICULTY[o.diff].mix;
+  const want = [Math.round(mix[0] * n), Math.round(mix[1] * n), 0]; want[2] = n - want[0] - want[1]; if (want[2] < 0) { want[1] += want[2]; want[2] = 0; }
+  const levels = ['easy', 'medium', 'hard'] as const, out: Question[] = [], maxChoice = o.learner === 'early' ? n : Math.floor(n / 2); let short = false;
+  const pool = levels.map((l) => { const s = shuffle(all.filter((q) => q.level === l), r); return s.sort((a, b) => Number(o.want?.includes(b.id) ?? false) - Number(o.want?.includes(a.id) ?? false)); });
+  const choices = () => out.filter((q) => q.kind === 'choice').length;
+  const take = (li: number, strict: boolean): boolean => { const p = pool[li]; let i = p.findIndex((q) => (o.learner === 'early' ? q.kind === 'choice' : q.kind !== 'choice' || choices() < maxChoice)); if (i < 0 && !strict) i = p.length ? 0 : -1; if (i < 0) return false; out.push(p.splice(i, 1)[0]); return true; };
+  if (o.first && ok(deck.questions[0]) && deck.questions[0].level !== 'wormhole') { const li = levels.indexOf(deck.questions[0].level as 'easy'); pool[li] = pool[li].filter((q) => q !== deck.questions[0]); out.push(deck.questions[0]); want[want[li] ? li : want.indexOf(Math.max(...want))]--; }
+  want.forEach((w, li) => { for (let k = 0; k < w; k++) if (!take(li, true)) { const near = [li, ...(li === 0 ? [1, 2] : li === 1 ? [0, 2] : [1, 0])]; if (near.some((x) => take(x, true)) || near.some((x) => take(x, false))) short ||= pool[li].length === 0; } });
+  const rank = { easy: 0, medium: 1, hard: 2, wormhole: 3 }, head = o.first ? out.slice(0, 1) : [], rest = out.slice(head.length).map((q, i) => ({ q, k: rank[q.level] + r() * 1.1 + i * 1e-6 })).sort((a, b) => a.k - b.k).map((x) => x.q);
+  const worms = deck.questions.filter((q) => ok(q) && q.level === 'wormhole' && q.kind !== 'choice');
+  return { order: [...head, ...rest], worm: n === T.fullRace && worms.length ? worms[Math.floor(r() * worms.length)] : undefined, note: short ? `This set is short on ${o.diff} questions, so the nearest ones fill in.` : undefined };
+}
+export const twinOf = (deck: Deck, q: Question): Question => deck.questions.find((x) => x.twinOf === q.id) ?? q;
+
+export type Result = { v: 'right' | 'wrong' | 'again' | 'help' | 'time'; say: string; reveal: boolean; gained: number; log?: Player['log'][number]; near?: boolean };
+export class RaceCtl {
+  race: Race; me: Player = newPlayer(); events: Ev[] = []; clock!: Clock; tried: string[] = []; firstGuess: Record<number, string> = {}; reveal: Result | null = null; private near = 0; runners: Runner[] = []; private seq = 0; perm: number[] = []; spent = 0; times: number[] = []; ownClock: boolean; onEvent?: (e: Ev) => void; isWord?: (w: string) => boolean; extraSpelling = false; lastSlot = -1; secondId?: string;
+  constructor(public s: Setup, public id = 'me') { this.race = { slots: s.order.map((q, i) => ({ choices: q.choices?.length ?? 0, worm: i === T.wormSlot && !!s.worm })) }; this.ownClock = !!s.hostClock && s.hostClock !== s.clock; this.arm(); }
+  get slot() { return this.reveal ? this.lastSlot : this.me.q; }
+  get offered() { return !this.reveal && wormOffered(this.race, this.me); }
+  get second() { return !this.reveal && inSecond(this.race, this.me); }
+  /** The question on screen now. */
+  get q(): Question { if (this.reveal) return this.shown; const m = this.me; if (inSecond(this.race, m)) return twinOf(this.s.deck, this.s.order[m.second]); return m.worm && this.s.worm ? this.s.worm : this.s.order[Math.min(m.q, this.s.order.length - 1)]; }
+  private shown!: Question;
+  questionAt(i: number): Question { return this.me.log[i]?.worm && this.s.worm ? this.s.worm : this.s.order[i]; }
+  get total() { return this.s.order.length; }
+  get dist() { return Math.round(this.me.dist * scale(this.race)); }
+  get points() { return Math.round((this.me.worm ? T.wormWin : inSecond(this.race, this.me) ? T.secondLookLift : worth(this.me)) * scale(this.race)); }
+  get can() { const o = !this.reveal && !this.offered; return { call: o && canCall(this.race, this.me), clue: o && canClue(this.race, this.me), scout: o && canScout(this.race, this.me) }; }
+  get single() { return oneTry(this.race, this.me); }
+  private arm() { const q = this.q; this.shown = q; this.clock = newClock(limit(q, this.s.learner, !!this.s.deck.big), this.s.clock, !!this.s.ready); this.tried = []; this.near = 0; this.spent = 0; const n = q.choices?.length ?? 0; this.perm = shuffle([...Array(n).keys()], rng(`${this.s.seed}|${q.id}`)); }
+  /** Farthest plain distance any other player had at this question. */
+  lead() { return Math.max(0, ...this.runners.filter((r) => r.kind !== 'best').map((r) => this.runnerAt(r, this.me.q))); }
+  runnerAt(r: Runner, q: number): number { if (r.dist) return r.dist(q); const d = r.run?.d ?? []; if (!d.length || q <= 0) return 0; return this.me.done ? d[d.length - 1] : d[Math.min(q, d.length) - 1]; }
+  shownAt(r: Runner, q = this.me.q) { return Math.round(this.runnerAt(r, q) * scale(this.race)); }
+  send(e: Omit<Ev, 'p' | 's' | 'q'> & { q?: number }): Player { const ev: Ev = { p: this.id, q: this.me.q, s: this.seq++, ...e }, was = this.me; this.me = step(this.race, was, ev); if (this.me !== was) { this.events.push(ev); this.onEvent?.(ev); } return was; }
+  private finishIf(was: Player, v: Result['v'], say: string): Result {
+    if (this.me.log.length > was.log.length || (inSecond(this.race, was) && this.me.done)) { this.lastSlot = was.q; this.times.push(this.spent); this.reveal = { v, say, reveal: true, gained: Math.round((this.me.dist - was.dist) * scale(this.race)), log: this.me.log[inSecond(this.race, was) ? was.second : this.me.log.length - 1] }; this.clock = stop(this.clock, 'feedback'); return this.reveal; }
+    this.clock = topUp(this.clock); return { v, say, reveal: false, gained: 0 };
+  }
+  private wrongSay(input: string) { return mistakeWhy(this.q, input) ?? (this.me.clues < T.maxClues && !this.single ? 'Not that one. Here\'s a clue.' : 'Not that one.'); }
+  answer(input: string): Result {
+    if (this.reveal || this.offered || this.me.done) return { v: 'again', say: '', reveal: false, gained: 0 };
+    const q = this.q, free = this.extraSpelling ? 99 : DIFFICULTY[this.s.diff].nearMiss, j = checkAnswer(q, input, { nearLeft: free - this.near, isWord: this.isWord, tried: this.tried, deckAnswers: this.s.deck.questions.filter((x) => x.kind === 'text' && x.answer !== q.answer && !q.accept.includes(x.answer)).map((x) => x.answer) });
+    if (j.v === 'again') { if (j.near) this.near++; return { v: 'again', say: j.say ?? 'Try that again.', reveal: false, gained: 0, near: j.near }; }
+    if (j.v === 'right') return this.finishIf(this.send({ t: 'right', lead: this.lead() }), 'right', q.why);
+    this.tried.push(input); this.firstGuess[this.me.q] ??= input; const why = mistakeWhy(q, input) ?? j.say ?? this.wrongSay(input); return this.finishIf(this.send({ t: 'wrong', lead: this.lead() }), 'wrong', why);
+  }
+  choose(i: number): Result {
+    if (this.reveal || this.offered || this.me.done || this.me.crossed.includes(i)) return { v: 'again', say: 'That one is crossed out.', reveal: false, gained: 0 };
+    const q = this.q; if (checkChoice(q, i)) return this.finishIf(this.send({ t: 'right', lead: this.lead() }), 'right', q.why);
+    this.firstGuess[this.me.q] ??= q.choices![i]; const why = this.wrongSay(q.choices![i]); return this.finishIf(this.send({ t: 'wrong', v: i, lead: this.lead() }), 'wrong', why);
+  }
+  clue(): Result { return this.finishIf(this.send({ t: 'clue' }), 'help', ''); }
+  scout(): Result { return this.finishIf(this.send({ t: 'scout' }), 'help', ''); }
+  call() { this.send({ t: 'call' }); }
+  worm(yes: boolean) { this.send({ t: 'worm', v: yes ? 1 : 0 }); this.arm(); }
+  pick(p: 'shield' | 'scout') { this.send({ t: 'pick', pick: p }); }
+  timeout(): Result { return this.finishIf(this.send({ t: 'timeout', lead: this.lead() }), 'time', 'Here\'s some help.'); }
+  /** "This question is wrong": lifts it to 60 once a race and retires it. */
+  flag(): number { const was = this.me.dist; this.send({ t: 'flag', v: this.lastSlot >= this.total ? this.me.second : this.lastSlot }); return Math.round((this.me.dist - was) * scale(this.race)); }
+  next() { if (!this.reveal) return; this.reveal = null; if (!this.me.done) this.arm(); }
+  startClock() { this.clock = start(this.clock); }
+  readyClock() { this.clock = ready(this.clock); }
+  hold(why: string, on: boolean) { this.clock = on ? stop(this.clock, why) : go(this.clock, why); }
+  tick(ms: number) { if (!this.reveal && !this.clock.stops.length) this.spent += ms / 1000; const r = tick(this.clock, ms); this.clock = r.clock; return r.event; }
+  /** Cumulative plain distance after each question, with the final one last. */
+  runLine(): number[] { return [...Array(this.me.log.length).keys()].map((i) => (i === this.me.log.length - 1 ? this.me.dist : distAt(this.me, i + 1))); }
+  resume(): Resume { return { topic: this.s.topic, diff: this.s.diff, learner: this.s.learner, quick: this.s.quick, clock: this.s.clock, seed: this.s.seed, order: this.s.order.map((q) => q.id), worm: this.s.worm?.id, events: this.events, when: Date.now(), friends: this.s.friends, others: this.runners.filter((r) => r.run && r.kind === 'recorded').map((r) => r.run!) }; }
+  restore(events: unknown[]) { for (const e of events.slice(0, 500)) { const x = e as Ev; if (x && typeof x === 'object' && typeof x.t === 'string' && Number.isInteger(x.q)) { this.me = step(this.race, this.me, { ...x, p: this.id }); this.events.push({ ...x, p: this.id }); this.seq = Math.max(this.seq, (x.s | 0) + 1); } } this.arm(); }
+}
+export const levelName = (p: Player) => LEVELS[p.level].name;

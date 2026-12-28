@@ -1,0 +1,62 @@
+import type { Difficulty, Learner } from './tuning.ts';
+import type { ClockSetting } from './clock.ts';
+import type { Deck } from './types.ts';
+export type Equip = { ship: string; skin: string; trail: string; beam: string; launch: string; victory: string; banner: string };
+export type Run = { name: string; eq: Equip; d: number[]; own?: boolean; first?: number; fixed?: number }; // d: plain distance after each question, then the final one
+export type Idea = { seen: number; first: number; clues: number; slow: number; last: number };
+export type Review = { topic: string; q: string; step: number; due: number };
+export type PastRace = { id: string; topic: string; title: string; when: number; dist: number; n: number; diff: Difficulty; link?: string; runs: Run[]; deck?: Deck; slots?: string[]; seed?: number };
+export type Resume = { topic: string; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; seed: number; order: string[]; worm?: string; second?: string; events: unknown[]; when: number; before?: boolean; others?: Run[]; friends?: boolean; deck?: Deck };
+export type Save = {
+  v: 1; ask: boolean | null; coins: number; xp: number; season: number; owned: string[]; eq: Equip; name: string; neighbors: number; races: number;
+  set: { music: number; fx: number; mute: boolean; clock: ClockSetting; ready: boolean; motion: 'auto' | 'less' | 'full'; fewer: boolean; contrast: boolean; read: boolean; spelling: boolean; learner: Learner; diff: Difficulty; lang: 'en' | 'es'; live: boolean; still: boolean; power: 'auto' | 'low' | 'high' };
+  best: Record<string, { dist: number; run: Run }>; past: PastRace[]; resume: Resume | null; lessons: string[]; ideas: Record<string, Idea>; pace: Record<string, number>; retired: string[]; helped: Record<string, string>;
+  review: Review[]; paid: Record<string, number>; paidDay: string; gifts: number; giftDay: string; missions: { day: string; list: string[]; got: Record<string, number>; swapped: boolean; done: string[] };
+  decks: Record<string, Deck>; ai: { url: string; model: string; kind: 'ollama' | 'openai' } | null; launches: number; seen: string[]; claimed: number;
+};
+export const fresh = (): Save => ({
+  v: 1, ask: null, coins: 0, xp: 0, season: 0, owned: ['ship:swift', 'skin:ember', 'trail:dust', 'beam:classic', 'launch:straight', 'victory:roll', 'banner:plain'],
+  eq: { ship: 'swift', skin: 'ember', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' }, name: '', neighbors: 0, races: 0,
+  set: { music: 0.5, fx: 0.7, mute: false, clock: 'normal', ready: false, motion: 'auto', fewer: false, contrast: false, read: false, spelling: false, learner: 'middle', diff: 'medium', lang: 'en', live: false, still: false, power: 'auto' },
+  best: {}, past: [], resume: null, lessons: [], ideas: {}, pace: {}, retired: [], helped: {}, review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', missions: { day: '', list: [], got: {}, swapped: false, done: [] }, decks: {}, ai: null, launches: 0, seen: [], claimed: 0,
+});
+const KEY = 'warpstudy.v1', plain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+/** Copies only values whose shape matches, so an old, broken or edited save can never crash the game. */
+export function mend<A>(base: A, got: unknown, depth = 0): A {
+  if (got === undefined || depth > 8) return base;
+  if (base === null) return (got ?? null) as A;
+  if (Array.isArray(base)) return (Array.isArray(got) ? got.slice(0, 5000) : base) as A;
+  if (plain(base)) {
+    if (!plain(got)) return base;
+    const keys = Object.keys(base);
+    if (!keys.length) return Object.fromEntries(Object.entries(got).filter(([k]) => k !== '__proto__').slice(0, 5000)) as A;
+    return Object.fromEntries(keys.map((k) => [k, mend((base as Record<string, unknown>)[k], got[k], depth + 1)])) as A;
+  }
+  if (typeof base === 'number') return (typeof got === 'number' && Number.isFinite(got) ? got : base) as A;
+  return (typeof got === typeof base ? got : base) as A;
+}
+const OPTIONS: Record<string, readonly string[]> = { clock: ['normal', '1.5', '2', 'off'], motion: ['auto', 'less', 'full'], learner: ['early', 'elementary', 'middle', 'high', 'college'], diff: ['easy', 'medium', 'hard'], lang: ['en', 'es'], power: ['auto', 'low', 'high'] };
+export function clean(x: unknown): Save {
+  const base = fresh(), s = mend(base, x) as Save, set = s.set as unknown as Record<string, unknown>;
+  for (const [k, list] of Object.entries(OPTIONS)) if (!list.includes(String(set[k]))) set[k] = (base.set as unknown as Record<string, unknown>)[k];
+  for (const k of ['music', 'fx'] as const) s.set[k] = Math.min(1, Math.max(0, s.set[k]));
+  for (const k of ['coins', 'xp', 'season', 'neighbors', 'races', 'gifts', 'launches', 'claimed'] as const) s[k] = Math.max(0, Math.floor(s[k]));
+  s.owned = [...new Set([...base.owned, ...s.owned.filter((o) => typeof o === 'string')])]; s.name = String(s.name).slice(0, 16);
+  s.review = s.review.filter((r) => plain(r) && typeof r.topic === 'string' && typeof r.q === 'string' && Number.isFinite(r.due) && Number.isFinite(r.step));
+  s.past = s.past.filter((r) => plain(r) && Array.isArray(r.runs)).slice(0, 20);
+  s.missions.list = s.missions.list.filter((m) => typeof m === 'string');
+  if (s.ask !== true && s.ask !== false) s.ask = null;
+  if (s.resume && (!plain(s.resume) || !Array.isArray(s.resume.order) || !Array.isArray(s.resume.events))) s.resume = null;
+  return s;
+}
+export let S: Save = fresh();
+let timer = 0;
+export function load() { try { const raw = localStorage.getItem(KEY); if (raw && raw.length < 5e6) { const j = JSON.parse(raw); S = j?.ask === false ? { ...fresh(), ask: false } : clean(j); } } catch { S = fresh(); } return S; }
+export function flush() { clearTimeout(timer); timer = 0; try { if (S.ask === true) localStorage.setItem(KEY, JSON.stringify(S)); else if (S.ask === false) localStorage.setItem(KEY, JSON.stringify({ ask: false })); } catch { /* full or blocked: the visit still works */ } }
+export function keep() { if (!timer) timer = setTimeout(flush, 150) as unknown as number; }
+export const exportText = () => JSON.stringify({ app: KEY, save: S });
+export function importText(text: string): boolean { try { if (text.length > 5e6) return false; const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (j?.app !== KEY || !plain(j.save)) return false; S = { ...clean(j.save), ask: S.ask }; flush(); return true; } catch { return false; } }
+export function wipe() { try { localStorage.removeItem(KEY); } catch { /* nothing stored */ } S = fresh(); }
+export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const lessMotion = () => S.set.motion === 'less' || (S.set.motion === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (typeof addEventListener === 'function') { addEventListener('pagehide', flush); }
