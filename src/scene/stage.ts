@@ -81,6 +81,18 @@ export class Stage {
     if (this.tun > 0) { this.tun = Math.max(0, this.tun - dt); const cx = v.x + v.w * 0.7, cy = me.view.pose.y, cols = [C.violet, C.cyan, C.pink, C.indigo]; for (let i = 0; i < 9; i++) { const f = ((t * 1.6 + i / 9) % 1) ** 2, rx = 4 + f * v.w * 0.75, ry = 3 + f * v.h * 0.75, n = Math.round(14 + rx * 0.9); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + i + t * 2; px.back.rect(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 1 + f * 4, 1 + f * 3, cols[i % 4]); } } }
     if (this.gustT > 0) { this.gustT = Math.max(0, this.gustT - dt); for (let i = 0; i < 12; i++) { const x = v.x + v.w * (1 - (((1 - this.gustT / 0.6) * 1.6 + i * 0.09) % 1.3)), y = this.gustY + Math.sin(i * 2.3) * 15; for (let k = 0; k < 16; k++) px.front.px(x + k, y + Math.sin(k / 3 + i) * 2, i % 2 ? C.white : C.ice); } }
   }
+  private fixT = -9; private fixN = 0; private fixDone?: () => void;
+  /** The biggest moment in the game: a hurt ship is patched, one plate for each idea fixed, and then it shines. */
+  repair(n: number, done: () => void) { this.fixN = Math.max(1, Math.min(3, n)); this.fixT = now(); this.fixDone = done; }
+  private mend(me: Lane, t: number) {
+    if (!this.fixN) return; const f = this.px.front, q = me.view.pose, s = q.size, e = this.calm ? 99 : t - this.fixT, end = 0.7 + this.fixN * 0.55, spots = [[-0.12, 0.04], [0.14, 0.01], [-0.3, -0.03]].slice(0, this.fixN), w = Math.max(3, Math.round(s * 0.055));
+    spots.forEach(([a, b], i) => { const x = Math.round(q.x + a * s), y = Math.round(q.y + b * s), at = 0.7 + i * 0.55, k = e - at;
+      if (k < 0) { f.rect(x - w, y - w / 2, w * 2, w, C.ink); f.rect(x - w / 2, y - w, w, w * 2, C.ink); f.px(x + 1, y, C.orange); if (Math.floor(e * 14 + i) % 3 === 0) this.bits.push({ x, y, vx: -30 - this.rnd() * 30, vy: -14 - this.rnd() * 22, g: -6, life: 0.9, age: 0, c: this.rnd() < 0.5 ? C.steel : C.dusk, s: 3 }); return; }
+      f.rect(x - w - 1, y - w / 2 - 1, w * 2 + 2, w + 2, C.ink); f.rect(x - w, y - w / 2, w * 2, w, k < 0.12 ? C.white : C.gold); f.rect(x - w, y - w / 2, w * 2, 1, C.butter);
+      if (k < 0.3) { this.spark(x, y, 9, [C.white, C.butter, C.gold], 90, 160, 0.5, 1); if (k < 0.02) fx('coin'); } });
+    if (e >= end && e < end + 1.1) { const g = (e - end) / 1.1, R = s * (0.5 + g * 1.7), m = 90; for (let i = 0; i < m; i++) { const a = (i / m) * 6.283; f.rect(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R * 0.72, g < 0.5 ? 3 : 2, g < 0.5 ? 3 : 2, [C.white, C.gold, C.mint][i % 3]); } }
+    if (e >= end && this.fixDone) { const d = this.fixDone; this.fixDone = undefined; for (const dx of [-0.6, 0, 0.6]) this.spark(q.x + dx * s, q.y - s * 0.2, 120, [C.gold, C.mint, C.cyan, C.pink, C.white], 150, 70, 1.9, 2); d(); }
+  }
   openEdge() { this.edgeOn = true; this.edge = 0; }
   spark(x: number, y: number, n: number, cols: number[], v = 40, g = 0, life = 0.8, s = 1) { if (this.calm) return; if (this.low) n = Math.ceil(n / 2); for (let i = 0; i < n && this.bits.length < 700; i++) { const a = this.rnd() * 6.283, q = v * (0.3 + this.rnd() * 0.7); this.bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, g, life: life * (0.5 + this.rnd() * 0.5), age: 0, c: cols[i % cols.length], s }); } }
   private arriveFx(z: number) {
@@ -143,7 +155,7 @@ export class Stage {
       if (l.view.shown) { l.view.update(t, px.H, px.still); const tr = trailById(l.eq.trail), len = size * (0.5 + (l === me ? Math.min(1.1, this.speed * 0.012) : 0.1)); if (l.kind !== 'best') for (const [i, j] of l.view.jets.entries()) tr.draw(px.back, j.x, j.y, len, calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1); if (this.beamT >= 0) { l.beam = Math.min(1, this.beamT / 0.9); drawBeam(px.front, l.eq.beam, x + size * 0.47, cy, l.beam * Math.min(1, l.dd / 1000) * (v.x + v.w - x), Math.max(1, Math.round((size / 16) * (l.dd >= 1000 ? 1.8 : 0.5 + l.dd / 1200))), t, tr.c); } }
       spots.push({ id: l.id, x: x * px.k, y: l.y * px.k, h: h * px.k, side, gap: Math.round(l.dd - me.dd), dist: l.dd, hidden: false });
     }
-    if (this.beamT >= 0) this.beamT += dt;
+    if (this.beamT >= 0) this.beamT += dt; this.mend(me, t);
     const signs: { v: number; x: number; y: number }[] = []; for (let s = Math.ceil((this.focusDist - 60) / 50) * 50; s <= this.focusDist + 130; s += 50) { if (s <= 0 || s > 1000) continue; const x = Math.round(mid + (s - this.focusDist) * ppu); if (x < v.x || x > v.x + v.w) continue; for (let yy = v.y + 9; yy < v.y + v.h; yy += 4) px.back.rect(x, yy, 1, 2, s % 100 ? C.dusk : C.steel); if (s % 100 === 0) this.gate(x, v, t); signs.push({ v: s, x: x * px.k, y: v.y * px.k }); }
     for (const m of this.marks) { const x = Math.round(mid + (m.v - this.focusDist) * ppu); if (x > v.x && x < v.x + v.w) { px.back.rect(x, me.y + 2, 1, me.h - 4, m.c); px.back.poly([[x + 1, me.y + 3], [x + 9, me.y + 6], [x + 1, me.y + 9]], m.c); } }
     engine(calm ? 0.2 : me.dd / 1000 + Math.min(1, this.speed / 160)); this.onSpots?.(spots, signs);

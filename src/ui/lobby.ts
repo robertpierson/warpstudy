@@ -58,13 +58,15 @@ export function fly(trip: Trip, set: Setup, resume?: unknown[]) {
   show('launch', el, { scene: 'launch', tune: 'off', focus: false, leave: () => { gone = true; removeEventListener('keydown', key, true); } }); say(T('Your notes fold into a paper plane, and the plane opens into your ship.')); addEventListener('keydown', key, true); stage.startLaunch(lines, quick, done);
 }
 /** Same ideas, new numbers. */
-export function flyTwins(trip: Trip, ids: string[]) {
-  const qs = ids.map((id) => trip.deck.questions.find((q) => q.id === id)).filter((q): q is Question => !!q).map((q) => twinOf(trip.deck, q)); if (!qs.length) return lobby(trip);
-  const t = { ...trip, again: ids, runs: [], friends: false, host: undefined, before: undefined, after: undefined }; fly(t, { topic: trip.topic, deck: trip.deck, diff: S.set.diff, learner: S.set.learner, quick: true, clock: S.set.clock, ready: S.set.ready, seed: randomSeed(), order: qs, friends: false });
+export const flyTwins = (trip: Trip, ids: string[]) => flyThese(trip, ids.map((id) => trip.deck.questions.find((q) => q.id === id)).filter((q): q is Question => !!q).map((q) => twinOf(trip.deck, q)));
+/** A short practice flight on just these questions. */
+export function flyThese(trip: Trip, qs: Question[]) {
+  if (!qs.length) return lobby(trip);
+  const t = { ...trip, again: qs.map((q) => q.id), runs: [], friends: false, host: undefined, before: undefined, after: undefined }; fly(t, { topic: trip.topic, deck: trip.deck, diff: S.set.diff, learner: S.set.learner, quick: true, clock: S.set.clock, ready: S.set.ready, seed: randomSeed(), order: qs, friends: false });
 }
 export function resumeRace() {
   const r = S.resume; if (!r) return menu(); const deck = topicById(r.topic)?.deck ?? r.deck ?? S.decks[r.topic], by = (id: string) => deck?.questions.find((q) => q.id === id), order = r.order.map(by);
   if (!deck || !order.length || order.some((q) => !q)) { S.resume = null; keep(); toast(T('That race changed since you left, so here is a fresh one.')); return deck ? lobby(tripFor(r.topic, deck.title, deck)) : menu(); }
-  const trip: Trip = { ...tripFor(r.topic, deck.title, deck), quick: r.quick, before: r.before, runs: r.others ?? [], friends: !!r.friends, room: r.room, from: r.from, host: r.host };
+  const trip: Trip = { ...tripFor(r.topic, deck.title, deck), quick: r.quick, before: r.before, said: typeof r.said?.before === 'string' ? { before: r.said.before.slice(0, 200) } : undefined, runs: r.others ?? [], friends: !!r.friends, room: r.room, from: r.from, host: r.host };
   fly(trip, { topic: r.topic, deck, diff: r.diff, learner: r.learner, quick: r.quick, clock: S.set.clock, hostClock: r.host?.clock, ready: S.set.ready, seed: r.seed, order: order as Question[], worm: r.worm ? by(r.worm) : undefined, friends: !!r.friends }, r.events);
 }

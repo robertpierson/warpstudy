@@ -5,6 +5,7 @@ import { limit, typical, type ClockSetting } from './clock.ts';
 import { rng } from './rng.ts';
 import type { Deck, Question } from './types.ts';
 import type { RaceCtl } from './racectl.ts';
+import type { Player } from './engine.ts';
 
 const DAY = 86400000;
 export const ideaKey = (topic: string, card: number) => `${topic}#${card}`;
@@ -41,8 +42,25 @@ export function mission(on: string, n = 1) {
   for (const id of m.list) { const x = MISSIONS.find((y) => y.id === id); if (!x || x.on !== on || m.done.includes(id)) continue; m.got[id] = Math.min(x.need, (m.got[id] ?? 0) + n); if (m.got[id] >= x.need) { m.done.push(id); S.coins += MISSION_PAY.coins; gainXp(MISSION_PAY.xp); missionNews.push(x.text); } }
   keep();
 }
-export type Trip = { topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
-export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string }; fixed?: { q: Question; why: string } };
+export type Understood = { card: number; state: 'knew' | 'fixed' | 'shaky'; why: string; n: number; m: number };
+/** What this race showed about each idea, and nothing more. Knew: right with no miss and at most one small clue. Fixed: needed help, then got new facts right alone. Everything else is still shaky. The last question, when it was asked, counts as one more new question on its idea. */
+export function understood(ctl: RaceCtl, end?: { card: number; right: boolean }): Understood[] {
+  const by = new Map<number, Player['log']>(); ctl.me.log.forEach((l, i) => { if (!l.flagged) { const c = ctl.questionAt(i).card; by.set(c, [...(by.get(c) ?? []), l]); } });
+  return [...by].map(([card, ls]) => {
+    const missed = (l: Player['log'][number]) => !l.right || !!l.wrong || !!l.timeouts || !!l.ex || l.clues > 1, n = ls.filter((l) => l.first).length, m = ls.length, last = ls.findLastIndex(missed), miss = ls[last], asked = end?.card === card ? end.right : undefined;
+    if (asked === false) return { card, state: 'shaky' as const, n, m, why: 'You missed the last question on it. Now try a new one.' };
+    if (last < 0 && n) return { card, state: 'knew' as const, n, m, why: n < m ? 'Right every time, with one small clue.' : m === 1 ? 'Right on the first try.' : 'Right on the first try, {n} of {m}.' };
+    if (last >= 0 && (asked || miss.second || ls.slice(last + 1).some((l) => l.first))) return { card, state: 'fixed' as const, n, m, why: 'You missed it, then got a new one right on your own.' };
+    return { card, state: 'shaky' as const, n, m, why: last < 0 ? 'You got it with a clue. Try one without.' : miss.ex && miss.right ? 'You got it after the example. Now try one from the start.' : miss.right ? 'You found the way with clues. Now try one without.' : 'You saw every step. Now try a new one.' };
+  });
+}
+/** Up to three questions on one idea, with facts this race didn't use. */
+export function practice(ctl: RaceCtl, card: number): Question[] {
+  const seen = new Set(ctl.s.order.map((q) => q.id)), all = ctl.s.deck.questions.filter((q) => q.card === card && q.level !== 'wormhole' && !S.retired.includes(`${ctl.s.topic}/${q.id}`)), fresh = all.filter((q) => !seen.has(q.id)), got = new Set<string>();
+  return [...fresh.filter((q) => q.twinOf && seen.has(q.twinOf)), ...fresh, ...all].filter((q) => { const k = q.twinOf ?? q.id; if (got.has(k)) return false; got.add(k); return true; }).slice(0, 3);
+}
+export type Trip = { said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
+export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string } };
 const words = (n: number) => (n === 1 ? 'one' : String(n));
 export const bestKey = (t: Trip | { topic: string }, n: number) => `${t.topic}|${n}`;
 /** Runs once when a race ends. */
@@ -69,8 +87,8 @@ export function settle(ctl: RaceCtl, trip: Trip, now = Date.now()): Settled {
   const firsts = run.first!, noClue = p.log.filter((l) => l.right && !l.clues).length, d = ctl.s.diff; let suggest: Settled['suggest'], pace: Settled['pace'];
   if (d !== 'hard' && noClue >= n * 0.8) suggest = { diff: d === 'easy' ? 'medium' : 'hard', why: `You got ${noClue} of ${n} with no clues.` }; else if (d !== 'easy' && p.log.filter((l) => l.base <= LEVELS[3].points).length > n / 2) suggest = { diff: d === 'hard' ? 'medium' : 'easy', why: 'A few of these were steep.' };
   const vals = Object.values(S.pace), avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1); if (S.races >= 2 && S.set.clock === 'normal' && (avg > 2 || p.log.filter((l) => l.timeouts).length >= 2)) pace = { clock: avg > 3 ? '2' : '1.5', why: 'You like time to think.' };
-  const f = p.log.findIndex((l) => l.right && l.wrong); void firsts; void words;
-  return { coins, newBest, had: old ? old.dist : null, xp, level: { from, to: pilotLevel() }, brought, run, suggest, pace, fixed: f >= 0 ? { q: ctl.questionAt(f), why: ctl.questionAt(f).why } : undefined };
+  void firsts; void words;
+  return { coins, newBest, had: old ? old.dist : null, xp, level: { from, to: pilotLevel() }, brought, run, suggest, pace };
 }
 export function remember(r: PastRace) { S.past = [r, ...S.past.filter((x) => x.id !== r.id)].slice(0, 20); keep(); }
 /** One true thing about a run, worked out only from its numbers. */
