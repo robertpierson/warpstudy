@@ -12,7 +12,7 @@ export function noteLine(deck: Deck, q: Question, own: boolean): HTMLElement | n
 }
 /** text: what to read out loud right now. */
 export function exampleView(topic: string, deck: Deck, q: Question, lead: string, done: () => void, again = false): { el: HTMLElement; text: () => string } {
-  const own = topic.startsWith('deck-') || !topic, e = exampleFor(deck, q), card = deck.lesson.cards[q.card], fin = () => btn(T('Now try mine again'), done, 'main big', { 'data-next': '' }), note = noteLine(deck, q, own);
+  const own = topic.startsWith('deck-') || !topic, e = exampleFor(deck, q), card = deck.plain && deck.lesson.cards[q.card]?.rule !== q.source ? undefined : deck.lesson.cards[q.card], fin = () => btn(T('Now try mine again'), done, 'main big', { 'data-next': '' }), note = noteLine(deck, q, own);
   const head = h('h2', { class: 'qtext cyan', tabindex: '-1' }, e ? T('Let\'s solve one like it together.') : T('Let\'s look at the idea again.')), top = [h('div', { class: 'qhead' }, h('span', null, again ? T('The example') : T('Clock stopped. Take your time.'))), head, lead && h('p', null, ...rich(lead)), note];
   const intro = `${head.textContent} ${spoken(lead)} ${note ? (own ? T('This line in your notes explains it:') : T('This line in the notes explains it:')) + ' ' + spoken(q.source) : ''}`;
   if (!e) { const fig = figure(topic, q.card); fig?.done(); return { el: h('div', { class: 'col example' }, ...top, card && h('div', { class: 'col' }, h('p', null, ...rich(card.example)), fig?.el, h('p', null, ...rich(card.why)), h('div', { class: 'rule' }, ...rich(card.rule))), fin()), text: () => (card ? `${intro} ${spoken(card.example)} ${spoken(card.why)} ${spoken(card.rule)}` : intro) }; }

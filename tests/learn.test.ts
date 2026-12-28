@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RaceCtl, fixFor } from '../src/racectl.ts';
+import { RaceCtl, fixFor, ideaName, ideaOf } from '../src/racectl.ts';
 import { exampleFor, exampleProblem } from '../src/example.ts';
 import { mendRun } from '../src/link.ts';
 import { practice, understood } from '../src/learn.ts';
+import { playNow } from '../src/playnow.ts';
 import { TOPICS } from '../src/topics/index.ts';
 import type { Question } from '../src/types.ts';
 
@@ -35,4 +36,10 @@ describe('what the results say you understand', () => {
     for (const t of TOPICS) { const ids = t.deck.questions.filter((q) => !q.twinOf).slice(0, 10).map((q) => q.id); for (const q of t.deck.questions.filter((x) => x.level !== 'wormhole')) { const f = fixFor(t.deck, q, ids.includes(q.id) ? ids : [q.id]), e = exampleFor(t.deck, q)!; expect(f, q.ask).toBeTruthy(); expect(f!.card, q.ask).toBe(q.card); expect(f!.ask).not.toBe(q.ask); expect(exampleProblem(e, f!), q.ask).not.toBe('same facts'); } }
   });
   it('a race picked up in the middle of its lap goes on there', () => { const a = race(two); wrong(a); right(a); right(a); const b = race(two); b.restore(a.events); expect([b.lapAt, b.q.id]).toEqual([0, a.q.id]); });
+});
+describe('pasted notes with no AI', () => {
+  const d = playNow('Volcanoes\nMagma is melted rock under the ground.\nLava is melted rock that has reached the surface.\nA shield volcano has gentle slopes and runny lava.\nA composite volcano has steep sides and explodes.\nMauna Loa is a shield volcano in Hawaii.\nPumice is a rock full of gas bubbles that can float on water.\nObsidian is volcanic glass that forms when lava cools fast.\nA caldera is a large bowl that forms when a volcano collapses.', 1).deck!;
+  const mate = (a: Question) => d.questions.find((q) => q.card === a.card && q.source !== a.source), a = d.questions.find(mate)!, b = mate(a)!, go = (order: Question[]) => new RaceCtl({ topic: '', deck: d, diff: 'medium', learner: 'middle', quick: true, clock: 'off', seed: 1, order, friends: false });
+  it('getting one line right never says another line was fixed', () => { const c = go([a, b]); lost(c); right(c); const u = understood(c); expect(u.map((x) => [ideaName(d, x.card), x.state])).toEqual([[a.source, 'shaky'], [b.source, 'knew']]); });
+  it('the lap and practice stay on the same line', () => { for (const q of d.questions) { const f = fixFor(d, q, [q.id]); if (f) expect(f.source).toBe(q.source); } for (const q of practice(go([a, b]), ideaOf(d, a))) expect(q.source).toBe(a.source); });
 });

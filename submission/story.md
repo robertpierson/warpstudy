@@ -60,7 +60,7 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 
 - Every math answer is worked out again by the game's own code.
 - A separate AI helper solved all 416 questions in the ready topics without seeing the answers. All 416 matched. It flagged some for loose wording, and one had two fair answers. Those were rewritten, and I have replaced one more since.
-- 394 automatic tests cover the rules, the clock and the answer checker. Another 58 play the real game in a browser, including one full race with only the keyboard.
+- 396 automatic tests cover the rules, the clock and the answer checker. Another 58 play the real game in a browser, including one full race with only the keyboard.
 - In the simulation, a clearly better player wins 88% of races and a slightly better one wins 65%. Missing on purpose wins 8%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.

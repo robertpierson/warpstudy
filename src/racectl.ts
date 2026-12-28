@@ -32,9 +32,13 @@ export function pickQuestions(deck: Deck, o: { diff: Difficulty; learner: Learne
 export const twinOf = (deck: Deck, q: Question): Question => deck.questions.find((x) => x.twinOf === q.id) ?? q;
 
 /** The question that brings an idea back: its twin, or another question on the same idea that isn't in this race. Never the facts of its solved example. */
+/** Which idea a question is on. In plain notes one lesson card stands for several lines, so there each line is its own idea, known by its first question. */
+export const ideaOf = (deck: Deck, q: Question) => (deck.plain ? deck.questions.findIndex((x) => x.source === q.source) : q.card);
+/** What to call that idea on the results. */
+export const ideaName = (deck: Deck, idea: number) => (deck.plain ? deck.questions[idea]?.source : deck.lesson.cards[idea]?.name) ?? '';
 export function fixFor(deck: Deck, q: Question, used: string[]): Question | undefined {
-  const e = exampleFor(deck, q), fits = (x: Question) => !used.includes(x.id) && x.id !== q.id && (!e || exampleProblem(e, x) !== 'same facts');
-  return deck.questions.find((x) => x.twinOf === q.id && x.card === q.card && fits(x)) ?? deck.questions.find((x) => !x.twinOf && x.card === q.card && x.level !== 'wormhole' && x.id !== q.twinOf && fits(x)) ?? deck.questions.find((x) => x.id === q.twinOf && x.card === q.card && fits(x));
+  const e = exampleFor(deck, q), fits = (x: Question) => !used.includes(x.id) && x.id !== q.id && ideaOf(deck, x) === ideaOf(deck, q) && (!e || exampleProblem(e, x) !== 'same facts');
+  return deck.questions.find((x) => x.twinOf === q.id && fits(x)) ?? deck.questions.find((x) => !x.twinOf && x.level !== 'wormhole' && x.id !== q.twinOf && fits(x)) ?? deck.questions.find((x) => x.id === q.twinOf && fits(x));
 }
 /** The wrong answer a slip leads to. Sums are worked out, as a fraction when they don't come out whole. */
 export function slipGuess(q: Question, g: string): string {
@@ -49,7 +53,7 @@ export function slipFor(topic: string, q: Question, input: string): string[] | u
 export type Result = { v: 'right' | 'wrong' | 'again' | 'help' | 'time'; say: string; reveal: boolean; gained: number; log?: Player['log'][number]; near?: boolean; example?: boolean };
 export class RaceCtl {
   race: Race; me: Player = newPlayer(); events: Ev[] = []; clock!: Clock; tried: string[] = []; firstGuess: Record<number, string> = {}; reveal: Result | null = null; private near = 0; runners: Runner[] = []; private seq = 0; perm: number[] = []; spent = 0; times: number[] = []; ownClock: boolean; onEvent?: (e: Ev) => void; isWord?: (w: string) => boolean; extraSpelling = false; lastSlot = -1; example = false; fixes: (Question | undefined)[]; lapSaid: Record<number, string> = {}; private whys: number[] = [];
-  constructor(public s: Setup, public id = 'me') { const ids = s.order.map((q) => q.id); this.fixes = s.order.map((q) => fixFor(s.deck, q, ids)); this.race = { slots: s.order.map((q, i) => ({ choices: q.choices?.length ?? 0, worm: i === T.wormSlot && !!s.worm, card: q.card, ...(this.fixes[i] ? { fix: this.fixes[i]!.choices?.length ?? 0 } : {}) })) }; this.ownClock = !!s.hostClock && s.hostClock !== s.clock; this.arm(); }
+  constructor(public s: Setup, public id = 'me') { const ids = s.order.map((q) => q.id); this.fixes = s.order.map((q) => fixFor(s.deck, q, ids)); this.race = { slots: s.order.map((q, i) => ({ choices: q.choices?.length ?? 0, worm: i === T.wormSlot && !!s.worm, card: ideaOf(s.deck, q), ...(this.fixes[i] ? { fix: this.fixes[i]!.choices?.length ?? 0 } : {}) })) }; this.ownClock = !!s.hostClock && s.hostClock !== s.clock; this.arm(); }
   get slot() { return this.reveal ? this.lastSlot : this.me.q; }
   get offered() { return !this.reveal && wormOffered(this.race, this.me); }
   /** The question the fix-it lap brings back now, or -1. */
@@ -84,7 +88,7 @@ export class RaceCtl {
   private wrongSay(input: string) { return mistakeWhy(this.q, input) ?? (this.me.clues < T.maxClues && !this.single && !this.me.ex ? 'Not that one. Here\'s a clue.' : 'Not that one.'); }
   answer(input: string): Result {
     if (this.reveal || this.offered || this.me.done) return { v: 'again', say: '', reveal: false, gained: 0 };
-    if (this.lapAt >= 0) this.lapSaid[this.q.card] = input;
+    if (this.lapAt >= 0) this.lapSaid[ideaOf(this.s.deck, this.q)] = input;
     const q = this.q, free = this.extraSpelling ? 99 : DIFFICULTY[this.s.diff].nearMiss, j = checkAnswer(q, input, { nearLeft: free - this.near, isWord: this.isWord, tried: this.tried, deckAnswers: this.s.deck.questions.filter((x) => x.kind === 'text' && x.answer !== q.answer && !q.accept.includes(x.answer)).map((x) => x.answer) });
     if (j.v === 'again') { if (j.near) this.near++; return { v: 'again', say: j.say ?? 'Try that again.', reveal: false, gained: 0, near: j.near }; }
     if (j.v === 'right') return this.finishIf(this.send({ t: 'right', lead: this.lead() }), 'right', q.why);
@@ -92,7 +96,7 @@ export class RaceCtl {
   }
   choose(i: number): Result {
     if (this.reveal || this.offered || this.me.done || this.me.crossed.includes(i)) return { v: 'again', say: 'That one is crossed out.', reveal: false, gained: 0 };
-    if (this.lapAt >= 0) this.lapSaid[this.q.card] = this.q.choices![i];
+    if (this.lapAt >= 0) this.lapSaid[ideaOf(this.s.deck, this.q)] = this.q.choices![i];
     const q = this.q; if (checkChoice(q, i)) return this.finishIf(this.send({ t: 'right', lead: this.lead() }), 'right', q.why);
     this.firstGuess[this.me.q] ??= q.choices![i]; const why = this.wrongSay(q.choices![i]); return this.finishIf(this.send({ t: 'wrong', v: i, lead: this.lead() }), 'wrong', why);
   }

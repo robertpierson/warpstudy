@@ -139,6 +139,7 @@ Shawn's five changes, then the problems I found while testing them.
 | Five "same idea, new facts" questions were filed under a different idea | The lap only takes a question on the same idea, and one was rewritten |
 | When a Shield covered the miss, the lap said "wins back 0" and then "+0" | It says you lost no distance and this one is just for you |
 | The lowest level was called Easy, which stings when you miss | It is called Gentle |
+| With pasted notes, one "idea" was several lines, so missing one line and getting another could say Fixed it | Each line is its own idea, and the results name the line |
 | After a pause, the keyboard lost its place inside an example | It goes back to the heading |
 
 Then random players flew 37 races through the real screens at three sizes. No crash, no dead end, nothing off the edge of the screen.
