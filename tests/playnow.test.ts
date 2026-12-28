@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { playNow, readNotes, readMath, sentences, tidy } from '../src/playnow.ts';
+import { describe, expect, it, test } from 'vitest';
+import { runOn, playNow, readNotes, readMath, sentences, tidy } from '../src/playnow.ts';
 import { checkQuestion, gives } from '../src/check.ts';
 import { checkChoice } from '../src/answers.ts';
 /** 20 kinds of notes: tidy, messy, empty, wrong math, code, accents, HTML and more. */
@@ -45,4 +45,12 @@ test('reading rules', () => {
   expect(readMath('12 x 4 = 49')).toBeNull(); expect(readMath('20% of 50 = 10')).toMatchObject({ how: 'percent' }); expect(readMath('2x + 3 = 11, x = 4')).toMatchObject({ how: 'line' }); expect(readMath('Water = life')).toBe('none');
   expect(readNotes(NOTES.messy).facts.some((f) => /homework|212/.test(f.line))).toBe(false); expect(tidy(NOTES.html)).not.toMatch(/alert|<|script/);
   expect(playNow(NOTES.tidy, 5)).toEqual(playNow(NOTES.tidy, 5));
+});
+describe('notes typed in a hurry', () => {
+  const blob = 'water boils at 100 degrees celsius and freezes at 0 and when it boils it turns to gas called water vapor and evaporation is when liquid turns to gas slowly at the surface and condensation is when gas turns to liquid like on a cold glass and precipitation is rain snow sleet or hail and the sun powers the whole water cycle';
+  it('finds the facts in one long breath, word for word', () => { const m = playNow(blob, 1); expect(m.deck!.questions.length).toBeGreaterThanOrEqual(5); for (const q of m.deck!.questions) expect(blob).toContain(q.source); });
+  it('names notes without giving an answer away, and never asks lesson card 1 twice', () => { for (const t of [blob, 'Lysosome: breaks waste down\nRibosome: makes the protein\nNucleus: holds the DNA']) { const d = playNow(t, 1).deck!; for (const q of d.questions) expect(d.title.toLowerCase()).not.toContain(q.source.slice(0, 12).toLowerCase()); expect(d.before.ask).not.toContain(d.lesson.cards[0].ask); } });
+  it('leaves an ordinary "and" alone', () => { expect(runOn('The heart and the lungs work together all day.')).toHaveLength(1); });
+  it('reads arrows as pairs', () => { const m = playNow('golgi --> packages and ships proteins\nribosome -> makes protein\nnucleus → holds the DNA safely', 1); expect(m.deck!.questions.some((q) => q.kind === 'choice' && q.ask.includes('golgi'))).toBe(true); });
+  it('never cuts a range of years in half or offers "doesnt" as an answer', () => { const m = playNow('Reign of Terror (Robespierre) 1793–94\nThe Civil War lasted 1861-1865 in America\nNapoleon takes power in France 1799\nsmooth ER doesnt have ribosomes\nThe Bastille was stormed in 1789', 1); for (const q of m.deck!.questions) { expect(['94', '1861', '1865', 'doesnt']).not.toContain(q.answer); expect(q.choices ?? []).not.toContain('doesnt'); } });
 });

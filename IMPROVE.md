@@ -61,3 +61,21 @@ Fun 8, looks n/a, teaching 6, clarity 7, bugs 7.
 | New questions didn't say their number or worth, and the launch pad said its title twice but not how long the race takes | Both are said once |
 
 After: fun 8, teaching 9, clarity 9, bugs 9.
+
+## Round 5: someone with terrible notes
+
+I pasted seven kinds: a lecture scribble, copied slides, one long breath with no full stops, Spanish, three lines, junk, and a word list.
+
+Fun 8, looks 9, teaching 6, clarity 7, bugs 7.
+
+| The worst things | What I did |
+|---|---|
+| One long breath with six real facts got "I couldn't find any facts in there" | It is cut where a new fact starts, still word for word, and makes a race ([picture](shots/improve/5a-long-breath.png)) |
+| Notes with no heading were named after their first line, which gave away the first answer | They are named after the word they use most |
+| The guess before the lesson was word for word the same as lesson card 1 ([picture](shots/improve/5b-lesson.png)) | It asks the same fact another way when it can |
+| "golgi --> packages proteins" was not read as a pair | Arrows count now |
+| "1793–94" was cut in half, and "doesnt" was offered as an answer | Neither happens |
+
+After: fun 8, looks 9, teaching 8, clarity 9, bugs 9. These lessons are still only the student's own lines. A real lesson needs an AI, and the page says so.
+
+I also let a script try to break it: about 2,000 random clicks, junk answers, half links, broken saves, reloads and window sizes over five fixed seeds. Nothing crashed, no screen came up empty, and no typed code ran. One thing did turn up in the zoom test: the planet name kept fading behind the pause menu. It is cleared now.
