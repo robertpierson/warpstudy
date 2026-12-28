@@ -16,7 +16,7 @@ import type { Deck } from '../types.ts';
 export const tripFor = (id: string, title: string, deck: Deck): Trip => ({ topic: id, title, deck, quick: S.set.quick, runs: [], friends: false });
 /** A topic you have not studied opens on its lesson. After that it opens on the launch pad. */
 export function openTopic(id: string, title: string, deck: Deck) { const t = tripFor(id, title, deck); if (S.lessons.includes(id)) lobby(t); else lesson(t); }
-export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; friends?: () => void; hangar?: () => void; season?: () => void; badge?: () => Node | null; seasonNote?: () => string } = {};
+export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; friends?: () => void; hangar?: () => void; season?: () => void; badge?: () => Node | null } = {};
 const bubbles = h('div', { style: 'position:absolute;inset:0;pointer-events:none;overflow:hidden' });
 function pokeables(): HTMLElement[] {
   const k = stage.px.k, out: HTMLElement[] = [], bubble = (x: number, y: number, t: string) => { const b = h('div', { class: 'bubble' }, t); b.style.left = `${Math.min(innerWidth - 100, Math.max(100, x))}px`; b.style.top = `${y}px`; bubbles.append(b); setTimeout(() => b.remove(), 1700); say(t); };

@@ -30,7 +30,7 @@ const openQ = (x: unknown) => { const a = arr(x), c = arr(a[13]); return { id: a
 const edge = (q: Question) => [q.ask, q.answer, q.choices ?? 0, q.why, q.card, q.source, q.kind, q.accept], openEdge = (x: unknown, id: string) => { const a = arr(x); return { id, ask: a[0], answer: a[1], ...(a[2] ? { choices: a[2] } : {}), why: a[3], card: a[4], source: a[5], kind: a[6], accept: a[7], clues: ['', '', ''], steps: [], seconds: 0, mistakes: [], level: 'easy' }; };
 function packDeck(d: Deck, used: string[] | null) {
   const qs = used ? d.questions.filter((q) => used.includes(q.id)) : d.questions, L = d.lesson;
-  return [d.title, d.lang, d.level, d.big ? 1 : 0, d.plain ? 1 : 0, used ? (d.notesText ?? '').split('\n').slice(0, 5).join('\n').slice(0, 160) : d.notesText ?? '', edge(d.before), edge(d.after), L.bigIdea, L.comparison, used ? [] : (L.worked ?? []), L.cards.map((c) => [c.example, c.ask, c.choices, c.right, c.why, c.rule, c.name]), qs.map((q) => packQ(q, !!used)), used ? 1 : 0];
+  return [d.title, d.lang, d.level, d.big ? 1 : 0, d.plain ? 1 : 0, used ? '' : d.notesText ?? '', edge(d.before), edge(d.after), L.bigIdea, L.comparison, used ? [] : (L.worked ?? []), L.cards.map((c) => [c.example, c.ask, c.choices, c.right, c.why, c.rule, c.name]), qs.map((q) => packQ(q, !!used)), used ? 1 : 0];
 }
 function openDeck(x: unknown): Deck | null {
   const a = arr(x), trimmed = a[13] === 1, notes = typeof a[5] === 'string' ? a[5] : '';

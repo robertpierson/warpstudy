@@ -17,10 +17,10 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
   try { return await fetch(url, o); } catch (e) { if ((e as Error).name === 'AbortError') throw new AiError('stopped', 'Stopped.'); throw new AiError(here() ? 'off' : 'blocked', here() ? 'Nothing answered. Is the AI app open on this computer?' : 'The browser would not let this page reach your computer.'); }
 }
 /** Models that are fine for students. Ones with their safety training stripped out are left out on purpose. */
-export const fit = (m: string) => !/abliterat|uncensor|heretic|unfiltered|embed|\bbge\b|whisper|135m|-cloud\b/i.test(m);
+export const fit = (m: string) => !/abliterat|uncensor|heretic|unfiltered|embed|\bbge\b|whisper|135m|[-:]cloud\b/i.test(m);
 export async function models(ai: Pick<AI, 'kind' | 'url'>, signal?: AbortSignal): Promise<string[]> {
   const r = await call(ai.url + (ai.kind === 'ollama' ? '/api/tags' : '/v1/models'), { signal }); if (r.status === 403) throw new AiError('blocked', 'The AI app is on, but it does not allow this page yet.'); if (!r.ok) throw new AiError('off', 'The AI app answered with an error.');
-  const j = (await r.json().catch(() => ({}))) as { models?: { name?: string }[]; data?: { id?: string }[] }, list = (ai.kind === 'ollama' ? (j.models ?? []).map((m) => m.name) : (j.data ?? []).map((m) => m.id)).filter((s): s is string => typeof s === 'string').slice(0, 100).filter(fit);
+  const j = (await r.json().catch(() => ({}))) as { models?: { name?: string; remote_host?: string; remote_model?: string }[]; data?: { id?: string }[] }, list = (ai.kind === 'ollama' ? (j.models ?? []).filter((m) => !m.remote_host && !m.remote_model).map((m) => m.name) : (j.data ?? []).map((m) => m.id)).filter((s): s is string => typeof s === 'string').slice(0, 100).filter(fit);
   const rank = (m: string) => (/qwen3\.5:9b/.test(m) ? 0 : /qwen/i.test(m) ? 1 : /gemma|llama|mistral|phi/i.test(m) ? 2 : 3); return list.sort((a, b) => rank(a) - rank(b));
 }
 const strip = (s: string) => s.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '').trim();

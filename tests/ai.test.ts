@@ -40,3 +40,4 @@ test('the copied request holds the notes, and a whole pasted deck round trips', 
   expect(request(cell, 'high')).toContain(cell.trim()); expect(request(cell, 'high', ['Old one?'])).toContain('Old one?'); const wrapped = `Here you go!\n\`\`\`json\n${JSON.stringify(cells)}\n\`\`\`\nEnjoy`; expect(readDeck(wrapped).deck!.questions.length).toBe(cells.questions.length);
   const cutoff = readDeck(JSON.stringify({ ...cells }).slice(0, -900)); expect(cutoff.cut).toBe(true); expect(cutoff.kept).toBeGreaterThan(10);
 });
+test('models that run on somebody else\'s computer or are unfiltered are never offered', () => { for (const m of ['qwen3.5:cloud', 'gpt-oss:120b-cloud', 'x-abliterated:9b', 'nomic-embed-text']) expect(fit(m)).toBe(false); expect(fit('qwen3.5:9b')).toBe(true); });

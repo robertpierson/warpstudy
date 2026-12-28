@@ -63,7 +63,7 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] Look it over, with counts and the plain warning
 - [x] Ollama and OpenAI-style connector, small steps, retry once, progress, Cancel, clear errors
 - [x] MoonlightC looked at; first choice if honest; note for Shawn
-- [ ] #maker page; decks from 6 kinds of notes; true pass rate in README
+- [x] #maker page; decks from 6 kinds of notes; true pass rate in README
 - [x] AI jobs: level, lesson, questions, twins, explain a wrong guess, replacements
 - [x] What I've learned about you, with reset
 

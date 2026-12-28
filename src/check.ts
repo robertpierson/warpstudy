@@ -58,14 +58,17 @@ export function shapeCard(v: unknown): Card | null {
 }
 
 // ---- math, worked out by our own code ----
+const bits = (x: bigint) => (x < 0n ? -x : x).toString(16).length * 4;
+/** Decks come from links too, so numbers that would grow without end are refused before they are worked out. */
+const sane = (f: Frac | null): Frac | null => (f && bits(f.n) < 2048 && bits(f.d) < 2048 ? f : null);
 export function exact(n: Node): Frac | null {
   if (n.t === 'num') { const r = readNumber(n.s); return r.ok ? r.value : null; }
   if (n.t === 'neg') { const a = exact(n.a); return a && frac(-a.n, a.d); }
   if (n.t !== 'op') return null;
   const a = exact(n.a), b = exact(n.b); if (!a || !b) return null;
-  if (n.o === '^') { if (b.d !== 1n || b.n > 64n || b.n < -64n) return null; const e = b.n < 0n ? -b.n : b.n, p = frac(a.n ** e, a.d ** e); return b.n < 0n ? (p.n ? frac(p.d, p.n) : null) : p; }
-  if (n.o === '/') return b.n ? fdiv(a, b) : null;
-  return n.o === '+' ? fadd(a, b) : n.o === '-' ? fsub(a, b) : fmul(a, b);
+  if (n.o === '^') { if (b.d !== 1n || b.n > 64n || b.n < -64n) return null; const e = b.n < 0n ? -b.n : b.n; if (Math.max(bits(a.n), bits(a.d)) * Number(e) > 2048) return null; const p = frac(a.n ** e, a.d ** e); return b.n < 0n ? (p.n ? frac(p.d, p.n) : null) : p; }
+  if (n.o === '/') return b.n ? sane(fdiv(a, b)) : null;
+  return sane(n.o === '+' ? fadd(a, b) : n.o === '-' ? fsub(a, b) : fmul(a, b));
 }
 const num = (s: string): number | null => { const r = readNumber(s); if (r.ok) return toFloat(r.value); try { const v = evalNode(parse(s.replace(/^[a-z]\s*=\s*/i, '')), {}); return Number.isFinite(v) ? v : null; } catch { return null; } };
 const close = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));

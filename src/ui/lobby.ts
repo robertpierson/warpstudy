@@ -52,7 +52,7 @@ export function runnersFor(trip: Trip, n: number): Runner[] {
 /** Page folds into ship, then the race. */
 export function fly(trip: Trip, set: Setup, resume?: unknown[]) {
   if (!trip.friends) set = { ...set, order: set.order.map((q) => helpfulFirst(trip.topic, q)) }; const ctl = new RaceCtl(set); ctl.runners = runnersFor(trip, ctl.total); if (resume) { ctl.restore(resume); raceView(ctl, trip); return; }
-  const lines = (set.deck.notesText ?? set.deck.title).split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 9), quick = S.launches > 0; S.launches++; keep(); let gone = false;
+  const lines = (set.deck.notesText || [set.deck.title, ...set.deck.lesson.cards.map((c) => c.rule.replace(/\[\[|\]\]/g, ''))].join('\n')).split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 9), quick = S.launches > 0; S.launches++; keep(); let gone = false;
   const done = () => { if (gone) return; gone = true; removeEventListener('keydown', key, true); raceView(ctl, trip); }, key = (e: KeyboardEvent) => { if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); stage.skipLaunch(); };
   const el = h('main', { class: 'launch', onclick: () => stage.skipLaunch() }, h('h1', { class: 'sr' }, T('Launching')), btn(T('Skip'), () => stage.skipLaunch(), 'ghost small'));
   show('launch', el, { scene: 'launch', tune: 'off', focus: false, leave: () => { gone = true; removeEventListener('keydown', key, true); } }); say(T('Your notes fold into a paper plane, and the plane opens into your ship.')); addEventListener('keydown', key, true); stage.startLaunch(lines, quick, done);

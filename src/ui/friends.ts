@@ -23,7 +23,7 @@ function sender(r: PastRace): HTMLElement {
     try {
       const s = sharedOf(r); let link = linkFor(await pack(s, ready)), small = false; if (link.length > DISCORD) { const t = linkFor(await pack(s, ready, true)); small = t.length < link.length; if (small) link = t; } const long = link.length > DISCORD;
       const box = h('input', { type: 'text', readonly: true, 'aria-label': T('The link'), value: link }); box.value = link; const copy = btn(T('Copy the link'), () => copyText(copy, link, box), long ? '' : 'main'), file = btn(T('Save a race file'), () => download(`${r.title.replace(/[^\w -]/g, '').slice(0, 30) || 'race'}.txt`, fileFor(r.title, link), 'text/plain'), long ? 'main' : 'ghost');
-      fill(el, box, h('div', { class: 'row' }, copy, long && file, 'share' in navigator && !long && btn(T('Share'), () => { navigator.share({ title: 'WarpStudy', text: T('Race me on {t}', { t: r.title }), url: link }).catch(() => {}); }, '')), long ? h('p', { class: 'small' }, T('This race has a lot of words, so the link is {n} characters. Some chat apps cut links that long. The file always works.', { n: link.length })) : small ? h('p', { class: 'small dim' }, T('Made shorter: only this race\'s questions.')) : null, h('p', { class: 'small dim' }, T('Anyone with this link can read these questions.')));
+      fill(el, box, h('div', { class: 'row' }, copy, long && file, 'share' in navigator && !long && btn(T('Share'), () => { navigator.share({ title: 'WarpStudy', text: T('Race me on {t}', { t: r.title }), url: link }).catch(() => {}); }, '')), long ? h('p', { class: 'small' }, T('This race has a lot of words, so the link is {n} characters. Some chat apps cut links that long. The file always works.', { n: link.length })) : small ? h('p', { class: 'small dim' }, T('Made shorter: only this race\'s questions.')) : null, h('p', { class: 'small dim' }, !ready(r.topic) && !small ? T('Anyone with this link can read these questions and the notes they came from.') : T('Anyone with this link can read these questions.')));
     } catch { fill(el, h('p', null, T('I could not make a link for this race. The questions it used are gone.'))); }
   }; void draw(); return el;
 }
@@ -52,7 +52,7 @@ export function friends() {
 }
 /** What a friend sees first: who sent it, what it is, and one button into the lesson. */
 export function invited(s: Shared) {
-  const topic = s.topic || addDeck(s.deck!), go = (f: (t: Trip) => void) => () => f(tripOf(s, topic)), who = s.runs.at(-1)?.name ?? s.from;
+  const go = (f: (t: Trip) => void) => () => f(tripOf(s, s.topic || addDeck(s.deck!, true))), who = s.runs.at(-1)?.name ?? s.from;
   show('invited', h('main', { class: 'page', style: 'max-width:760px' }, top(who ? T('{n} wants to race you', { n: who }) : T('A race for you')), h('div', { class: 'panel col' }, h('p', { class: 'qtext' }, s.title), h('p', { class: 'dim' }, T('{n} questions, {d}. The lesson comes first, so you both know the same things.', { n: s.order.length, d: T(DIFFICULTY[s.diff].name) })),
     h('div', { class: 'row' }, s.runs.map((r) => h('div', { class: 'row stat' }, img(shipPic(r.eq, 66, 38), 'pix', 66, 38), h('b', null, r.name), h('span', { class: 'tag' }, T('recorded'))))),
     !s.topic && !s.deck!.plain && h('p', { class: 'small dim' }, T('Made with an AI, so it can be wrong. {a} of {b} answers were looked over before sending.', { a: Math.min(s.looked ?? 0, s.deck!.questions.filter((q) => !q.twinOf).length), b: s.deck!.questions.filter((q) => !q.twinOf).length })),

@@ -9,6 +9,7 @@ import { fps, now, onFrame } from '../time.ts';
 import { Town, type Rect } from './town.ts';
 import { Launch, LAUNCH_LEN } from './launch.ts';
 import { ambient, drawBeam, sway } from './show.ts';
+import { victoryById } from './moves.ts';
 
 export type Racer = { id: string; name: string; kind: 'you' | 'recorded' | 'live' | 'best'; eq: Equip; dist: number };
 type Lane = Racer & { view: ShipView; dd: number; y: number; h: number; push: number; roll: number; wob: number; hidden: boolean; beam: number };
@@ -63,7 +64,11 @@ export class Stage {
   surge(id: string, dist: number, power: number, called = false) { const l = this.lane(id); if (!l) return; l.dist = dist; if (id === this.me) { l.push = power; this.stretch = power >= 0.95 && !this.calm ? 1.2 : 0; if (called && !this.calm) { l.roll = 1; fx('roll'); } fx('surge', power); } }
   wobble(id: string) { const l = this.lane(id); if (l) l.wob = 1; }
   fireBeams() { this.beamT = 0; }
-  midF = 0.44; private tun = 0; private gustT = 0; private gustY = 0;
+  midF = 0.44; private vicT = -9;
+  /** The player's own victory move. In the hangar it plays on the turntable. */
+  victory() { if (!this.calm) { this.vicT = now(); fx('roll'); } }
+  private flourish(id: string, t: number) { const f = (t - this.vicT) / 1.3; return f >= 0 && f < 1 && !this.calm ? victoryById(id).f(f) : null; }
+  private tun = 0; private gustT = 0; private gustY = 0;
   /** The Wormhole: rings rush past for under a second. */
   tunnel() { if (!this.calm) this.tun = 0.95; }
   gust(id: string) { const l = this.lane(id); if (l && !this.calm) { this.gustT = 0.6; this.gustY = l.y + l.h / 2; } }
@@ -130,7 +135,7 @@ export class Stage {
       const h = l === me ? unit * 2 : unit; l.h = h; l.y += (y - l.y) * (l.y === 0 || calm ? 1 : Math.min(1, dt * 6)); if (y > v.y + 1) for (let x = v.x; x < v.x + v.w; x += 6) px.back.rect(x, y, 3, 1, C.dusk); y += h;
       const rel = (l.dd - this.focusDist) * ppu, size = l === me ? Math.min(h * (tall.length > 1 ? 1.4 : 1.16), v.w * 0.46) : Math.min(h * 1.65, v.w * 0.27), lead = l === me ? Math.min(v.w * 0.09, this.speed * 0.12) : 0, pad = size * 0.55; let x = mid + rel + lead, side: Spot['side'] = 0; if (x > v.x + v.w + pad * 0.4) side = 1; else if (x < v.x - pad * 0.1) side = -1;
       const cy = Math.round(l.y + h * 0.54 + (calm ? 0 : Math.sin(t * 1.6 + l.y) * 1.3)), sw = calm ? 0 : sway(l.eq.ship, t); l.view.shown = side === 0;
-      l.view.pose = { x, y: cy + (l.wob > 0 && !calm ? Math.sin(l.wob * 22) * l.wob * 3 : 0), size, roll: 0.8 + sw + (l.roll > 0 ? ease(1 - l.roll) * Math.PI * 2 : 0) + (l.wob > 0 && !calm ? Math.sin(l.wob * 16) * 0.25 * l.wob : 0), yaw: 0.5, pitch: Math.min(0.12, this.speed * 0.0006) } satisfies Pose;
+      l.view.pose = { x, y: cy + (l.wob > 0 && !calm ? Math.sin(l.wob * 22) * l.wob * 3 : 0), size, roll: 0.8 + sw + (l.roll > 0 ? ease(1 - l.roll) * Math.PI * 2 : 0) + (l.wob > 0 && !calm ? Math.sin(l.wob * 16) * 0.25 * l.wob : 0), yaw: 0.5, pitch: Math.min(0.12, this.speed * 0.0006) } satisfies Pose; const mv = l === me ? this.flourish(l.eq.victory, t) : null; if (mv) { const q = l.view.pose; q.x += (mv.x ?? 0) * size; q.y += (mv.y ?? 0) * size; q.roll! += mv.roll ?? 0; q.pitch! += mv.pitch ?? 0; q.yaw! += mv.yaw ?? 0; q.size *= mv.size ?? 1; }
       if (l.view.shown) { l.view.update(t, px.H, px.still); const tr = trailById(l.eq.trail), len = size * (0.5 + (l === me ? Math.min(1.1, this.speed * 0.012) : 0.1)); if (l.kind !== 'best') for (const [i, j] of l.view.jets.entries()) tr.draw(px.back, j.x, j.y, len, calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1); if (this.beamT >= 0) { l.beam = Math.min(1, this.beamT / 0.9); drawBeam(px.front, l.eq.beam, x + size * 0.47, cy, l.beam * Math.min(1, l.dd / 1000) * (v.x + v.w - x), Math.max(1, Math.round((size / 16) * (l.dd >= 1000 ? 1.8 : 0.5 + l.dd / 1200))), t, tr.c); } }
       spots.push({ id: l.id, x: x * px.k, y: l.y * px.k, h: h * px.k, side, gap: Math.round(l.dd - me.dd), dist: l.dd, hidden: false });
     }
@@ -153,7 +158,7 @@ export class Stage {
   show(eq: Equip) { const was = this.showEq; this.setMode('show'); if (this.showShip && was && was.ship === eq.ship && was.skin === eq.skin) { this.showEq = { ...eq }; return; } if (this.showShip) this.px.remove(this.showShip); this.showEq = { ...eq }; this.showShip = this.px.add(new ShipView(eq.ship, eq.skin)); }
   private drawShow(t: number, dt: number) {
     const { px } = this, v = this.view, s = this.showShip, e = this.showEq; if (!s || !e) return; px.alt = 9999; px.zoneA = px.zoneB = 7; px.mix = 0; px.scroll += this.calm ? 0 : dt * 16; this.spinA += this.calm ? 0 : dt * 0.6;
-    const size = Math.min(v.w * 0.72, v.h * 0.9), x = v.x + v.w * 0.52, y = v.y + v.h * 0.5, tr = trailById(e.trail), f = t - this.showFire; s.pose = { x, y, size, roll: 0.75 + Math.sin(this.spinA) * 0.5, yaw: 0.5 + Math.sin(this.spinA * 0.7) * 0.45 }; s.update(t, px.H, px.still);
+    const size = Math.min(v.w * 0.72, v.h * 0.9), x = v.x + v.w * 0.52, y = v.y + v.h * 0.5, tr = trailById(e.trail), f = t - this.showFire; s.pose = { x, y, size, roll: 0.75 + Math.sin(this.spinA) * 0.5, yaw: 0.5 + Math.sin(this.spinA * 0.7) * 0.45 }; const mv = this.flourish(e.victory, t); if (mv) { const q = s.pose; q.x += (mv.x ?? 0) * size; q.y += (mv.y ?? 0) * size; q.roll! += mv.roll ?? 0; q.pitch! += mv.pitch ?? 0; q.yaw! += mv.yaw ?? 0; q.size *= mv.size ?? 1; } s.update(t, px.H, px.still);
     for (const [i, j] of s.jets.entries()) tr.draw(px.back, j.x, j.y, size * 0.55, this.calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1);
     if (f < 1.6) drawBeam(px.front, e.beam, x + size * 0.47, y, ease(f / 0.4) * v.w, Math.max(2, Math.round(size / 16)), t, tr.c);
   }

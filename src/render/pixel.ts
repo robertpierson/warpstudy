@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { RGB } from './palette.ts';
 import { Layer } from './layer.ts';
 import { QUAD_VERT, SCENE_FRAG, SHIP_FRAG, SHIP_VERT } from './shaders.ts';
-import { shipById, type Ship, type Tri } from './ships.ts';
+import { shipById, type Ship } from './ships.ts';
+import type { Tri } from './shape.ts';
 import { skinById } from './skins.ts';
 import { ZONE_ART, type ZoneArt } from './zones.ts';
 

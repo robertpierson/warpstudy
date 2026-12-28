@@ -6,7 +6,7 @@ import { S, keep } from '../save.ts';
 import { LEARNERS, type Learner } from '../tuning.ts';
 import { playNow, tidy } from '../playnow.ts';
 import { readDeck, WHY_TEXT, type Report } from '../check.ts';
-import { AiError, HOSTS, explain, goodUrl, makeDeck, models, replace, request, whyWords, type AI, type Made } from '../ai.ts';
+import { AiError, HOSTS, explain, fit, goodUrl, makeDeck, models, replace, request, whyWords, type AI, type Made } from '../ai.ts';
 import { ideaKey, ideaState } from '../learn.ts';
 import { TOPICS } from '../topics/index.ts';
 import { download, extraSettings, settings } from './settings.ts';
@@ -22,8 +22,9 @@ const top = (title: string, back: () => void = menu, label = T('Menu')) => h('di
 const hash = (s: string) => { let a = 5381; for (const c of s) a = ((a * 33) ^ c.charCodeAt(0)) >>> 0; return a.toString(36); };
 export const isMine = (id: string) => id in S.decks;
 /** Keeps a deck on this device, up to 30 of them. */
-export function addDeck(d: Deck): string { const id = 'n' + hash(d.title + JSON.stringify(d.questions.map((q) => q.ask))); S.decks[id] = d; const ids = Object.keys(S.decks); for (const x of ids.slice(0, Math.max(0, ids.length - 30))) delete S.decks[x]; keep(); return id; }
-const aiNow = (): AI | null => (S.ai && goodUrl(S.ai.url) ? { ...S.ai } : null);
+/** Keeps 30 decks. Ones from friends' links have their own names and go first, so a link can never replace or push out a deck you made. */
+export function addDeck(d: Deck, fromLink = false): string { const id = (fromLink ? 'f' : 'n') + hash(JSON.stringify([d.title, d.lesson, d.questions])); S.decks[id] = d; const ids = Object.keys(S.decks).filter((x) => x !== id).sort((a, b) => Number(b[0] === 'f') - Number(a[0] === 'f')); for (const x of ids.slice(0, Math.max(0, ids.length - 29))) if (!fromLink || x[0] === 'f') delete S.decks[x]; keep(); return id; }
+const aiNow = (): AI | null => (S.ai && goodUrl(S.ai.url) && fit(S.ai.model) ? { ...S.ai } : null);
 
 export function notes() {
   const box = h('textarea', { rows: '11', maxlength: String(MAX), 'aria-label': T('My notes'), placeholder: T('Paste your notes here. Messy is fine.\n\nShort lines work best, like\nMitochondria: release energy from sugar'), oninput: () => count() }); box.value = draft.text;
