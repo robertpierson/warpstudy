@@ -11,7 +11,7 @@ export const T = {
   callBonus: 20, callsPerRace: 3,
   cleanForReward: 2, fixedForScout: 2,
   wormSlot: 6, wormWin: 180, wormMiss: 30,
-  lapMost: 3, lapBack: 0.5, // the fix-it lap: how many ideas, and how much of the lost distance a right answer wins back
+  lapMost: 3, lapBack: 0.5, whyMost: 2, // the fix-it lap: how many ideas, and how much of the lost distance a right answer wins back
   tailGap: 60, tailBoost: 1.5, tailMinPoints: 60,
   flagLift: 60,
   awayCap: 60,

@@ -8,8 +8,11 @@ export const words = (p: Page, sel: string, n = 0) => p.locator(sel).nth(n).eval
 export async function current(p: Page, extra: Question[] = []): Promise<Question> { const t = await words(p, '.qtext, .ask'); const q = [...extra, ...all].find((x) => spoken(x.ask) === t); if (!q) throw new Error('not a known question: ' + t); return q; }
 /** Goes through an open example, one step per press, and back to the question. */
 export async function example(p: Page, keys = false) { if (!(await p.locator('.example').count())) return 0; let n = 0; const next = p.locator('[data-step]'); while (await next.count()) { if (keys) { await tabTo(p, '[data-step]'); await p.keyboard.press('Enter'); } else await next.click(); n++; } await p.locator('.example [data-next]').click(); return n; }
+/** Picks a reason when "What went wrong?" is open, and goes back to the question. */
+export async function why(p: Page) { if (!(await p.locator('.why').count())) return false; await p.locator('.why .choices .btn').first().click(); await p.locator('[data-back]').click(); return true; }
 /** Answers what is on screen. keys: use only the keyboard. */
 export async function answer(p: Page, how: 'right' | 'wrong' = 'right', keys = false, extra: Question[] = []) {
+  await why(p);
   const q = await current(p, extra);
   if (q.kind === 'choice') {
     const ok = (c: string) => c === q.answer || q.accept.includes(c), want = q.choices!.filter((c) => ok(c) === (how === 'right')).map(spoken), bs = p.locator('.choices .btn:not(.gone)'), n = await bs.count();
@@ -26,9 +29,9 @@ export async function toRace(p: Page, topic = 0) { await p.getByRole('button', {
 export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Question[] = []) {
   for (let i = 0; i < 14; i++) {
     if (await p.locator('.race.over, .lesson, .results').count()) break; const worm = p.getByRole('button', { name: /^Normal question/ }); if (await worm.count()) await worm.click();
-    if (plan[i] === 'wrong') { for (let k = 0; k < 9 && !(await p.locator('.q [data-next]').count()); k++) { await answer(p, 'wrong', false, extra).catch(() => answer(p, 'right', false, extra)); await example(p); } } else await answer(p, 'right', false, extra);
+    if (plan[i] === 'wrong') { for (let k = 0; k < 9 && !(await p.locator('.q [data-next]').count()); k++) { await why(p); await answer(p, 'wrong', false, extra).catch(() => answer(p, 'right', false, extra)); await example(p); } } else await answer(p, 'right', false, extra);
     await p.locator('[data-next]').click();
   }
 }
 /** The question after the race, when there is one, and on to the results. */
-export async function lastOne(p: Page, how: 'right' | 'wrong' = 'right') { await p.locator('.lesson .ask, .results').first().waitFor({ timeout: 15000 }); if (await p.locator('.lesson .ask').count()) { await answer(p, how); await p.locator('.btn.main.big').first().click(); } await expect(p.locator('.results')).toBeVisible(); }
+export async function lastOne(p: Page, how: 'right' | 'wrong' = 'right') { await p.locator('.lesson .ask, .results').first().waitFor({ timeout: 20000 }); if (await p.locator('.lesson .ask').count()) { await answer(p, how); await p.locator('.btn.main.big').first().click(); } await expect(p.locator('.results')).toBeVisible(); }

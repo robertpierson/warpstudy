@@ -1,10 +1,11 @@
 // One race for one player: which question is up, the clock, and what each answer does. No page code here.
 import { type Ev, type Player, type Race, canCall, canClue, canScout, distAt, inLap, lapBack, newPlayer, oneTry, scale, step, wormOffered, worth } from './engine.ts';
 import { type Clock, type ClockSetting, go, limit, newClock, ready, start, stop, tick, topUp } from './clock.ts';
-import { checkAnswer, checkChoice, mistakeWhy } from './answers.ts';
+import { checkAnswer, checkChoice, evaluate, mistakeWhy, sameGuess } from './answers.ts';
 import { DIFFICULTY, LEARNERS, LEVELS, T, type Difficulty, type Learner } from './tuning.ts';
 import { rng, shuffle } from './rng.ts';
 import { exampleFor, exampleProblem } from './example.ts';
+import { SLIPS } from './topics/slips.ts';
 import type { Deck, Question } from './types.ts';
 import type { Equip, Resume, Run } from './save.ts';
 
@@ -35,9 +36,19 @@ export function fixFor(deck: Deck, q: Question, used: string[]): Question | unde
   const e = exampleFor(deck, q), fits = (x: Question) => !used.includes(x.id) && x.id !== q.id && (!e || exampleProblem(e, x) !== 'same facts');
   return deck.questions.find((x) => x.twinOf === q.id && x.card === q.card && fits(x)) ?? deck.questions.find((x) => !x.twinOf && x.card === q.card && x.level !== 'wormhole' && x.id !== q.twinOf && fits(x)) ?? deck.questions.find((x) => x.id === q.twinOf && x.card === q.card && fits(x));
 }
+/** The wrong answer a slip leads to. Sums are worked out, as a fraction when they don't come out whole. */
+export function slipGuess(q: Question, g: string): string {
+  if (q.kind === 'text' || q.kind === 'expression' || q.choices?.includes(g)) return g; const v = evaluate(g); let d = 1; while (d < 2000 && Math.abs(v * d - Math.round(v * d)) > 1e-9) d++;
+  return d > 1 ? `${Math.round(v * d)}/${d}` : String(Math.round(v));
+}
+/** Three short reasons for a known wrong answer, the real one first. Nothing when there is no clean set. */
+export function slipFor(topic: string, q: Question, input: string): string[] | undefined {
+  const list = SLIPS[topic]?.[q.id]; if (!list || !mistakeWhy(q, input)) return; const i = list.findIndex(([g]) => sameGuess(q, slipGuess(q, g), input));
+  return i < 0 ? undefined : [list[i][1], ...list.filter((_, k) => k !== i).slice(0, 2).map((x) => x[1])];
+}
 export type Result = { v: 'right' | 'wrong' | 'again' | 'help' | 'time'; say: string; reveal: boolean; gained: number; log?: Player['log'][number]; near?: boolean; example?: boolean };
 export class RaceCtl {
-  race: Race; me: Player = newPlayer(); events: Ev[] = []; clock!: Clock; tried: string[] = []; firstGuess: Record<number, string> = {}; reveal: Result | null = null; private near = 0; runners: Runner[] = []; private seq = 0; perm: number[] = []; spent = 0; times: number[] = []; ownClock: boolean; onEvent?: (e: Ev) => void; isWord?: (w: string) => boolean; extraSpelling = false; lastSlot = -1; example = false; fixes: (Question | undefined)[]; lapSaid: Record<number, string> = {};
+  race: Race; me: Player = newPlayer(); events: Ev[] = []; clock!: Clock; tried: string[] = []; firstGuess: Record<number, string> = {}; reveal: Result | null = null; private near = 0; runners: Runner[] = []; private seq = 0; perm: number[] = []; spent = 0; times: number[] = []; ownClock: boolean; onEvent?: (e: Ev) => void; isWord?: (w: string) => boolean; extraSpelling = false; lastSlot = -1; example = false; fixes: (Question | undefined)[]; lapSaid: Record<number, string> = {}; private whys: number[] = [];
   constructor(public s: Setup, public id = 'me') { const ids = s.order.map((q) => q.id); this.fixes = s.order.map((q) => fixFor(s.deck, q, ids)); this.race = { slots: s.order.map((q, i) => ({ choices: q.choices?.length ?? 0, worm: i === T.wormSlot && !!s.worm, card: q.card, ...(this.fixes[i] ? { fix: this.fixes[i]!.choices?.length ?? 0 } : {}) })) }; this.ownClock = !!s.hostClock && s.hostClock !== s.clock; this.arm(); }
   get slot() { return this.reveal ? this.lastSlot : this.me.q; }
   get offered() { return !this.reveal && wormOffered(this.race, this.me); }
@@ -65,6 +76,11 @@ export class RaceCtl {
   /** A solved problem like this one. The clock waits. */
   openExample() { this.example = true; this.hold('example', true); }
   closeExample() { this.example = false; this.hold('example', false); }
+  /** "What went wrong?" after a known mistake: two a race at most, once a question, and never when there is an example. It changes nothing else. */
+  askWhy(r: Result, guess: string): { real: string; picks: string[] } | null {
+    if (r.v !== 'wrong' || r.reveal || r.example || this.me.ex || this.single || this.whys.length >= T.whyMost || this.whys.includes(this.me.q)) return null;
+    const list = slipFor(this.s.topic, this.q, guess); if (!list) return null; this.whys.push(this.me.q); this.hold('why', true); return { real: list[0], picks: shuffle(list, rng(`${this.s.seed}|why|${this.q.id}`)) };
+  }
   private wrongSay(input: string) { return mistakeWhy(this.q, input) ?? (this.me.clues < T.maxClues && !this.single && !this.me.ex ? 'Not that one. Here\'s a clue.' : 'Not that one.'); }
   answer(input: string): Result {
     if (this.reveal || this.offered || this.me.done) return { v: 'again', say: '', reveal: false, gained: 0 };
@@ -98,6 +114,7 @@ export class RaceCtl {
   /** Cumulative plain distance after each question, then one more number after a fix-it lap. */
   runLine(): number[] { const d = [...Array(this.me.log.length).keys()].map((i) => distAt(this.me, i + 1)); return this.me.q > this.total ? [...d, this.me.dist] : d; }
   resume(): Resume { return { topic: this.s.topic, diff: this.s.diff, learner: this.s.learner, quick: this.s.quick, clock: this.s.clock, seed: this.s.seed, order: this.s.order.map((q) => q.id), worm: this.s.worm?.id, events: this.events, when: Date.now(), friends: this.s.friends, others: this.runners.filter((r) => r.run && r.kind === 'recorded').map((r) => r.run!) }; }
-  restore(events: unknown[]) { for (const e of events.slice(0, 500)) { const x = e as Ev; if (x && typeof x === 'object' && typeof x.t === 'string' && Number.isInteger(x.q)) { this.me = step(this.race, this.me, { ...x, p: this.id }); this.events.push({ ...x, p: this.id }); this.seq = Math.max(this.seq, (x.s | 0) + 1); } } this.arm(); }
+  restore(events: unknown[]) { if (events.length) this.whys = Array(T.whyMost).fill(-1); // ponytail: a reopened race asks no more, so two is never passed
+    for (const e of events.slice(0, 500)) { const x = e as Ev; if (x && typeof x === 'object' && typeof x.t === 'string' && Number.isInteger(x.q)) { this.me = step(this.race, this.me, { ...x, p: this.id }); this.events.push({ ...x, p: this.id }); this.seq = Math.max(this.seq, (x.s | 0) + 1); } } this.arm(); }
 }
 export const levelName = (p: Player) => LEVELS[p.level].name;

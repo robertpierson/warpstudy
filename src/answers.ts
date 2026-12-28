@@ -169,12 +169,13 @@ export function checkAnswer(q: Question, input: string, ctx: Ctx = {}): Judged {
 export const checkChoice = (q: Question, i: number) => [q.answer, ...q.accept].some((a) => clean(a) === clean(q.choices?.[i] ?? ''));
 
 /** The reason written for a mistake, when the answer is one we expected. */
-export function mistakeWhy(q: Question, input: string): string | undefined {
-  return q.mistakes.find((m) => {
-    if (clean(m.answer).toLowerCase() === clean(input).toLowerCase()) return true;
-    if (q.kind === 'number') { const a = readNumber(m.answer), b = readNumber(input); return a.ok && b.ok && feq(a.value, b.value); }
-    if (q.kind === 'expression') try { return equalNodes(parse(m.answer), parse(input)); } catch { return false; }
-    return q.kind === 'text' && !isFormula(q.answer) && wordKey(m.answer) === wordKey(input);
-  })?.why;
+export const mistakeWhy = (q: Question, input: string): string | undefined => q.mistakes.find((m) => sameGuess(q, m.answer, input))?.why;
+export function sameGuess(q: Question, guess: string, input: string): boolean {
+  if (clean(guess).toLowerCase() === clean(input).toLowerCase()) return true;
+  if (q.kind === 'number') { const a = readNumber(guess), b = readNumber(input); return a.ok && b.ok && feq(a.value, b.value); }
+  if (q.kind === 'expression') try { return equalNodes(parse(guess), parse(input)); } catch { return false; }
+  return q.kind === 'text' && !isFormula(q.answer) && wordKey(guess) === wordKey(input);
 }
 export { evalNode };
+/** Works out a plain sum, like "50*0.8". */
+export const evaluate = (sum: string) => evalNode(parse(sum), {});

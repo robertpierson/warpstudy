@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { mistakeWhy } from '../../src/answers.ts';
+import { slipGuess } from '../../src/racectl.ts';
+import { SLIPS } from '../../src/topics/slips.ts';
 import { answer, current, example, flyAll, lastOne, open, spoken, tabTo, toRace, words } from './help.ts';
 
 test('nothing starts before a choice, and a lesson opens in two taps', async ({ page }) => {
@@ -71,3 +74,21 @@ test('the fix-it lap brings missed ideas back once with new facts, by keyboard, 
   const q = await current(page); expect(q.card).toBe(0); expect(seen).not.toContain(q.ask); await answer(page, 'right', true); await expect(page.locator('.q')).toContainText('Fixed it!'); await expect(page.locator('#live')).toContainText('Fixed it!'); await page.keyboard.press('Enter');
   await expect(page.locator('.results')).toBeVisible({ timeout: 15000 }); await expect(page.locator('.ideas .fixed')).toHaveCount(1); await expect(page.locator('.results h1')).toContainText('You fixed an idea!'); expect(errs).toEqual([]);
 });
+test('What went wrong? comes after a known mistake, by keyboard: clock stopped, spoken, free, twice at most', async ({ page }) => {
+  const errs = await open(page, {}); await toRace(page); let asked = 0;
+  for (let i = 0; i < 5; i++) {
+    const q = await current(page), slip = SLIPS.percent[q.id]?.find(([g]) => mistakeWhy(q, slipGuess(q, g)));
+    if (slip && q.kind === 'number') {
+      await page.fill('#answer', slipGuess(q, slip[0])); await page.locator('#answer').press('Enter');
+      if (asked < 2) {
+        const why = page.locator('.why'); await expect(why).toBeVisible(); await expect(why.locator('h2')).toBeFocused(); await expect(why.locator('.choices .btn')).toHaveCount(3); await expect(why).toContainText('It costs nothing'); await expect(page.locator('#live')).toContainText(slip[1]); expect(await why.textContent()).not.toContain(mistakeWhy(q, slipGuess(q, slip[0]))!);
+        const right = asked === 0, bs = await why.locator('.choices .btn').allTextContents(), at = bs.findIndex((b) => (b === slip[1]) === right); await tabTo(page, `.why .choices .btn:nth-child(${at + 1})`); await page.keyboard.press('Enter');
+        await expect(why).toContainText(right ? 'Yes, you found it.' : 'This is what happened: ' + slip[1]); await expect(page.locator('#live')).toContainText(right ? 'Yes, you found it.' : slip[1]); await expect(page.locator('[data-back]')).toBeFocused(); await page.keyboard.press('Enter');
+        await expect(page.locator('.worth')).toContainText('60'); await expect(page.locator('.clue')).toHaveCount(1); await expect(page.locator('.qtext')).toBeFocused(); asked++;
+      } else await expect(page.locator('.why')).toHaveCount(0);
+    }
+    await answer(page, 'right'); await page.locator('.q [data-next]').click();
+  }
+  expect(asked).toBe(2); expect(errs).toEqual([]);
+});
+

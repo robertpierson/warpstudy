@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { answer, flyAll, open } from './help.ts';
-const finish = async (p: Page) => { await expect(p.locator('.lesson .ask')).toBeVisible({ timeout: 20000 }); await answer(p); await p.getByRole('button', { name: 'See the results' }).click(); await expect(p.locator('.results')).toBeVisible(); };
+import { answer, flyAll, lastOne as finish, open } from './help.ts';
 /** Everything outside the page's own address is blocked, like a strict school network. */
 const wall = async (p: Page) => { const out: string[] = []; await p.route((u) => u.hostname !== '127.0.0.1' && /^(http|ws)/.test(u.protocol), (r) => { out.push(r.request().url()); return r.abort(); }); return out; };
 const save = (name: string) => ({ name, set: { mute: true, quick: true, clock: 'off' } });
