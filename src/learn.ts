@@ -4,8 +4,8 @@ import { S, keep, today, type Idea, type PastRace, type Resume, type Run } from 
 import { limit, typical, type ClockSetting } from './clock.ts';
 import { rng } from './rng.ts';
 import type { Deck, Question } from './types.ts';
-import { ideaOf, type RaceCtl } from './racectl.ts';
-import type { Player } from './engine.ts';
+import { ideaOf, type RaceCtl, type Runner } from './racectl.ts';
+import { missed, type Player } from './engine.ts';
 import { flown } from './sky.ts';
 import { topicById } from './topics/index.ts';
 
@@ -63,6 +63,18 @@ export const quoted = (q: Question, s: string) => (q.kind === 'expression' ? `[[
 export function practice(ctl: RaceCtl, card: number): Question[] {
   const seen = new Set([...ctl.s.order, ...ctl.me.lap.map((i) => ctl.fixes[i]!)].map((q) => q.id)), all = ctl.s.deck.questions.filter((q) => ideaOf(ctl.s.deck, q) === card && q.level !== 'wormhole' && !S.retired.includes(`${ctl.s.topic}/${q.id}`)), fresh = all.filter((q) => !seen.has(q.id)), got = new Set<string>();
   return [...fresh.filter((q) => !seen.has(q.twinOf ?? '')), ...fresh, ...all].filter((q) => { const k = q.twinOf ?? q.id; if (got.has(k)) return false; got.add(k); return true; }).slice(0, 3);
+}
+export type Ask = { card: number; q: Question; who: string | null };
+/** For each idea you missed, a friend who got that same question, read from how far they flew on it. A different friend each time when there is one. Only the main questions count, never the lap or the Wormhole. */
+export function askWho(ctl: RaceCtl, runners: Runner[] = ctl.runners): Ask[] {
+  const others = runners.filter((r) => r.id !== 'maker' && r.kind !== 'best' && r.run), used = new Map<Runner, number>(), out: Ask[] = []; if (!others.length) return out;
+  const jump = (r: Runner, i: number) => r.run!.d[i] - (i ? r.run!.d[i - 1] : 0), got = (r: Runner, i: number) => i < r.run!.d.length && jump(r, i) >= 80 && !(ctl.s.worm && i === T.wormSlot && jump(r, i) >= T.wormWin);
+  const mine = ctl.me.log.map((l, i) => ({ l, i, q: ctl.questionAt(i) })).filter(({ l }) => !l.worm && missed(l));
+  for (const card of new Set(mine.map((x) => ideaOf(ctl.s.deck, x.q)))) {
+    const here = mine.filter((x) => ideaOf(ctl.s.deck, x.q) === card), can = here.flatMap((x) => others.filter((r) => got(r, x.i)).map((r) => ({ r, x }))).sort((a, b) => (used.get(a.r) ?? 0) - (used.get(b.r) ?? 0))[0];
+    if (can) { used.set(can.r, (used.get(can.r) ?? 0) + 1); out.push({ card, q: can.x.q, who: can.r.name }); } else if (others.every((r) => r.run!.d.length >= ctl.total)) out.push({ card, q: here[0].q, who: null }); // someone still flying might get it
+  }
+  return out;
 }
 export type Trip = { fresh?: boolean; said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
 export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string } };

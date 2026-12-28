@@ -159,3 +159,4 @@ code{background:var(--ink);padding:.15rem .4rem;user-select:all}q{overflow-wrap:
 .recall{justify-content:flex-start;padding-top:0;gap:8px}.skyview{width:100%;height:34dvh;min-height:190px;flex:none;pointer-events:none}.skyview.tall{height:46dvh}.recall .under{width:min(100%,668px);justify-content:space-between;flex-wrap:nowrap}.recall .panel{gap:.8rem;padding:1.2rem 1.4rem}.recall .how{margin:0;padding-left:1.4rem;display:grid;gap:.3rem}
 .preview{align-self:center;background:var(--gold);color:#241a02;font-weight:750;padding:.45rem 1rem;text-align:center}.recall .preview{align-self:stretch;margin:0 -16px;position:sticky;top:0;z-index:5}
 .skylist{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}.skylist li{display:flex;gap:.6rem;align-items:baseline}.skylist .tag{flex:none;display:inline-block}
+.asks:not(:empty){margin-top:.5rem;padding:.55rem .8rem;background:var(--panel2);display:grid;gap:.2rem}.asks p{font-weight:750}
