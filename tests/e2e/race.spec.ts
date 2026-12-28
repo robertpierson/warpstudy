@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { mistakeWhy } from '../../src/answers.ts';
 import { slipGuess } from '../../src/racectl.ts';
 import { SLIPS } from '../../src/topics/slips.ts';
-import { answer, current, example, flyAll, lastOne, open, spoken, tabTo, toRace, words } from './help.ts';
+import { answer, current, example, flyAll, lastOne, open, spoken, tabTo, toRace, words, pair } from './help.ts';
 
 test('nothing starts before a choice, and a lesson opens in two taps', async ({ page }) => {
   const errs = await open(page); await page.waitForTimeout(1500); await expect(page.locator('.menu')).toBeVisible(); expect(await page.evaluate(() => localStorage.length)).toBe(0);
@@ -16,7 +16,7 @@ test('do not save stores only that answer', async ({ page }) => {
 const toLobby = async (page: import('@playwright/test').Page) => { await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'Skip to the race' }).click(); await expect(page.getByRole('button', { name: 'Launch', exact: true })).toBeVisible(); };
 test('the whole lesson works, and a wrong choice explains itself', async ({ page }) => {
   await open(page); await page.getByRole('button', { name: 'Don\'t save' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await answer(page, 'wrong'); await expect(page.locator('.lesson')).toContainText('$64');
-  for (let i = 0; i < 24; i++) { if (await page.getByRole('button', { name: 'To the launch pad' }).count()) break; const nx = page.locator('[data-next], .btn.main.big').first(); if (await nx.count()) { await nx.click(); continue; } const cs = page.locator('.choices .btn:not(.gone)'); await cs.first().click(); }
+  for (let i = 0; i < 24; i++) { if (await page.getByRole('button', { name: 'To the launch pad' }).count()) break; if (await page.locator('.pick').count()) { await expect(page.locator('.alike')).toContainText('One tap, no score.'); expect(await pair(page, true)).toBe(true); continue; } const nx = page.locator('[data-next], .btn.main.big').first(); if (await nx.count()) { await nx.click(); continue; } const cs = page.locator('.choices .btn:not(.gone)'); await cs.first().click(); }
   await page.getByRole('button', { name: 'To the launch pad' }).click(); await expect(page.getByRole('button', { name: 'Launch', exact: true })).toBeVisible();
 });
 test('a full race by keyboard only, on mute, clock off, reduced motion', async ({ browser }) => {

@@ -33,5 +33,7 @@ export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Q
     await p.locator('[data-next]').click();
   }
 }
+/** The look-alike pair at the end of a lesson or a later-day flight, when one shows. */
+export async function pair(p: Page, keys = false) { if (!(await p.locator('.pick').count())) return false; if (keys) { await tabTo(p, '.pick'); await p.keyboard.press('Enter'); } else await p.locator('.pick').first().click(); await expect(p.locator('.alike mark')).toHaveCount(2); await expect(p.locator('[data-next]')).toBeFocused(); await p.keyboard.press('Enter'); return true; }
 /** The question after the race, when there is one, and on to the results. */
 export async function lastOne(p: Page, how: 'right' | 'wrong' = 'right') { await p.locator('.lesson .ask, .results').first().waitFor({ timeout: 20000 }); if (await p.locator('.lesson .ask').count()) { await answer(p, how); await p.locator('.btn.main.big').first().click(); } await expect(p.locator('.results')).toBeVisible(); }

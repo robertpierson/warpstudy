@@ -2,7 +2,7 @@
 import { cached, img, screen, show, stage } from '../app.ts';
 import { btn, fill, h, rich, say, spoken, talk } from './dom.ts';
 import { answerBox } from './ask.ts';
-import { readBtn } from './lesson.ts';
+import { readBtn, twoAlike } from './lesson.ts';
 import { menu, play } from './menu.ts';
 import { checkAnswer, checkChoice, mistakeWhy } from '../answers.ts';
 import { gainXp } from '../learn.ts';
@@ -11,7 +11,7 @@ import { T } from '../i18n.ts';
 import { RECALL_PAY } from '../tuning.ts';
 import { randomSeed, rng, shuffle } from '../rng.ts';
 import { S, keep, today, type Book } from '../save.ts';
-import { copyOf, flight, groups, ideasIn, light, note, whole, type Group, type Item, type Shelf } from '../sky.ts';
+import { alikeFor, copyOf, flight, groups, ideasIn, light, note, whole, type Group, type Item, type Shelf } from '../sky.ts';
 import { TOPICS } from '../topics/index.ts';
 import { Layer } from '../render/layer.ts';
 import { layerUrl } from '../render/pixel.ts';
@@ -49,7 +49,7 @@ function fly(f: Flight) {
     fill(tag, idea.title); fill(count, T('Question {a} of {b}', { a: got.length + 1, b: items.length })); stage.showSky([group(idea.topic)], ideasIn(idea.topic, idea.deck).findIndex((i) => i.key === idea.key));
     /** The first answer decides the star. */
     const settle = (right: boolean) => { const news = note(book, idea.key, f.now(), right ? 'right' : 'miss', { choice: q.kind === 'choice', used: [q.id] }); got.push({ item, right, news }); if (!f.preview) keep(); return news; };
-    const shut = (head: string, ...kids: Parameters<typeof fill>[1][]) => { const last = got.length === items.length, next = btn(last ? T('See your sky') : T('Next question'), () => { fx('tap'); if (last) end(); else ask(); }, 'main big', { 'data-next': '' }); fill(box, h('h2', { tabindex: '-1' }, head), ...kids, next); next.focus({ preventScroll: true }); };
+    const shut = (head: string, ...kids: Parameters<typeof fill>[1][]) => { const last = got.length === items.length, next = btn(last && !alikeFor(items) ? T('See your sky') : last ? T('Next') : T('Next question'), () => { fx('tap'); if (last) pair(); else ask(); }, 'main big', { 'data-next': '' }); fill(box, h('h2', { tabindex: '-1' }, head), ...kids, next); next.focus({ preventScroll: true }); };
     const back = () => h('p', { class: 'cyan' }, T('This one comes back tomorrow.')), rule = () => h('div', { class: 'rule' }, ...rich(idea.rule));
     const answer = (right: boolean, said: string) => {
       if (right && !tries) {
@@ -63,6 +63,8 @@ function fly(f: Flight) {
     const ans = answerBox(q, perm, (x) => { const j = checkAnswer(q, x, { nearLeft: 1 }); if (j.v === 'again') { fb.textContent = T(j.say ?? 'Try that again.'); say(fb.textContent); } else answer(j.v === 'right', x); }, (i) => { wrong = i; answer(checkChoice(q, i), q.choices![i]); }), skip = btn(T('Show me a clue'), () => answer(false, ''), 'small ghost');
     fill(box, h('p', { class: 'ask', tabindex: '-1' }, ...rich(q.ask)), hint, ans.el, fb, h('div', { class: 'row' }, skip, readBtn(`${q.ask} ${(q.choices ?? []).join('. ')}`))); box.querySelector<HTMLElement>('.ask')!.focus({ preventScroll: true });
   };
+  /** A quick look-alike pair to finish on, when one of these topics has it. No score, no star. */
+  const pair = () => { const a = alikeFor(items); if (!a) return end(); talk.lang = a.deck.lang; fill(tag, a.deck.title); fill(count, T('One last look')); stage.showSky([group(a.topic)]); fill(box, twoAlike(a.pair, end, T('See your sky'))); box.querySelector<HTMLElement>('.ask')!.focus({ preventScroll: true }); };
   const end = () => {
     const kept = got.filter((g) => g.right).length, lit = got.filter((g) => g.news === 'lit').length, title = lit > 1 ? T('You lit {n} stars.', { n: lit }) : lit ? T('You lit a star.') : kept ? T('You still know {n} of these.', { n: kept }) : T('Now they are fresh again.'); let pay = '';
     if (!f.preview && today() > S.recallDay) { S.recallDay = today(); S.coins += RECALL_PAY.coins; gainXp(RECALL_PAY.xp); keep(); pay = T('+{a} coins and +{b} XP for today', { a: RECALL_PAY.coins, b: RECALL_PAY.xp }); }
