@@ -28,3 +28,8 @@
 - AI inside the browser was built, tested and left out. Qwen 3.5 2B through @mlc-ai/web-llm is a 1.1 GB download. On an RTX 4070 it took 286 seconds to make one deck from the biology notes, and 12 of its 19 questions passed the checks (63%, against 89% for the 9B model on the same computer across six sets of notes). Reading that deck by hand turned up a "wrong" choice that was really right and a clue that said only "seconds". Its answer-format engine also crashed after a few long answers. Only that one set of notes ran to the end. A student's laptop would be slower.
 - The menus are in English and Spanish. Names and descriptions of ships, skins, trails and other items stay in English. So do lessons, which stay in the language of the notes.
 - The #test page takes its six "before" and six "after" questions from the same ideas, as twins with different facts. Which half comes first is mixed, and the race in between uses neither.
+- After the improve loop: a ninth topic, "Make a ten", so the youngest players have a lesson that starts at their level. A blind second solve was run on it like the others.
+- Every ready lesson card has a small picture, drawn by code in the same 32 colors. The words never depend on it.
+- Notes with no full stops are cut at "and", "but", "so" and "then" where a new fact starts. Each piece is still word for word from the notes. No fact is ever reworded without an AI.
+- "sin x" gets a free "try again" and never a guess at what was meant, because sin x cos x can be read two ways. The same goes for e^3x.
+- Lesson text carries its own language mark, so a Spanish menu with an English lesson is read in the right voice.

@@ -3,9 +3,9 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 
 ## Setup and rules
 - [x] APP_NAME in one file, used everywhere (NAME.txt wins if present; none found)
-- [ ] DECISIONS.md, NEEDS-SHAWN.md, CREDITS.md, LEGAL-CHECK.md kept up to date
-- [ ] Static site, relative paths, no keys, no trackers, no outside fonts
-- [ ] Untrusted input: size and shape checks, textContent only, no innerHTML or eval
+- [x] DECISIONS.md, NEEDS-SHAWN.md, CREDITS.md, LEGAL-CHECK.md kept up to date
+- [x] Static site, relative paths, no keys, no trackers, no outside fonts
+- [x] Untrusted input: size and shape checks, textContent only, no innerHTML or eval
 - [x] No WebGL gives a simple 2D sky and the game still plays
 
 ## Stage 1: engine, answers, renderer, first race
@@ -101,7 +101,7 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] video/demo.mp4 100 to 140 s with sound, captions.srt, thumbnail, title and description
 - [x] Submission checks test; no key or private text in folder or git
 - [x] Live site opened in a fresh browser and a race played
-- [ ] Improve loop 5 times or past 8:30 PM
+- [x] Improve loop 5 times or past 8:30 PM
 - [ ] MORNING.md
 
 ## Notes to self

@@ -1,6 +1,6 @@
 // One connector for every AI job. It writes lessons and questions; it never judges an answer or changes a score.
 import { checkQuestion, readDeck, readJson, shapeCard, shapeQuestion, WHY_TEXT, type Report, type Why } from './check.ts';
-import { sentences, SKIP } from './playnow.ts';
+import { guessLang, sentences, SKIP } from './playnow.ts';
 import type { Card, Deck, QLevel, Question } from './types.ts';
 export type AI = { kind: 'ollama' | 'openai'; url: string; model: string };
 export type Reply = { text: string; cut: boolean };
@@ -116,7 +116,7 @@ export async function makeDeck(ai: AI, notes: string, o: MakeOpts = {}): Promise
     if (b.bad.length) { retried += b.bad.length; const again = await batch(p.mode, b.bad.map((x) => (x.why === 'repeat' ? { ...x.it, line: next(x.it.level) } : x.it)), `- Your last try broke a rule: ${[...new Set(b.bad.map((x) => REASON[x.why]))].join('; ')}. Fix that.\n`); keep.push(...again.ok); for (const x of again.bad) dropped.push({ ask: x.q?.ask ?? 'A question with parts missing', why: x.why }); } done++; }
   if (o.twins !== false) { const mains = [...keep], modeOf = (q: Question): Mode => (q.kind === 'choice' ? 'choice' : q.check ? 'math' : 'text'), groups: Question[][] = []; for (const m of ['choice', 'text', 'math'] as Mode[]) { const g = mains.filter((q) => modeOf(q) === m); for (let i = 0; i < g.length; i += 3) groups.push(g.slice(i, i + 3)); }
     for (const g of groups) { step('Making a twin for each question'); keep.push(...(await batch(modeOf(g[0]), g.map((q) => ({ level: q.level, line: q.source, twin: q })))).ok); done += plan.length / groups.length; } }
-  step('Checking everything'); const r = readDeck(JSON.stringify({ v: 1, title: L.title, lang: 'en', level: who, big, lesson: { bigIdea: L.bigIdea, comparison: L.comparison, worked: L.worked, cards }, before: { ...(L.before as object), kind: 'choice', id: 'before' }, after: { ...(L.after as object), kind: 'choice', id: 'after' }, questions: keep }), notes);
+  step('Checking everything'); const r = readDeck(JSON.stringify({ v: 1, title: L.title, lang: guessLang(notes), level: who, big, lesson: { bigIdea: L.bigIdea, comparison: L.comparison, worked: L.worked, cards }, before: { ...(L.before as object), kind: 'choice', id: 'before' }, after: { ...(L.after as object), kind: 'choice', id: 'after' }, questions: keep }), notes);
   return { ...r, dropped: [...dropped, ...r.dropped], tried, retried, seconds: (Date.now() - t0) / 1000 };
 }
 /** A wrong guess explained in new words. Shown with "AI explanation, can be wrong". */

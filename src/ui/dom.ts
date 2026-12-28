@@ -33,17 +33,19 @@ export function math(src: string): HTMLElement {
     return h('span', { class: 'math' }, m, h('span', { class: 'sr' }, say.join(' ')));
   } catch { return h('span', { class: 'math' }, src); }
 }
-/** Text with [[math]] inside. */
-export const rich = (s: string): Kid[] => s.split(/(\[\[.+?\]\])/g).filter(Boolean).map((p) => (p.startsWith('[[') && p.endsWith(']]') ? math(p.slice(2, -2)) : p));
+/** The language of the lesson on screen. The menus can be in another one, so lesson text is marked for screen readers and read in its own voice. */
+export const talk = { lang: 'en' };
+/** Text with [[math]] inside. `menu` is true for text that is already in the menu's language. */
+export const rich = (s: string, menu = false): Kid[] => { const kids: Kid[] = s.split(/(\[\[.+?\]\])/g).filter(Boolean).map((p) => (p.startsWith('[[') && p.endsWith(']]') ? math(p.slice(2, -2)) : p)); return menu || document.documentElement.lang === talk.lang ? kids : [h('span', { lang: talk.lang }, ...kids)]; };
 export const spoken = (s: string) => s.replace(/\[\[(.+?)\]\]/g, (_, m: string) => { try { return m.split('=').map((x) => (/^[a-z]'?\([a-z]\)$/i.test(x.trim()) ? x : toWords(parse(x)))).join(' equals '); } catch { return m; } });
 export const $ = <A extends HTMLElement = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<A>(s);
 let liveEl: HTMLElement | null = null, liveTimer = 0;
 /** One polite message per event. */
 export function say(text: string) { liveEl ??= $('#live'); if (!liveEl) return; liveEl.textContent = ''; clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (liveEl) liveEl.textContent = text; }, 60) as unknown as number; }
 export const reading = { on: false };
-export function readAloud(text: string, done?: () => void) {
+export function readAloud(text: string, done?: () => void, lang = talk.lang) {
   const s = window.speechSynthesis; if (!s) { done?.(); return false; }
-  s.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.rate = 0.95; let over = false; const end = () => { if (!over) { over = true; reading.on = false; done?.(); } };
+  s.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.rate = 0.95; u.lang = lang; let over = false; const end = () => { if (!over) { over = true; reading.on = false; done?.(); } };
   u.onend = end; u.onerror = end; reading.on = true; s.speak(u); return true;
 }
 export const hush = () => { window.speechSynthesis?.cancel(); reading.on = false; };

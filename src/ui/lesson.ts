@@ -1,6 +1,6 @@
 // Learn it, then fly: a guess first, the big idea, a few cards, then the lobby. No clock anywhere.
 import { img, show, stage, toolPic } from '../app.ts';
-import { btn, fill, h, readAloud, rich, say, spoken } from './dom.ts';
+import { btn, fill, h, readAloud, rich, say, spoken, talk } from './dom.ts';
 import { answerBox } from './ask.ts';
 import { figure } from './figs.ts';
 import { checkAnswer, checkChoice, mistakeWhy } from '../answers.ts';
@@ -20,7 +20,7 @@ export function quizOnce(q: Question, done: (right: boolean, guess: string) => v
   const box = answerBox(q, perm, (s) => { const j = checkAnswer(q, s, { nearLeft: 1 }); if (j.v === 'again') { fb.textContent = T(j.say ?? 'Try that again.'); say(fb.textContent); return; } done(j.v === 'right', s); }, (i) => done(checkChoice(q, i), q.choices![i]));
   return h('div', { class: 'col' }, h('p', { class: 'ask', tabindex: '-1' }, ...rich(q.ask)), box.el, fb);
 }
-export function lesson(trip: Trip) {
+export function lesson(trip: Trip) { talk.lang = trip.deck.lang;
   const { deck } = trip, L = deck.lesson, pages: (() => HTMLElement)[] = []; let at = 0;
   const dots = h('div', { class: 'steps', 'aria-hidden': 'true' }), slot = h('div', { class: 'panel flip' }), count = h('span', { class: 'dim small' });
   const root = h('main', { class: 'lesson' }, h('div', { class: 'row', style: 'width:min(100%,668px);justify-content:space-between' }, btn(T('Menu'), menu, 'ghost small'), h('span', { class: 'tag' }, deck.title), btn(T('Skip to the race'), () => lobby(trip), 'ghost small')), slot, h('div', { style: 'width:min(100%,652px)' }, dots));
