@@ -131,7 +131,7 @@ export class Stage {
       const rel = (l.dd - this.focusDist) * ppu, size = l === me ? Math.min(h * (tall.length > 1 ? 1.4 : 1.16), v.w * 0.46) : Math.min(h * 1.65, v.w * 0.27), lead = l === me ? Math.min(v.w * 0.09, this.speed * 0.12) : 0, pad = size * 0.55; let x = mid + rel + lead, side: Spot['side'] = 0; if (x > v.x + v.w + pad * 0.4) side = 1; else if (x < v.x - pad * 0.1) side = -1;
       const cy = Math.round(l.y + h * 0.54 + (calm ? 0 : Math.sin(t * 1.6 + l.y) * 1.3)), sw = calm ? 0 : sway(l.eq.ship, t); l.view.shown = side === 0;
       l.view.pose = { x, y: cy + (l.wob > 0 && !calm ? Math.sin(l.wob * 22) * l.wob * 3 : 0), size, roll: 0.8 + sw + (l.roll > 0 ? ease(1 - l.roll) * Math.PI * 2 : 0) + (l.wob > 0 && !calm ? Math.sin(l.wob * 16) * 0.25 * l.wob : 0), yaw: 0.5, pitch: Math.min(0.12, this.speed * 0.0006) } satisfies Pose;
-      if (l.view.shown) { l.view.update(t, px.H, px.still); const tr = trailById(l.eq.trail), len = size * (0.5 + (l === me ? Math.min(1.1, this.speed * 0.012) : 0.1)); if (l.kind !== 'best') for (const [i, j] of l.view.jets.entries()) tr.draw(px.back, j.x, j.y, len, calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1); if (this.beamT >= 0) { l.beam = Math.min(1, this.beamT / 0.9); drawBeam(px.front, l.eq.beam, x + size * 0.56, cy, l.beam * Math.min(1, l.dd / 1000) * (v.x + v.w - x), Math.max(1, Math.round((size / 16) * (l.dd >= 1000 ? 1.8 : 0.5 + l.dd / 1200))), t, tr.c); } }
+      if (l.view.shown) { l.view.update(t, px.H, px.still); const tr = trailById(l.eq.trail), len = size * (0.5 + (l === me ? Math.min(1.1, this.speed * 0.012) : 0.1)); if (l.kind !== 'best') for (const [i, j] of l.view.jets.entries()) tr.draw(px.back, j.x, j.y, len, calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1); if (this.beamT >= 0) { l.beam = Math.min(1, this.beamT / 0.9); drawBeam(px.front, l.eq.beam, x + size * 0.47, cy, l.beam * Math.min(1, l.dd / 1000) * (v.x + v.w - x), Math.max(1, Math.round((size / 16) * (l.dd >= 1000 ? 1.8 : 0.5 + l.dd / 1200))), t, tr.c); } }
       spots.push({ id: l.id, x: x * px.k, y: l.y * px.k, h: h * px.k, side, gap: Math.round(l.dd - me.dd), dist: l.dd, hidden: false });
     }
     if (this.beamT >= 0) this.beamT += dt;
@@ -155,6 +155,6 @@ export class Stage {
     const { px } = this, v = this.view, s = this.showShip, e = this.showEq; if (!s || !e) return; px.alt = 9999; px.zoneA = px.zoneB = 7; px.mix = 0; px.scroll += this.calm ? 0 : dt * 16; this.spinA += this.calm ? 0 : dt * 0.6;
     const size = Math.min(v.w * 0.72, v.h * 0.9), x = v.x + v.w * 0.52, y = v.y + v.h * 0.5, tr = trailById(e.trail), f = t - this.showFire; s.pose = { x, y, size, roll: 0.75 + Math.sin(this.spinA) * 0.5, yaw: 0.5 + Math.sin(this.spinA * 0.7) * 0.45 }; s.update(t, px.H, px.still);
     for (const [i, j] of s.jets.entries()) tr.draw(px.back, j.x, j.y, size * 0.55, this.calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1);
-    if (f < 1.6) drawBeam(px.front, e.beam, x + size * 0.52, y, ease(f / 0.4) * v.w, Math.max(2, Math.round(size / 16)), t, tr.c);
+    if (f < 1.6) drawBeam(px.front, e.beam, x + size * 0.47, y, ease(f / 0.4) * v.w, Math.max(2, Math.round(size / 16)), t, tr.c);
   }
 }

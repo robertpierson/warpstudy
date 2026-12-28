@@ -94,7 +94,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
     const l = r.log!, won = r.v === 'right', was = racers().map((x) => ({ id: x.id, d: stage.lane(x.id)?.dist ?? 0 })), meWas = stage.lane(me)?.dist ?? 0; save();
     scene.querySelector('.first')?.remove(); if (won) { fx('right'); stage.surge(me, ctl.dist, l.worm ? 1.2 : l.base / 100, l.callHit); if (l.worm) { sparkMe([C.violet, C.cyan, C.pink, C.white], 120); stage.tunnel(); } } else { stage.wobble(me); fx('soft'); const x = stage.lane(me); if (x) x.dist = ctl.dist; }
     sync(); for (const x of was) if (x.id !== me && x.d >= meWas && x.d > 0 && ctl.dist > ctl.shownAt(ctl.runners.find((y) => y.id === x.id)!)) { fx('gust'); stage.gust(x.id); }
-    if (r.gained && !S.set.fewer) { const g = call(`+${r.gained}`, 'gain num'); g.style.left = '44%'; g.style.top = '10%'; }
+    if (r.gained && !S.set.fewer) { const g = call(`+${r.gained}`, 'gain num'); g.style.left = innerWidth < 700 ? '26%' : '30%'; g.style.top = innerWidth < 700 ? '30%' : '22%'; }
     draw(); const clueText = l.clues ? T(l.clues === 1 ? 'with one clue' : 'with {n} clues', { n: l.clues }) : ''; say([won ? T('Right') + (clueText ? ', ' + clueText : '') + '.' : T('Here\'s how it works.'), l.callHit ? T('You called it.') : '', l.tail ? T('Tailwind pushed you farther.') : '', T('You flew {n}.', { n: r.gained }), spoken(r.say === ctl.q.why ? r.say : ctl.q.why), where(), others()].filter(Boolean).join(' '));
   }
   const sparkMe = (cols: number[], n: number) => { const l = stage.lane(me); if (l) stage.spark(l.view.pose.x, l.view.pose.y, n, cols, 90, 0, 0.8, 2); };

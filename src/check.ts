@@ -110,7 +110,7 @@ export function checkQuestion(q: Question, cards: number, notes?: string): Why |
   if (q.kind === 'choice') { const c = q.choices ?? [], keys = new Set(c.map(squash)); if (c.length < 3 || c.length > 4 || keys.size !== c.length || c.filter((_, i) => checkChoice(q, i)).length !== 1) return 'choices'; }
   if (q.check) { if (!mathAgrees(q)) return 'math'; }
   else if (q.kind === 'expression') return 'math';
-  else if (q.kind === 'number') { const a = readNumber(q.answer); if (!a.ok) return 'answer'; const inSource = (q.source.match(/\d[\d,]*(\.\d+)?/g) ?? []).some((m) => { const r = readNumber(m); return r.ok && feq(r.value, a.value); }) || (q.source.toLowerCase().match(/[a-z-]+/g) ?? []).some((w) => { const r = readNumber(w); return r.ok && feq(r.value, a.value); }); if (!inSource) return 'math'; }
+  else if (q.kind === 'number') { const a = readNumber(q.answer); if (!a.ok) return 'answer'; const inSource = (q.source.match(/\d[\d,]*(\.\d+)?/g) ?? []).some((m) => { const r = readNumber(m.replace(/,$/, '')); return r.ok && feq(r.value, a.value); }) || (q.source.toLowerCase().match(/[a-z-]+/g) ?? []).some((w) => { const r = readNumber(w); return r.ok && feq(r.value, a.value); }); if (!inSource) return 'math'; }
   if (q.kind !== 'choice' && checkAnswer(q, q.answer).v !== 'right') return 'answer';
   if (q.mistakes.some((m) => (q.kind === 'choice' ? [q.answer, ...q.accept].some((a) => squash(a) === squash(m.answer)) : checkAnswer({ ...q, mistakes: [] }, m.answer).v === 'right'))) return 'mistake';
   if (q.clues.some((c) => gives(c, q))) return 'clue';

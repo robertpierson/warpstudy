@@ -6,7 +6,7 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [ ] DECISIONS.md, NEEDS-SHAWN.md, CREDITS.md, LEGAL-CHECK.md kept up to date
 - [ ] Static site, relative paths, no keys, no trackers, no outside fonts
 - [ ] Untrusted input: size and shape checks, textContent only, no innerHTML or eval
-- [ ] No WebGL gives a simple 2D sky and the game still plays
+- [x] No WebGL gives a simple 2D sky and the game still plays
 
 ## Stage 1: engine, answers, renderer, first race
 - [x] tuning.ts holds every number
@@ -25,34 +25,34 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] Percent changes race in lanes with the map bar
 
 ## Stage 2: menu, lesson, launch, zones, sound, results
-- [ ] Menu first: Play, Use my notes, Friends, Hangar, Season, Settings; nothing starts alone
-- [ ] Night rooftop town, street party, parked ship, still switch, neighbors after races (up to 12)
+- [x] Menu first: Play, Use my notes, Friends, Hangar, Season, Settings; nothing starts alone
+- [x] Night rooftop town, street party, parked ship, still switch, neighbors after races (up to 12)
 - [ ] Menu characters react to a poke, each its own way (from the ReEnvision sign-in idea)
-- [ ] Play shows ready topics, Percent changes first; lesson two taps from the menu
-- [ ] Lesson: before question, big idea, comparison, cards with example, choice, rule, why, name; 45 words at most per screen; skip link
-- [ ] Lobby: solo or friends, difficulty, clock; Quick flight of 5 always offered and first
-- [ ] Launch: page with real words, folds, paper plane, opens to blank ship, paint sweep, engines; 6 s then 1.5 s; any key skips; reduced motion 4 stills
+- [x] Play shows ready topics, Percent changes first; lesson two taps from the menu
+- [x] Lesson: before question, big idea, comparison, cards with example, choice, rule, why, name; 45 words at most per screen; skip link
+- [x] Lobby: solo or friends, difficulty, clock; Quick flight of 5 always offered and first
+- [x] Launch: page with real words, folds, paper plane, opens to blank ship, paint sweep, engines; 6 s then 1.5 s; any key skips; reduced motion 4 stills
 - [ ] 11 zones each change the sky, say their name and have their own arrival
-- [ ] End beams, and the big edge-of-the-universe ending
-- [ ] Map bar: every ship with real icon and name, bump rows, tap or Tab+Enter to view a ship, card, Back to me, clock pause in solo
+- [x] End beams, and the big edge-of-the-universe ending
+- [x] Map bar: every ship with real icon and name, bump rows, tap or Tab+Enter to view a ship, card, Back to me, clock pause in solo
 - [ ] Markers: signs every 50, bests, next zone, skill flags, missed glow, pop-ups, off-screen arrows, Fewer markers
-- [ ] Phone: your lane and 3 nearest; shrinks when the keyboard opens
-- [ ] Solo: your best as an outlined ship, gates and cheers at zones, "Fly once to set your best"
-- [ ] Results order: distance, before/after, best, one fixed thing, everyone with highlight; Fly again first
-- [ ] What you missed, Fly these again with twins, returns after 1, 3, 7, 14 days
+- [x] Phone: your lane and 3 nearest; shrinks when the keyboard opens
+- [x] Solo: your best as an outlined ship, gates and cheers at zones, "Fly once to set your best"
+- [x] Results order: distance, before/after, best, one fixed thing, everyone with highlight; Fly again first
+- [x] What you missed, Fly these again with twins, returns after 1, 3, 7, 14 days
 - [ ] WebAudio: engine hum, music layer per zone, edge chord, separate sliders, mute
 
 ## Stage 3: topics, levels, math typing, saving, first submission
-- [ ] Percent changes deck (with the exact example questions)
-- [ ] How cells divide deck
-- [ ] Why World War One started deck
-- [ ] Derivatives deck (big problems)
-- [ ] Every question solved a second time blind; QUESTIONS.md; facts checked against 2 sources
-- [ ] Learner levels Early to College set length and reading speed; rough time shown
-- [ ] Difficulty Easy/Medium/Hard mixes and coin multipliers; says so when a deck is short
-- [ ] Guess-from-wording player scores under Cruise
-- [ ] Math buttons, MathML preview, "I read:" words, [[ ]] in questions
-- [ ] Scratch pad to type or draw
+- [x] Percent changes deck (with the exact example questions)
+- [x] How cells divide deck
+- [x] Why World War One started deck
+- [x] Derivatives deck (big problems)
+- [x] Every question solved a second time blind; QUESTIONS.md; facts checked against 2 sources
+- [x] Learner levels Early to College set length and reading speed; rough time shown
+- [x] Difficulty Easy/Medium/Hard mixes and coin multipliers; says so when a deck is short
+- [x] Guess-from-wording player scores under Cruise
+- [x] Math buttons, MathML preview, "I read:" words, [[ ]] in questions
+- [x] Scratch pad to type or draw
 - [ ] Saves after every answer; come back later; your best; Export, Import, Delete everything
 - [ ] First full submission folder, repo and site online
 
