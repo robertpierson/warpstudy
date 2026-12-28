@@ -11,3 +11,9 @@
 - A run code belongs to a race by its room code. If a player sends two runs under the same nickname, the newer one replaces the older.
 - PLAY NOW decks travel as the notes plus a seed, because the same notes always make the same questions.
 - The film page (film.html, src/film) is only for making the video and is not part of the website.
+
+- Collection: 16 ships, 44 skins (stopped before 60 because more started to look alike), 25 trails, 10 beams, 12 launches, 12 victory moves, 20 banners. Each set was looked at on one sheet.
+- Crates never give the seven starter items, since everyone already has them.
+- A season or gift item you already own pays half its price in coins instead.
+- The judges' switch is never saved. After a reload, borrowed items go back to the starter ones.
+- "Picked for you" changes after each race instead of on a timer, so it can't push anyone to hurry.

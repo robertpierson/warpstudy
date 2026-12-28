@@ -75,12 +75,12 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] #record page
 
 ## Stage 6: collection and progress
-- [ ] Coins, paid twice a day rule, shop, picked for you, crates with odds and refund
-- [ ] 16 ships, up to 60 skins, 24 trails, 10 beams, 12 launch styles, 12 victory moves, 20 banners, checked on contact sheets
-- [ ] Hangar: big turning ship, Test fire, filters, unlock everything for this visit
-- [ ] XP, pilot level badge frames, Season 1 of 40 levels, missions, daily reward trail of 28
-- [ ] All listed animations, off with reduced motion
-- [ ] 45-minute stopping point line
+- [x] Coins, paid twice a day rule, shop, picked for you, crates with odds and refund
+- [x] 16 ships, up to 60 skins, 24 trails, 10 beams, 12 launch styles, 12 victory moves, 20 banners, checked on contact sheets
+- [x] Hangar: big turning ship, Test fire, filters, unlock everything for this visit
+- [x] XP, pilot level badge frames, Season 1 of 40 levels, missions, daily reward trail of 28
+- [x] All listed animations, off with reduced motion
+- [x] 45-minute stopping point line
 
 ## Stage 7: more
 - [ ] Fractions, Photosynthesis, Supply and demand, How AI language models work

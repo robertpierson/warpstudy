@@ -1,6 +1,6 @@
 // The shell: one canvas behind, one screen in front, and the few things every screen needs.
 import { Stage } from './scene/stage.ts';
-import { add, h, hush, say } from './ui/dom.ts';
+import { add, h, hush, say, toast } from './ui/dom.ts';
 import { Layer } from './render/layer.ts';
 import { layerUrl } from './render/pixel.ts';
 import { C } from './render/palette.ts';
@@ -8,12 +8,13 @@ import { drawFolk } from './scene/cast.ts';
 import { trailById } from './render/trails.ts';
 import { drawBanner } from './render/banners.ts';
 import { S, type Equip } from './save.ts';
+import { T } from './i18n.ts';
 import { music } from './audio.ts';
 
 export let stage: Stage;
 export const boot = (canvas: HTMLCanvasElement, flat: boolean) => { stage = new Stage(canvas, flat); };
 let leave: (() => void) | null = null;
-export let screen = '';
+export let screen = ''; let rested = false;
 /** Swap the screen. Focus moves to the new heading so keyboard and screen reader users land in the right place. */
 export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; tune?: 'town' | 'race' | 'off'; focus?: string | false; leave?: () => void; title?: string } = {}) {
   hush(); const old = leave; leave = null; old?.(); screen = name; const app = document.getElementById('app')!; app.replaceChildren(el); scrollTo(0, 0);
@@ -22,11 +23,12 @@ export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; 
   if (o.tune) music(o.tune, 0); leave = o.leave ?? null;
   if (o.focus !== false) { const f = el.querySelector<HTMLElement>(o.focus ?? 'h1, h2'); if (f) { if (!f.matches('button, input, a')) f.tabIndex = -1; f.focus({ preventScroll: true }); } }
   if (o.title) say(o.title);
+  if (!rested && performance.now() > 45 * 60e3 && (name === 'menu' || name === 'results')) { rested = true; setTimeout(() => toast(S.ask ? T('Good stopping point. Everything is saved.') : T('Good stopping point.'), 6000), 1200); }
 }
 export const looks = () => { const c = document.documentElement.classList; c.toggle('contrast', S.set.contrast); c.toggle('less', stage.calm); document.documentElement.lang = S.set.lang; };
 
 const pics = new Map<string, string>();
-const cached = (key: string, make: () => string) => { let u = pics.get(key); if (!u) { u = make(); if (pics.size > 600) pics.clear(); pics.set(key, u); } return u; };
+export const cached = (key: string, make: () => string) => { let u = pics.get(key); if (!u) { u = make(); if (pics.size > 600) pics.clear(); pics.set(key, u); } return u; };
 /** The player's real ship and skin as a tiny picture. */
 export const bannerPic = (id: string) => cached('b' + id, () => layerUrl(drawBanner(id)));
 export const shipPic = (eq: Equip, w = 44, hh = 26, ghost = false, trail = false) => cached(`s${eq.ship}|${eq.skin}|${w}|${hh}|${ghost}|${trail ? eq.trail : ''}`, () => stage.px.snapshot(eq.ship, eq.skin, w, hh, { size: Math.min(w * 0.86, hh * 1.75), x: w / 2 + (trail ? w * 0.12 : 1), roll: 0.8, yaw: 0.5 }, trail ? (l, v) => { const t = trailById(eq.trail); for (const [i, j] of v.jets.entries()) t.draw(l, j.x, j.y, w * 0.4, 1.3, 4, t.c, i + 1); } : undefined, ghost));

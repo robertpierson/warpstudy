@@ -143,7 +143,7 @@ export class Pixel {
     const img = this.ctx.createImageData(W, H); paintTo(l, img); this.ctx.putImageData(img, 0, 0);
   }
 }
-function paintTo(l: Layer, img: ImageData) { for (let i = 0; i < l.d.length; i++) { const c = l.d[i]; if (c < 32) { img.data.set(RGB[c], i * 4); img.data[i * 4 + 3] = 255; } } }
+export function paintTo(l: Layer, img: ImageData) { for (let i = 0; i < l.d.length; i++) { const c = l.d[i]; if (c < 32) { img.data.set(RGB[c], i * 4); img.data[i * 4 + 3] = 255; } } }
 
 /** A flat drawing as a small picture, for icons. */
 export function layerUrl(l: Layer): string { const c = document.createElement('canvas'); c.width = l.w; c.height = l.h; const x = c.getContext('2d')!, img = x.createImageData(l.w, l.h); paintTo(l, img); x.putImageData(img, 0, 0); return c.toDataURL(); }

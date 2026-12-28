@@ -34,6 +34,16 @@ I ran this for real on December 28, 2026 with a local model (qwen3.5:9b through 
 
 The whole race is inside the link: the questions, the settings and up to 6 recorded ships. No server holds anything. A friend's run comes back as a code under 150 characters. Links have a checksum, so a cut-off one says so instead of breaking.
 
+## Ships, coins and the season
+
+Nothing you wear changes who wins, and nothing costs real money. Coins come from distance flown, a new best and fixed mistakes. They buy ships, skins, trails, beams, launch styles, victory moves and name banners: 139 things in all, drawn by code in this repository. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
+
+Crates cost 200 coins. The odds are printed on the page and never change: 60% common, 28% rare, 10% epic, 2% cosmic. A test opens 100,000 of them and compares. The prize is saved before the animation starts, so skipping it is always safe.
+
+XP comes from learning, never from winning. The season has 40 levels and no end date, and the daily gift counts the days you came, so missing one loses nothing.
+
+Judges: the hangar has an "Unlock everything for this visit" switch.
+
 ## How the code is laid out
 
 The rules are pure functions in `src/engine.ts`, and every number is in `src/tuning.ts`. The scene is three.js drawn very small and scaled up, with all words in normal HTML on top.

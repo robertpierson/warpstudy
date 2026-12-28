@@ -42,6 +42,7 @@ export function clean(x: unknown): Save {
   for (const k of ['music', 'fx'] as const) s.set[k] = Math.min(1, Math.max(0, s.set[k]));
   for (const k of ['coins', 'xp', 'season', 'neighbors', 'races', 'gifts', 'launches', 'claimed'] as const) s[k] = Math.max(0, Math.floor(s[k]));
   s.owned = [...new Set([...base.owned, ...s.owned.filter((o) => typeof o === 'string')])]; s.name = String(s.name).slice(0, 16);
+  for (const k of Object.keys(base.eq) as (keyof Equip)[]) if (!s.owned.includes(`${k}:${s.eq[k]}`)) s.eq[k] = base.eq[k]; // the judges' switch only lasts a visit
   s.review = s.review.filter((r) => plain(r) && typeof r.topic === 'string' && typeof r.q === 'string' && Number.isFinite(r.due) && Number.isFinite(r.step));
   s.past = s.past.filter((r) => plain(r) && typeof r.id === 'string' && Array.isArray(r.runs) && Array.isArray(r.order) && r.runs.every((x) => plain(x) && Array.isArray(x.d) && plain(x.eq))).slice(0, 20);
   s.missions.list = s.missions.list.filter((m) => typeof m === 'string');
