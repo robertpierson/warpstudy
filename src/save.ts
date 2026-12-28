@@ -5,8 +5,8 @@ export type Equip = { ship: string; skin: string; trail: string; beam: string; l
 export type Run = { name: string; eq: Equip; d: number[]; own?: boolean; first?: number; fixed?: number }; // d: plain distance after each question, then the final one
 export type Idea = { seen: number; first: number; clues: number; slow: number; last: number };
 export type Review = { topic: string; q: string; step: number; due: number };
-export type PastRace = { id: string; topic: string; title: string; when: number; dist: number; n: number; diff: Difficulty; link?: string; runs: Run[]; deck?: Deck; slots?: string[]; seed?: number };
-export type Resume = { topic: string; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; seed: number; order: string[]; worm?: string; second?: string; events: unknown[]; when: number; before?: boolean; others?: Run[]; friends?: boolean; deck?: Deck };
+export type PastRace = { id: string; topic: string; title: string; when: number; n: number; diff: Difficulty; learner: Learner; clock: ClockSetting; quick: boolean; seed: number; order: string[]; worm?: string; runs: Run[]; mine: number; deck?: Deck; looked?: number; from?: string };
+export type Resume = { topic: string; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; seed: number; order: string[]; worm?: string; second?: string; events: unknown[]; when: number; before?: boolean; others?: Run[]; friends?: boolean; deck?: Deck; room?: string; from?: string; host?: { clock: ClockSetting; diff: Difficulty; learner: Learner; order: string[]; worm?: string; seed: number } };
 export type Save = {
   v: 1; ask: boolean | null; coins: number; xp: number; season: number; owned: string[]; eq: Equip; name: string; neighbors: number; races: number;
   set: { music: number; fx: number; mute: boolean; clock: ClockSetting; ready: boolean; motion: 'auto' | 'less' | 'full'; fewer: boolean; contrast: boolean; read: boolean; spelling: boolean; learner: Learner; diff: Difficulty; lang: 'en' | 'es'; live: boolean; still: boolean; power: 'auto' | 'low' | 'high'; quick: boolean };
@@ -43,7 +43,7 @@ export function clean(x: unknown): Save {
   for (const k of ['coins', 'xp', 'season', 'neighbors', 'races', 'gifts', 'launches', 'claimed'] as const) s[k] = Math.max(0, Math.floor(s[k]));
   s.owned = [...new Set([...base.owned, ...s.owned.filter((o) => typeof o === 'string')])]; s.name = String(s.name).slice(0, 16);
   s.review = s.review.filter((r) => plain(r) && typeof r.topic === 'string' && typeof r.q === 'string' && Number.isFinite(r.due) && Number.isFinite(r.step));
-  s.past = s.past.filter((r) => plain(r) && Array.isArray(r.runs)).slice(0, 20);
+  s.past = s.past.filter((r) => plain(r) && typeof r.id === 'string' && Array.isArray(r.runs) && Array.isArray(r.order) && r.runs.every((x) => plain(x) && Array.isArray(x.d) && plain(x.eq))).slice(0, 20);
   s.missions.list = s.missions.list.filter((m) => typeof m === 'string');
   if (s.ask !== true && s.ask !== false) s.ask = null;
   if (s.resume && (!plain(s.resume) || !Array.isArray(s.resume.order) || !Array.isArray(s.resume.events))) s.resume = null;

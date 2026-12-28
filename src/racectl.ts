@@ -23,7 +23,9 @@ export function pickQuestions(deck: Deck, o: { diff: Difficulty; learner: Learne
   want.forEach((w, li) => { for (let k = 0; k < w; k++) if (!take(li, true)) { const near = [li, ...(li === 0 ? [1, 2] : li === 1 ? [0, 2] : [1, 0])]; if (near.some((x) => take(x, true)) || near.some((x) => take(x, false))) short ||= pool[li].length === 0; } });
   const rank = { easy: 0, medium: 1, hard: 2, wormhole: 3 }, head = o.first ? out.slice(0, 1) : [], rest = out.slice(head.length).map((q, i) => ({ q, k: rank[q.level] + r() * 1.1 + i * 1e-6 })).sort((a, b) => a.k - b.k).map((x) => x.q);
   const worms = deck.questions.filter((q) => ok(q) && q.level === 'wormhole' && q.kind !== 'choice');
-  return { order: [...head, ...rest], worm: n === T.fullRace && worms.length ? worms[Math.floor(r() * worms.length)] : undefined, note: short ? `This set is short on ${o.diff} questions, so the nearest ones fill in.` : undefined };
+  // questions made from the same line of notes stay at least 3 apart when they can
+  const order = [...head]; while (rest.length) { const i = deck.plain ? rest.findIndex((q) => !order.slice(-2).some((o) => o.source === q.source)) : 0; order.push(...rest.splice(Math.max(0, i), 1)); }
+  return { order, worm: n === T.fullRace && worms.length ? worms[Math.floor(r() * worms.length)] : undefined, note: short ? `This set is short on ${o.diff} questions, so the nearest ones fill in.` : undefined };
 }
 export const twinOf = (deck: Deck, q: Question): Question => deck.questions.find((x) => x.twinOf === q.id) ?? q;
 

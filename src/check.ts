@@ -102,26 +102,28 @@ export function gives(text: string, q: Pick<Question, 'answer' | 'accept' | 'kin
   }
   return false;
 }
-export type Why = 'source' | 'card' | 'math' | 'clue' | 'mistake' | 'choices' | 'answer';
-export const WHY_TEXT: Record<Why, string> = { source: 'its note line was not in the notes', card: 'no lesson card teaches it', math: 'the math did not check out', clue: 'a clue gave the answer away', mistake: 'a listed mistake was a right answer', choices: 'its choices were not clear', answer: 'its own answer did not pass' };
-export function checkQuestion(q: Question, cards: number, notes?: string): Why | null {
+export type Why = 'source' | 'card' | 'math' | 'clue' | 'mistake' | 'choices' | 'answer' | 'repeat';
+export const WHY_TEXT: Record<Why, string> = { source: 'its note line was not in the notes', card: 'no lesson card teaches it', math: 'the math did not check out', clue: 'a clue gave the answer away', mistake: 'a listed mistake was a right answer', choices: 'its choices were not clear', answer: 'its own answer did not pass', repeat: 'it repeated another question' };
+/** strict is for decks from an outside AI: a pick-one with a number for its answer then needs proof too. */
+export function checkQuestion(q: Question, cards: number, notes?: string, strict = false): Why | null {
   if (!Number.isInteger(q.card) || q.card < 0 || q.card >= cards) return 'card';
   if (notes !== undefined && (squash(q.source).length < 4 || !squash(notes).includes(squash(q.source)))) return 'source';
   if (q.kind === 'choice') { const c = q.choices ?? [], keys = new Set(c.map(squash)); if (c.length < 3 || c.length > 4 || keys.size !== c.length || c.filter((_, i) => checkChoice(q, i)).length !== 1) return 'choices'; }
   if (q.check) { if (!mathAgrees(q)) return 'math'; }
   else if (q.kind === 'expression') return 'math';
-  else if (q.kind === 'number') { const a = readNumber(q.answer); if (!a.ok) return 'answer'; const inSource = (q.source.match(/\d[\d,]*(\.\d+)?/g) ?? []).some((m) => { const r = readNumber(m.replace(/,$/, '')); return r.ok && feq(r.value, a.value); }) || (q.source.toLowerCase().match(/[a-z-]+/g) ?? []).some((w) => { const r = readNumber(w); return r.ok && feq(r.value, a.value); }); if (!inSource) return 'math'; }
+  else if (q.kind === 'number' || (strict && q.kind === 'choice' && readNumber(q.answer).ok)) { const a = readNumber(q.answer); if (!a.ok) return 'answer'; const inSource = (q.source.match(/\d[\d,]*(\.\d+)?/g) ?? []).some((m) => { const r = readNumber(m.replace(/,$/, '')); return r.ok && feq(r.value, a.value); }) || (q.source.toLowerCase().match(/[a-z-]+/g) ?? []).some((w) => { const r = readNumber(w); return r.ok && feq(r.value, a.value); }); if (!inSource) return 'math'; }
+  if (strict && q.kind === 'text' && (q.answer.trim().split(/\s+/).length > 3 || (notes !== undefined && !q.answer.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).every((w) => notes.toLowerCase().includes(w.slice(0, Math.max(4, w.length - 2))))))) return 'answer'; // nobody can guess a typed answer that was never taught
   if (q.kind !== 'choice' && checkAnswer(q, q.answer).v !== 'right') return 'answer';
   if (q.mistakes.some((m) => (q.kind === 'choice' ? [q.answer, ...q.accept].some((a) => squash(a) === squash(m.answer)) : checkAnswer({ ...q, mistakes: [] }, m.answer).v === 'right'))) return 'mistake';
   if (q.clues.some((c) => gives(c, q))) return 'clue';
   return null;
 }
 export type Report = { deck: Deck | null; kept: number; dropped: { ask: string; why: Why }[]; cut: boolean; problem?: 'nojson' | 'nolesson' | 'noquestions' };
-/** Turns any reply into a checked deck, or says plainly why it can't. */
-export function readDeck(text: string, notes?: string): Report {
+/** Turns any reply into a checked deck, or says plainly why it can't. inLink: a shortened link leaves the notes out, so the note line can't be looked up again. */
+export function readDeck(text: string, notes?: string, inLink = false): Report {
   const r = readJson(text), none = (problem: Report['problem'], cut = false): Report => ({ deck: null, kept: 0, dropped: [], cut, problem });
   if (!r) return none('nojson');
-  const o = obj(r.value), les = obj(o.lesson), notesText = str(o.notesText, 20000), ground = notes?.trim() ? notes : notesText;
+  const o = obj(r.value), les = obj(o.lesson), notesText = str(o.notesText, 20000), ground = notes?.trim() ? notes : inLink && !notesText ? undefined : notesText;
   const cards = (Array.isArray(les.cards) ? les.cards : []).slice(0, 7).map(shapeCard);
   if (!cards.some(Boolean) || !str(les.bigIdea)) return none(o.questions ? 'nolesson' : 'nojson', r.cut);
   const map = new Map<number, number>(); const good: Card[] = []; cards.forEach((c, i) => { if (c) { map.set(i, good.length); good.push(c); } });
@@ -129,7 +131,7 @@ export function readDeck(text: string, notes?: string): Report {
   for (const [i, v] of (Array.isArray(o.questions) ? o.questions : []).slice(0, 120).entries()) {
     const q = shapeQuestion(v, i); if (!q) { dropped.push({ ask: str(obj(v).ask, 80) || 'A question with parts missing', why: 'answer' }); continue; }
     if (map.has(q.card)) q.card = map.get(q.card)!; else q.card = -1;
-    const why = checkQuestion(q, good.length, ground); if (why) { dropped.push({ ask: q.ask, why }); continue; }
+    const why = checkQuestion(q, good.length, ground, true); if (why) { dropped.push({ ask: q.ask, why }); continue; }
     if (seen.has(squash(q.ask))) continue; seen.add(squash(q.ask)); while (keep.some((k) => k.id === q.id)) q.id += 'x'; keep.push(q);
   }
   for (const q of keep) if (q.twinOf && !keep.some((k) => k.id === q.twinOf)) delete q.twinOf;

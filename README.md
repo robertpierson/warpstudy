@@ -20,6 +20,20 @@ npm run dev
 - **Everyone gets the same questions.** Your ship flies 100, 80, 60 or 30 for each one, depending on how much help you used.
 - **Code checks the answers, never an AI.** Numbers use exact fractions. Math like `x(3x + 2)` is compared with `3x^2 + 2x` at 18 points.
 
+## Your own notes
+
+- **Play now** makes a race out of pasted notes with no AI. It only asks what the notes say, in their own words.
+- **Use any AI chat**: copy the request, paste it into the chat you already use, and bring the reply back.
+- **Connect my AI** talks to an AI on your own computer (Ollama, or any server that speaks the OpenAI style). Nothing leaves your computer.
+
+Every question an AI writes has to pass checks in code: its line must be in the notes, its math must work out, its clues can't give the answer away, and its wrong choices must be wrong. A question that fails is tried once more and then dropped. The checks can't prove a question is right or well written, so there is a page to look every one over first.
+
+## Racing a friend
+
+The whole race is inside the link: the questions, the settings and up to 6 recorded ships. No server holds anything. A friend's run comes back as a code under 150 characters. Links have a checksum, so a cut-off one says so instead of breaking.
+
+## How the code is laid out
+
 The rules are pure functions in `src/engine.ts`, and every number is in `src/tuning.ts`. The scene is three.js drawn very small and scaled up, with all words in normal HTML on top.
 
 ## What the answer checker can't do

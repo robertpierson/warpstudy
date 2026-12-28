@@ -1,3 +1,4 @@
+import type { Question } from '../types.ts';
 import { cluePic, folkPic, img, shipPic, show, stage, toolPic, zonePic } from '../app.ts';
 import { btn, fill, h, hush, plural, readAloud, reading, rich, say, spoken } from './dom.ts';
 import { answerBox, scratch, type Box } from './ask.ts';
@@ -19,7 +20,7 @@ import { isWord, loadWords } from '../words.ts';
 
 const CHEERS = ['Go, go, go!', 'Look at you fly!', 'Save me a seat!', 'That was slick!', 'Wave back!', 'Keep it burning!'];
 export const liveHook: { start?: (ctl: RaceCtl, trip: Trip, redraw: () => void) => void; stop?: () => void; cheers?: () => HTMLElement | null } = {};
-export const aiHook: { explain?: (ctl: RaceCtl, guess: string) => HTMLElement | null } = {};
+export const aiHook: { explain?: (ctl: RaceCtl, guess: string) => HTMLElement | null; flagged?: (topic: string, q: Question) => void } = {};
 /** The race screen: scene on top, map bar under it, question at the bottom. */
 export function raceView(ctl: RaceCtl, trip: Trip) {
   const k = () => scale(ctl.race), me = 'me', solo = !trip.friends, narrow = () => innerWidth <= 760; let paused = false, viewing: string | null = null, over = false, box: Box | null = null, stopFrame = () => {}, lastClue = 0; void loadWords(); ctl.isWord = isWord; ctl.extraSpelling = S.set.spelling;
@@ -102,7 +103,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
     const Q = ctl.q, l = r.log!, won = r.v === 'right', next = btn(ctl.me.done ? T('Fire the beam') : T('Next question'), () => { ctl.next(); drawMap(); draw(); }, 'main big', { 'data-next': '' });
     const title = won ? (l.second ? T('Got it this time') : l.worm ? T('Through the Wormhole!') : l.callHit ? T('Called it!') : l.clean ? T('Clean answer') : T('Right')) : T('Here\'s how it works');
     const offer = ctl.me.offer ? h('div', { class: 'note col', style: 'gap:.4rem' }, h('b', null, T('Two clean answers in a row. Pick one:')), h('div', { class: 'row' }, (['shield', 'scout'] as const).filter((p) => !ctl.me[p]).map((p) => btn(p === 'shield' ? T('Shield: your next miss keeps your level') : T('Scout: a clue that keeps your level'), () => { ctl.pick(p); fx('level'); sparkMe(p === 'shield' ? [C.cyan, C.ice] : [C.gold, C.butter], 40); save(); offer!.replaceChildren(h('b', { class: 'mint' }, p === 'shield' ? T('Shield ready') : T('Scout ready'))); say(p === 'shield' ? T('Shield ready') : T('Scout ready')); next.focus(); }, 'small')))) : null;
-    const flagBtn = !ctl.me.flagUsed && !l.flagged ? btn(T('This question is wrong'), () => { const g = ctl.flag(); const id = `${trip.topic}/${Q.id}`; if (!S.retired.includes(id)) S.retired.push(id); save(); const x = stage.lane(me); if (x) x.dist = ctl.dist; drawMap(); more.replaceChildren(h('p', { class: 'mint' }, T('Thanks. It won\'t come up again.') + (g > 0 ? ' ' + T('You move up {n}.', { n: g }) : ''))); say(more.textContent ?? ''); next.focus(); }, 'small ghost') : null;
+    const flagBtn = !ctl.me.flagUsed && !l.flagged ? btn(T('This question is wrong'), () => { const g = ctl.flag(); const id = `${trip.topic}/${Q.id}`; if (!S.retired.includes(id)) S.retired.push(id); save(); aiHook.flagged?.(trip.topic, Q); const x = stage.lane(me); if (x) x.dist = ctl.dist; drawMap(); more.replaceChildren(h('p', { class: 'mint' }, T('Thanks. It won\'t come up again.') + (g > 0 ? ' ' + T('You move up {n}.', { n: g }) : ''))); say(more.textContent ?? ''); next.focus(); }, 'small ghost') : null;
     const more = h('div', { class: 'col', style: 'gap:.4rem' }, flagBtn);
     fill(inn, h('div', { class: 'qhead' }, h('span', { class: won ? 'mint' : 'gold', style: 'font-size:1.25rem' }, title), h('span', { class: 'gold num', style: 'font-size:1.25rem' }, `+${r.gained}`)), h('p', { class: 'dim small' }, ...rich(Q.ask)),
       h('p', { class: 'qtext', tabindex: '-1' }, ...(won ? [] : [T('Answer') + ': ', ...rich(Q.kind === 'expression' ? `[[${Q.answer}]]` : Q.answer), '. ']), ...rich(Q.why)), l.tail && h('p', { class: 'cyan' }, T('Tailwind: you were far behind, so this one flew 50% farther.')), !won && r.v === 'wrong' && r.say && r.say !== Q.why && h('p', null, h('b', null, T('Your guess: ')), ...rich(r.say)), h('div', { class: 'row after' }, next, offer),
@@ -122,7 +123,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
   const muteBtn = btn(muteFace(), () => { S.set.mute = !S.set.mute; volumes(); keep(); fill(muteBtn, muteFace()); }, 'small ghost');
   tools.append(btn(tool(toolPic('read'), T('Read it')), () => (reading.on ? (hush(), ctl.hold('reading', false)) : readIt()), 'small ghost', { 'aria-label': T('Read it to me') }), muteBtn, btn(tool(toolPic('pause'), T('Pause')), () => pause(true), 'small ghost'));
   const leaveRace = () => { save(); menu(); };
-  function save() { if (!over) { S.resume = { ...ctl.resume(), before: trip.before, deck: S.decks[trip.topic] || !trip.topic.startsWith('deck-') ? undefined : trip.deck, others: trip.runs }; keep(); } }
+  function save() { if (!over) { S.resume = { ...ctl.resume(), before: trip.before, deck: S.decks[trip.topic] || !trip.topic.startsWith('deck-') ? undefined : trip.deck, others: trip.runs, room: trip.room, from: trip.from, host: trip.host }; keep(); } }
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (viewing) back(minis.get(viewing)); else pause(!paused); } }, onHide = () => { ctl.hold('hidden', document.hidden); if (document.hidden) hush(); };
   // ---- the end ----
   function end() {

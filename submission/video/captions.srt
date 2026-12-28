@@ -1,0 +1,103 @@
+1
+00:00:00,600 --> 00:00:04,200
+Everyone was out partying.
+
+2
+00:00:05,600 --> 00:00:09,800
+huss, huss, huss.
+
+3
+00:00:10,300 --> 00:00:14,700
+I was building this.
+
+4
+00:00:15,200 --> 00:00:19,200
+Because AI hands you a wall of text, and you forget it.
+
+5
+00:00:19,900 --> 00:00:22,500
+So I made notes you can fly.
+
+6
+00:00:24,633 --> 00:00:27,433
+This is WarpStudy. Nothing starts until you choose.
+
+7
+00:00:28,400 --> 00:00:33,400
+You guess first. Getting it wrong is part of it.
+
+8
+00:00:37,167 --> 00:00:42,167
+Then one idea, in small cards. Wrong choices explain themselves.
+
+9
+00:00:46,933 --> 00:00:52,933
+Your page of notes becomes your ship.
+
+10
+00:00:53,267 --> 00:00:57,667
+Same questions for everyone. Right answers fly you farther.
+
+11
+00:00:59,300 --> 00:01:01,750
+Guess wrong...
+
+12
+00:01:01,800 --> 00:01:06,400
+...and you get the reason and a clue. You never crash out.
+
+13
+00:01:09,433 --> 00:01:14,433
+Sure about it? Call it, and pass your own best run.
+
+14
+00:01:19,167 --> 00:01:25,167
+A perfect flight reaches the edge of the universe.
+
+15
+00:01:28,467 --> 00:01:32,067
+Then the first idea comes back, with new numbers.
+
+16
+00:01:33,300 --> 00:01:37,300
+Before: not yet. After: got it.
+
+17
+00:01:38,700 --> 00:01:43,100
+One bored guy at the party tried it.
+
+18
+00:01:44,900 --> 00:01:46,800
+huss, huss, huss.
+
+19
+00:01:47,100 --> 00:01:48,700
+Then the DJ.
+
+20
+00:01:49,200 --> 00:01:50,400
+(the music stops)
+
+21
+00:01:50,700 --> 00:01:53,200
+Then the pizza guy.
+
+22
+00:01:54,200 --> 00:01:59,000
+Then the whole town. (Okay, that part is a cartoon.)
+
+23
+00:02:00,400 --> 00:02:01,300
+(knock, knock)
+
+24
+00:02:01,400 --> 00:02:02,900
+"You coming out?"
+
+25
+00:02:03,000 --> 00:02:05,600
+"One more race."
+
+26
+00:02:06,200 --> 00:02:10,800
+WarpStudy. Free, and it runs in your browser.

@@ -6,6 +6,8 @@ import { DIFFICULTY, zoneIndex, zoneSaid } from '../tuning.ts';
 import { scale } from '../engine.ts';
 import { highlight, missionNews, settle, type Settled, type Trip, mission, pilotLevel, remember } from '../learn.ts';
 import { mistakeWhy } from '../answers.ts';
+import { newRoom } from '../link.ts';
+import { topicById } from '../topics/index.ts';
 import { quizOnce } from './lesson.ts';
 import { flyTwins, lobby } from './lobby.ts';
 import { menu } from './menu.ts';
@@ -17,6 +19,7 @@ export const extraResults: { share?: (ctl: RaceCtl, trip: Trip, out: Settled) =>
 /** After the beams: the "after" question, then the results. */
 export function finish(ctl: RaceCtl, trip: Trip) {
   const out = settle(ctl, trip); if (trip.again) return results(ctl, trip, out);
+  trip.room ??= newRoom(); const s = ctl.s, runs = [...trip.runs, out.run].slice(-7); remember({ id: trip.room, topic: trip.topic, title: trip.title, when: Date.now(), n: ctl.total, diff: s.diff, learner: s.learner, clock: s.hostClock ?? s.clock, quick: s.quick, seed: s.seed, order: s.order.map((q) => q.id), worm: s.worm?.id, runs, mine: runs.length - 1, ...(topicById(trip.topic) ? {} : { deck: trip.deck }), looked: trip.deck.looked, from: trip.from });
   const box = h('div', { class: 'panel col' }), el = h('main', { class: 'lesson' }, box);
   box.append(h('h1', { class: 'cyan', style: 'font-size:1.05rem' }, T('One last thing. No score.')), quizOnce(trip.deck.after, (ok) => {
     trip.after = ok; if (ok) mission('after'); fx(ok ? 'right' : 'soft'); const c = trip.deck.lesson.cards[trip.deck.after.card], next = btn(T('See the results'), () => results(ctl, trip, out), 'main big');
@@ -31,7 +34,7 @@ export function results(ctl: RaceCtl, trip: Trip, out: Settled) {
   const num = h('span', { class: 'huge num gold' }, String(stage.calm ? d : 0)), coins = h('span', { class: 'num' }, `+${stage.calm ? out.coins : 0}`), hero = h('div', { class: 'hero' }, h('h1', { style: 'font-size:1.2rem' }, trip.again ? T('Practice flight done') : topic), h('div', null, num), h('p', { style: 'font-size:1.35rem;font-weight:800' }, T('You\'re {z}.', { z: T(zoneSaid(d)) })));
   const best = trip.again ? null : out.newBest ? (out.had === null ? T('First flight here. That\'s your best to beat.') : T('New best! {a} farther than before.', { a: sh(p.dist - out.had) })) : T('Your best here is {b}. You were {a} away.', { a: Math.max(0, sh((out.had ?? 0) - p.dist)), b: sh(out.had ?? 0) });
   const ba = trip.before !== undefined && trip.after !== undefined ? h('div', { class: 'row' }, h('span', { class: `stat ${trip.before ? 'mint' : ''}` }, T('Before:'), ' ', trip.before ? T('got it') : T('not yet')), h('span', { class: `stat ${trip.after ? 'mint' : ''}` }, T('After:'), ' ', trip.after ? T('got it') : T('not yet'))) : trip.after !== undefined ? h('span', { class: 'stat' }, T('After:'), ' ', trip.after ? T('got it') : T('not yet')) : null;
-  const again = btn(T('Fly again'), () => { lobby({ ...trip, again: undefined, runs: trip.friends ? trip.runs : [], after: undefined }); }, 'main big');
+  const again = btn(T('Fly again'), () => { lobby({ ...trip, again: undefined, runs: trip.friends ? trip.runs : [], after: undefined, room: trip.friends ? trip.room : undefined }); }, 'main big');
   const el = h('main', { class: 'page results' }, hero, h('div', { class: 'row' }, again, ids.length > 0 && btn(T('Fly these again'), () => flyTwins(trip, ids), 'big'), extraResults.share && !trip.again && btn(T('Challenge a friend'), () => { const s = document.getElementById('share'); s?.scrollIntoView({ behavior: stage.calm ? 'auto' : 'smooth' }); s?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); }, ''), btn(T('Menu'), menu, 'ghost')),
     h('div', { class: 'two' },
       h('div', { class: 'panel col' }, ba, best && h('p', { style: 'font-weight:750' }, best), out.fixed && h('div', { class: 'note' }, h('b', { class: 'mint' }, T('One thing you fixed: ')), ...rich(out.fixed.why)),
@@ -44,5 +47,5 @@ export function results(ctl: RaceCtl, trip: Trip, out: Settled) {
   let stop = () => {}; show('results', el, { focus: 'h1', leave: () => { stage.midF = 0.44; stop(); removeEventListener('resize', fit); } });
   const fit = () => { const r = hero.getBoundingClientRect(), n = innerWidth <= 760; stage.midF = n ? 0.44 : 0.66; stage.setView({ x: 0, y: 0, w: innerWidth, h: Math.max(180, r.height * (n ? 0.62 : 1)) }); }; stage.setMode('none'); stage.startRace(racers, 'me', d); fit();  addEventListener('resize', fit); music('race', zoneIndex(d)); extraResults.victory?.();
   if (!stage.calm) { let t = 0; stop = onFrame((_, dt) => { t += dt; const f = Math.min(1, t / 1.1), e = 1 - (1 - f) ** 3, c = Math.max(0, Math.min(1, (t - 0.9) / 0.8)); num.textContent = String(Math.round(d * e)); const was = coins.textContent; coins.textContent = `+${Math.round(out.coins * c)}`; if (was !== coins.textContent && Math.floor(t * 12) !== Math.floor((t - dt) * 12)) fx('coin'); if (c >= 1) stop(); }); if (out.level.to > out.level.from) after(1.8, () => { fx('level'); toast(T('Pilot level {n}!', { n: out.level.to })); stage.spark(stage.px.W / 2, stage.px.H * 0.2, 160, [22, 23, 17, 12], 120, 40, 1.4, 2); }); }
-  say(`${T('You flew {d}, {z}.', { d, z: T(zoneSaid(d)) })} ${best ?? ''}`); void pilotLevel; void remember;
+  say(`${T('You flew {d}, {z}.', { d, z: T(zoneSaid(d)) })} ${best ?? ''}`); void pilotLevel;
 }

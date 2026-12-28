@@ -54,25 +54,25 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] Math buttons, MathML preview, "I read:" words, [[ ]] in questions
 - [x] Scratch pad to type or draw
 - [x] Saves after every answer; come back later; your best; Export, Import, Delete everything
-- [ ] First full submission folder, repo and site online
+- [x] First full submission folder, repo and site online
 
 ## Stage 4: notes and AI
-- [ ] PLAY NOW by every listed rule
-- [ ] Copy and paste request and reply
-- [ ] Deck checks (JSON repair, source, math check, clues, mistakes, choices, seconds)
-- [ ] Look it over, with counts and the plain warning
-- [ ] Ollama and OpenAI-style connector, small steps, retry once, progress, Cancel, clear errors
-- [ ] MoonlightC looked at; first choice if honest; note for Shawn
+- [x] PLAY NOW by every listed rule
+- [x] Copy and paste request and reply
+- [x] Deck checks (JSON repair, source, math check, clues, mistakes, choices, seconds)
+- [x] Look it over, with counts and the plain warning
+- [x] Ollama and OpenAI-style connector, small steps, retry once, progress, Cancel, clear errors
+- [x] MoonlightC looked at; first choice if honest; note for Shawn
 - [ ] #maker page; decks from 6 kinds of notes; true pass rate in README
-- [ ] AI jobs: level, lesson, questions, twins, explain a wrong guess, replacements
-- [ ] What I've learned about you, with reset
+- [x] AI jobs: level, lesson, questions, twins, explain a wrong guess, replacements
+- [x] What I've learned about you, with reset
 
 ## Stage 5: friends
-- [ ] Link with topic or notes or deck, runs, checksum; cut-off message
-- [ ] Under 1,900 characters or trimmed or .txt race file; Paste a race
-- [ ] Recorded ships move with your question number
-- [ ] Send your run back code under 150 characters; last 20 races; Pass it on
-- [ ] #record page
+- [x] Link with topic or notes or deck, runs, checksum; cut-off message
+- [x] Under 1,900 characters or trimmed or .txt race file; Paste a race
+- [x] Recorded ships move with your question number
+- [x] Send your run back code under 150 characters; last 20 races; Pass it on
+- [x] #record page
 
 ## Stage 6: collection and progress
 - [ ] Coins, paid twice a day rule, shop, picked for you, crates with odds and refund

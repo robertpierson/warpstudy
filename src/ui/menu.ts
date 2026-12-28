@@ -16,7 +16,7 @@ import type { Deck } from '../types.ts';
 export const tripFor = (id: string, title: string, deck: Deck): Trip => ({ topic: id, title, deck, quick: S.set.quick, runs: [], friends: false });
 /** A topic you have not studied opens on its lesson. After that it opens on the launch pad. */
 export function openTopic(id: string, title: string, deck: Deck) { const t = tripFor(id, title, deck); if (S.lessons.includes(id)) lobby(t); else lesson(t); }
-export const extra: { notes?: () => void; friends?: () => void; hangar?: () => void; season?: () => void; badge?: () => Node | null; seasonNote?: () => string } = {};
+export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; friends?: () => void; hangar?: () => void; season?: () => void; badge?: () => Node | null; seasonNote?: () => string } = {};
 const bubbles = h('div', { style: 'position:absolute;inset:0;pointer-events:none;overflow:hidden' });
 function pokeables(): HTMLElement[] {
   const k = stage.px.k, out: HTMLElement[] = [], bubble = (x: number, y: number, t: string) => { const b = h('div', { class: 'bubble' }, t); b.style.left = `${Math.min(innerWidth - 100, Math.max(100, x))}px`; b.style.top = `${y}px`; bubbles.append(b); setTimeout(() => b.remove(), 1700); say(t); };
@@ -37,11 +37,11 @@ export function menu() {
   bubbles.replaceChildren(); show('menu', el, { scene: 'town', tune: 'town', focus: '.keys .main', title: undefined });
   const place = () => { const narrow = innerWidth <= 760; stage.setView({ x: 0, y: narrow ? innerHeight * 0.08 : 0, w: innerWidth, h: narrow ? innerHeight * 0.56 : innerHeight }); hots.replaceChildren(...pokeables()); }; place(); const on = () => { if (document.contains(el)) place(); else removeEventListener('resize', on); }; addEventListener('resize', on);
 }
-const soon = () => play();
+const soon = () => play(); extra.play = () => play();
 export function play() {
   const tile = (t: Topic, i: number) => btn([h('span', { class: 'row', style: 'justify-content:space-between;width:100%' }, img(topicPic(t.id), 'pix', 64, 48), i === 0 && !S.lessons.includes(t.id) ? h('span', { class: 'tag gold' }, T('Start here')) : S.lessons.includes(t.id) ? h('span', { class: 'tag mint' }, T('Learned')) : h('span', { class: 'tag' }, T(t.about))), h('h2', null, t.deck.title), h('span', null, t.blurb), h('span', { class: 'small dim' }, T('About {n} minutes with the lesson', { n: Math.round(topicMinutes(t.deck, true)) }))], () => { fx('tap'); openTopic(t.id, t.deck.title, t.deck); }, `topic ${i === 0 ? 'first' : ''}`);
   const mine = Object.entries(S.decks);
   show('play', h('main', { class: 'page' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, T('Pick a topic'))), h('div', { class: 'cards' }, TOPICS.map(tile)),
-    mine.length > 0 && h('section', { class: 'col' }, h('h2', null, T('From your notes')), h('div', { class: 'cards' }, mine.map(([id, d]) => btn([h('h3', null, d.title), h('span', { class: 'small dim' }, d.plain ? T('Straight from your notes') : T('Made with an AI, can be wrong'))], () => openTopic(id, d.title, d), 'topic')))),
+    mine.length > 0 && h('section', { class: 'col' }, h('h2', { class: 'onsky' }, T('From your notes')), h('div', { class: 'cards' }, mine.map(([id, d]) => h('div', { class: 'mine' }, btn([img(topicPic('notes'), 'pix', 64, 48), h('h3', null, d.title), h('span', { class: 'small dim' }, d.plain ? T('Straight from your notes') : T('Made with an AI, can be wrong'))], () => openTopic(id, d.title, d), 'topic'), extra.deck && btn(T('Look it over'), () => extra.deck!(id), 'small ghost'))))),
     h('div', { class: 'panel row' }, img(folkPic(1, 3), 'pix', 42, 42), h('p', { class: 'grow' }, T('Got a test coming up? Paste your notes and fly those instead.')), btn(T('Use my notes'), extra.notes ?? play, ''))), { scene: 'town', tune: 'town', title: T('Pick a topic') });
 }

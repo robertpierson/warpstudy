@@ -15,4 +15,5 @@ export type Deck = {
   questions: Question[];
   big?: boolean;      // big multi-step problems: longer clocks, fewer questions
   plain?: boolean;    // made by PLAY NOW, straight from the notes
+  looked?: number;    // how many answers the maker opened in Look it over
 };
