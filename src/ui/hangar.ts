@@ -46,7 +46,7 @@ export function hangar(open?: Piece) {
   const el = h('main', { class: 'hangar' }, h('section', { class: 'bayside' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost small'), h('h1', null, T('Hangar')), purse, btn(T('Shop'), shop, 'small')), bay, plate, act),
     h('section', { class: 'rack' }, h('div', { class: 'rackhead' }, pickers.row), h('div', { class: 'rackbody' }, h('div', { class: 'rackopts' }, pickers.sel, all), grid), bar));
   const fit = () => { const r = bay.getBoundingClientRect(); stage.setView({ x: r.x, y: r.y, w: r.width, h: r.height }); };
-  stage.show(trying()); show('hangar', el, { scene: 'show', tune: 'town', title: T('Hangar'), leave: () => { forget(); removeEventListener('resize', fit); } }); addEventListener('resize', fit); fit(); list(); paint();
+  stage.show(trying()); show('hangar', el, { scene: 'show', tune: 'dock', title: T('Hangar'), leave: () => { forget(); removeEventListener('resize', fit); } }); addEventListener('resize', fit); fit(); list(); paint();
 }
 export function shop() {
   const grid = h('div', { class: 'tiles' }), purse = h('span'), row = h('div', { class: 'tiles four' }), box = h('div', { class: 'crate' }), go = (p: Piece) => () => { fx('tap'); hangar(p); };
@@ -60,6 +60,6 @@ export function shop() {
   };
   const pickers = chooser(list);
   const el = h('main', { class: 'page shop' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost small'), h('h1', null, T('Shop')), purse, btn(T('Hangar'), () => hangar(), 'small')), h('section', { class: 'panel col' }, h('h2', null, T('Picked for you')), row), h('section', { class: 'panel' }, box), h('section', { class: 'panel col' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, T('Everything')), h('span', { class: 'dim small' }, T('{n} left to find', { n: left() }))), h('div', { class: 'rackhead' }, pickers.row, pickers.sel), grid));
-  show('shop', el, { scene: 'town', tune: 'town', title: T('Shop'), leave: forget }); draw(); list();
+  show('shop', el, { scene: 'dock', tune: 'dock', title: T('Shop'), leave: forget }); draw(); list();
 }
 export function plugHangar() { extra.hangar = () => hangar(); }

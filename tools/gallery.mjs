@@ -3,7 +3,7 @@ import { chromium } from 'playwright'; import { mkdirSync, readFileSync, rmSync 
 const only = process.argv.slice(2), out = 'submission/gallery', want = (n) => !only.length || only.includes(n); mkdirSync(out, { recursive: true });
 const NAME = /APP_NAME = '([^']+)'/.exec(readFileSync('src/app-name.ts', 'utf8'))[1];
 const eq = (ship, skin, trail = 'dust') => ({ ship, skin, trail, beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' });
-const save = (o = {}) => ({ v: 1, ask: true, races: 9, launches: 4, neighbors: 12, name: 'Captain Noodle', coins: 420, xp: 900, season: 900, lessons: ['percent', 'cells', 'ww1', 'deriv'], ...o });
+const save = (o = {}) => ({ v: 1, ask: true, races: 9, launches: 4, name: 'Captain Noodle', coins: 420, xp: 900, season: 900, lessons: ['percent', 'cells', 'ww1', 'deriv'], ...o });
 const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 async function page(o, w = 1500, h = 1000, k = 1) { const c = await b.newContext({ viewport: { width: w / k, height: h / k }, deviceScaleFactor: k }), p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', (e) => console.log('PAGE', e.message)); await p.addInitScript((s) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, JSON.stringify(save(o))); await p.goto('http://127.0.0.1:5199/play.html'); await p.waitForTimeout(700); return p; }
 const B = (p, n) => p.getByRole('button', { name: n, exact: typeof n === 'string' }).first(), shot = (p, n) => p.screenshot({ path: `${out}/${n}.png` });

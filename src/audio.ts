@@ -60,7 +60,7 @@ export function bar(c: Ctx, o: AudioNode, t: number, n: number, zone: number) {
   if (zone >= 5) for (const [i, s] of [0, 1, 2.5].entries()) tone(c, o, t, { f: hz(ch[3 - i] + 24), at: s * BEAT, len: 0.9, gain: 0.035, type: 'sine' });
   if (zone >= 7) for (const [i, s] of [0, 0.75, 1.5, 2.25, 3].entries()) tone(c, o, t, { f: hz(ch[(i + n) % 4] + 24), at: s * BEAT, len: 0.4, gain: 0.035, type: 'sawtooth', cut: 2600 });
 }
-/** The town at night: a soft party beat from far below. */
+/** The dock: a soft beat. near: how close the party is, for the film. */
 export function partyBar(c: Ctx, o: AudioNode, t: number, n: number, near = 0.25) {
   const cut = 260 + near * 2600, ch = CHORDS[n % 4];
   for (const b of [0, 1, 2, 3]) tone(c, o, t, { f: 120, to: 48, at: b * BEAT, len: 0.16, gain: 0.12 + near * 0.16 });
@@ -69,7 +69,7 @@ export function partyBar(c: Ctx, o: AudioNode, t: number, n: number, near = 0.25
   if (near > 0.5) { for (let i = 0; i < 8; i++) hiss(c, o, t, { band: 7000, at: i * BEAT / 2, len: 0.04, gain: 0.05 }); const m = [0, 3, 2, 3, 1, 2, 0, 2]; m.forEach((k, i) => tone(c, o, t, { f: hz(ch[k] + 12), at: i * BEAT / 2, len: 0.2, gain: 0.045, type: 'square', cut: 2400 })); }
 }
 
-let ctx: AudioContext | null = null, fxG: GainNode, muG: GainNode, hum: { a: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null, next = 0, n = 0, mode: 'off' | 'town' | 'race' = 'off', zone = 0;
+let ctx: AudioContext | null = null, fxG: GainNode, muG: GainNode, hum: { a: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null, next = 0, n = 0, mode: 'off' | 'dock' | 'race' = 'off', zone = 0;
 /** What the video recorder reads to draw the soundtrack later. */
 export const tape: { on: boolean; at: () => number; list: { t: number; k: string; p?: number }[] } = { on: false, at: () => 0, list: [] };
 const note = (k: string, p?: number) => { if (tape.on) tape.list.push({ t: tape.at(), k, p }); };
@@ -86,9 +86,9 @@ export function wake() {
 export function volumes() { if (!ctx) return; const m = S.set.mute ? 0 : 1; fxG.gain.value = S.set.fx * m; muG.gain.value = S.set.music * m * 0.8; }
 function pump() {
   if (!ctx || mode === 'off' || S.set.mute || document.hidden) { if (ctx) next = Math.max(next, ctx.currentTime + 0.1); return; }
-  while (next < ctx.currentTime + 0.4) { const t = Math.max(next, ctx.currentTime + 0.05); if (mode === 'town') partyBar(ctx, muG, t, n++, 0.12); else bar(ctx, muG, t, n++, zone); next = t + BAR; }
+  while (next < ctx.currentTime + 0.4) { const t = Math.max(next, ctx.currentTime + 0.05); if (mode === 'dock') partyBar(ctx, muG, t, n++, 0.12); else bar(ctx, muG, t, n++, zone); next = t + BAR; }
 }
-export function music(m: typeof mode, z = 0) { if (m !== mode) n = 0; if (m !== mode || z !== zone) note('music', m === 'off' ? -1 : m === 'town' ? -2 : z); mode = m; zone = z; }
+export function music(m: typeof mode, z = 0) { if (m !== mode) n = 0; if (m !== mode || z !== zone) note('music', m === 'off' ? -1 : m === 'dock' ? -2 : z); mode = m; zone = z; }
 export function fx(name: Fx, p?: number) { note(name, p); if (!ctx || S.set.mute) return; try { (FX[name] as (c: Ctx, o: AudioNode, t: number, p?: number) => void)(ctx, fxG, ctx.currentTime + 0.005, p); } catch { /* sound is never needed */ } }
 /** The engine hum rises with distance and speed. -1 turns it off. */
 export function engine(level: number) {

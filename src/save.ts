@@ -8,7 +8,7 @@ export type Review = { topic: string; q: string; step: number; due: number };
 export type PastRace = { id: string; topic: string; title: string; when: number; n: number; diff: Difficulty; learner: Learner; clock: ClockSetting; quick: boolean; seed: number; order: string[]; worm?: string; runs: Run[]; mine: number; deck?: Deck; looked?: number; from?: string; live?: string };
 export type Resume = { said?: { before?: string }; topic: string; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; seed: number; order: string[]; worm?: string; events: unknown[]; when: number; before?: boolean; others?: Run[]; friends?: boolean; deck?: Deck; room?: string; from?: string; host?: { clock: ClockSetting; diff: Difficulty; learner: Learner; order: string[]; worm?: string; seed: number } };
 export type Save = {
-  v: 1; ask: boolean | null; coins: number; xp: number; season: number; owned: string[]; eq: Equip; name: string; neighbors: number; races: number;
+  v: 1; ask: boolean | null; coins: number; xp: number; season: number; owned: string[]; eq: Equip; name: string; races: number;
   set: { music: number; fx: number; mute: boolean; clock: ClockSetting; ready: boolean; motion: 'auto' | 'less' | 'full'; fewer: boolean; contrast: boolean; read: boolean; spelling: boolean; learner: Learner; diff: Difficulty; lang: 'en' | 'es'; live: boolean; still: boolean; power: 'auto' | 'low' | 'high'; quick: boolean };
   best: Record<string, { dist: number; run: Run }>; past: PastRace[]; resume: Resume | null; lessons: string[]; ideas: Record<string, Idea>; pace: Record<string, number>; retired: string[];
   review: Review[]; paid: Record<string, number>; paidDay: string; gifts: number; giftDay: string; missions: { day: string; list: string[]; got: Record<string, number>; swapped: boolean; done: string[] };
@@ -16,7 +16,7 @@ export type Save = {
 };
 export const fresh = (): Save => ({
   v: 1, ask: null, coins: 0, xp: 0, season: 0, owned: ['ship:swift', 'skin:ember', 'trail:dust', 'beam:classic', 'launch:straight', 'victory:roll', 'banner:plain'],
-  eq: { ship: 'swift', skin: 'ember', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' }, name: '', neighbors: 0, races: 0,
+  eq: { ship: 'swift', skin: 'ember', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' }, name: '', races: 0,
   set: { music: 0.5, fx: 0.7, mute: false, clock: 'normal', ready: false, motion: 'auto', fewer: false, contrast: false, read: false, spelling: false, learner: 'middle', diff: 'medium', lang: 'en', live: false, still: false, power: 'auto', quick: true },
   best: {}, past: [], resume: null, lessons: [], ideas: {}, pace: {}, retired: [], review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', missions: { day: '', list: [], got: {}, swapped: false, done: [] }, decks: {}, ai: null, launches: 0, seen: [], claimed: 0,
 });
@@ -40,7 +40,7 @@ export function clean(x: unknown): Save {
   const base = fresh(), s = mend(base, x) as Save, set = s.set as unknown as Record<string, unknown>;
   for (const [k, list] of Object.entries(OPTIONS)) if (!list.includes(String(set[k]))) set[k] = (base.set as unknown as Record<string, unknown>)[k];
   for (const k of ['music', 'fx'] as const) s.set[k] = Math.min(1, Math.max(0, s.set[k]));
-  for (const k of ['coins', 'xp', 'season', 'neighbors', 'races', 'gifts', 'launches', 'claimed'] as const) s[k] = Math.max(0, Math.floor(s[k]));
+  for (const k of ['coins', 'xp', 'season', 'races', 'gifts', 'launches', 'claimed'] as const) s[k] = Math.max(0, Math.floor(s[k]));
   s.owned = [...new Set([...base.owned, ...s.owned.filter((o) => typeof o === 'string')])]; s.name = String(s.name).slice(0, 16);
   for (const k of Object.keys(base.eq) as (keyof Equip)[]) if (!s.owned.includes(`${k}:${s.eq[k]}`)) s.eq[k] = base.eq[k]; // the judges' switch only lasts a visit
   s.review = s.review.filter((r) => plain(r) && typeof r.topic === 'string' && typeof r.q === 'string' && Number.isFinite(r.due) && Number.isFinite(r.step));

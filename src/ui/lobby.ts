@@ -41,7 +41,7 @@ export function lobby(trip: Trip) {
       pickRow<ClockSetting>(T('Clock'), CLOCKS.map(([v, t]) => [v, T(t)]), () => S.set.clock, (v) => { S.set.clock = v; }, () => T('Speed never scores. When time runs out you just get a clue.')),
       h('label', { class: 'row', style: 'min-height:48px;flex-wrap:nowrap' }, h('input', { type: 'checkbox', checked: S.set.ready, onchange: (e: Event) => { S.set.ready = (e.target as HTMLInputElement).checked; keep(); } }), T('Start each clock when I press Ready')),
       !hosted && pickRow<Learner>(T('My level'), LEARNERS.map((l) => [l.id, T(l.name)]), () => S.set.learner, (v) => { S.set.learner = v; refresh(); }, () => T('Sets the clocks, the number of questions and how much gets read to you.'))));
-  refresh(); show('lobby', el, { scene: 'town', tune: 'town', title: trip.title }); say(`${info.textContent} ${best.textContent}`);
+  refresh(); show('lobby', el, { scene: 'dock', tune: 'dock', title: trip.title }); say(`${info.textContent} ${best.textContent}`);
 }
 export const shownBest = (plain: number, n: number) => Math.round(plain * Math.max(1, 10 / n));
 export function runnersFor(trip: Trip, n: number): Runner[] {

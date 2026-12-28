@@ -5,7 +5,7 @@ export type Cue = { t: number; k: string; p?: number };
 const taps = (from: number, to: number, seed: number) => { const r = rng(seed), out: number[] = []; for (let t = from; t < to;) { const n = 3; for (let i = 0; i < n && t < to; i++) { out.push(t); t += 0.27; } t += 0.3 + r() * 0.25; } return out; };
 const typing = (times: number[]): Cue[] => times.flatMap((t, i) => [{ t, k: 'key' }, { t: t + 0.01, k: 'huss', p: i % 3 }]);
 export const SCENES: Record<string, { len: number; cues: Cue[] }> = {
-  town: { len: 5.4, cues: [{ t: 0, k: 'party', p: 0.9 }, { t: 3.4, k: 'party', p: 0.35 }, ...typing([4.1, 4.4, 4.7])] },
+  party: { len: 5.4, cues: [{ t: 0, k: 'party', p: 0.9 }, { t: 3.4, k: 'party', p: 0.35 }, ...typing([4.1, 4.4, 4.7])] },
   face: { len: 4.6, cues: [{ t: 0, k: 'party', p: 0.12 }, ...typing(taps(1.2, 4.3, 4)), ...typing([0.2, 0.47, 0.74])] },
   build: { len: 9.6, cues: [{ t: 0, k: 'party', p: 0.16 }, ...typing(taps(0.4, 9.2, 8))] },
   dive: { len: 5, cues: [{ t: 0, k: 'party', p: 0.12 }, { t: 1.55, k: 'tap' }, { t: 1.6, k: 'gather' }, { t: 2.2, k: 'party', p: -1 }, { t: 3.2, k: 'whoosh' }] },

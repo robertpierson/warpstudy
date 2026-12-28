@@ -23,7 +23,7 @@ export async function answer(p: Page, how: 'right' | 'wrong' = 'right', keys = f
 }
 let bad = 0;
 export async function tabTo(p: Page, sel: string) { for (let i = 0; i < 60; i++) { if (await p.evaluate((s) => document.activeElement?.matches(s) ?? false, sel)) return; await p.keyboard.press('Tab'); } throw new Error('could not reach by Tab: ' + sel); }
-export const save = (o: object = {}) => JSON.stringify({ v: 1, ask: true, races: 2, launches: 3, neighbors: 2, lessons: TOPICS.map((t) => t.id), set: { mute: true }, ...o });
+export const save = (o: object = {}) => JSON.stringify({ v: 1, ask: true, races: 2, launches: 3, lessons: TOPICS.map((t) => t.id), set: { mute: true }, ...o });
 export async function open(p: Page, o?: object, hash = '') { if (o) await p.addInitScript((s) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, save(o)); const errs: string[] = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('./play.html' + hash); return errs; }
 export async function toRace(p: Page, topic = 0) { await p.getByRole('button', { name: 'Play', exact: true }).click(); await p.locator('.topic').nth(topic).click(); await p.getByRole('button', { name: 'Launch', exact: true }).click(); await expect(p.locator('.race')).toBeVisible(); }
 export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Question[] = []) {

@@ -2,7 +2,7 @@
 import { answer, save, spoken, words } from '../tests/e2e/help.ts';
 export default async ({ p, shot, base }) => {
   await p.goto(base + 'play.html'); await p.waitForFunction(() => window.film); await p.waitForTimeout(700); await shot('01-first');
-  await p.evaluate((s) => { localStorage.setItem('warpstudy.v1', s); }, save({ coins: 640, xp: 2100, neighbors: 7, lessons: ['cells'], name: 'Captain Noodle', set: { mute: true, clock: 'normal' } })); await p.goto('about:blank'); await p.goto(base + 'play.html'); await p.waitForFunction(() => window.film); await p.waitForTimeout(900); await shot('02-menu');
+  await p.evaluate((s) => { localStorage.setItem('warpstudy.v1', s); }, save({ coins: 640, xp: 2100, lessons: ['cells'], name: 'Captain Noodle', set: { mute: true, clock: 'normal' } })); await p.goto('about:blank'); await p.goto(base + 'play.html'); await p.waitForFunction(() => window.film); await p.waitForTimeout(900); await shot('02-menu');
   const go = (n) => p.getByRole('button', { name: n, exact: true }).first().click(), home = () => go('Menu');
   await go('Play'); await p.waitForTimeout(500); await shot('03-topics'); await p.locator('.topic').first().click(); await p.waitForTimeout(500); await shot('04-lesson-guess'); await answer(p); await p.locator('[data-next]').click(); await p.waitForTimeout(400); await shot('05-lesson-idea'); await p.locator('[data-next]').click(); await p.waitForTimeout(400); await shot('06-lesson-card');
   await go('Skip to the race'); await p.waitForTimeout(500); await shot('07-lobby'); await go('Launch'); for (let i = 1; i <= 6; i++) { await p.waitForTimeout(i === 1 ? 300 : 120); await shot('08-launch' + i); } await p.locator('.race').waitFor(); await p.waitForTimeout(900); await shot('09-race');

@@ -1,12 +1,13 @@
 import { Pixel, ShipView, type Pose } from '../render/pixel.ts';
 import { trailById } from '../render/trails.ts';
 import { BAYER, C } from '../render/palette.ts';
+import { skinById } from '../render/skins.ts';
 import { rng } from '../rng.ts';
 import { zoneIndex } from '../tuning.ts';
 import { S, lessMotion, type Equip } from '../save.ts';
 import { engine, fx, type Fx } from '../audio.ts';
 import { fps, now, onFrame } from '../time.ts';
-import { Town, type Rect } from './town.ts';
+import { Dock, type Rect } from './dock.ts';
 import { Launch, LAUNCH_LEN } from './launch.ts';
 import { ambient, drawBeam, sway } from './show.ts';
 import { victoryById, type Path } from './moves.ts';
@@ -17,39 +18,33 @@ export type Spot = { id: string; x: number; y: number; h: number; side: -1 | 0 |
 type Bit = { x: number; y: number; vx: number; vy: number; g: number; life: number; age: number; c: number; s: number };
 const ease = (v: number) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
 
-/** Runs the one canvas behind the page: the town, the launch, the race, the end, and a turntable for ships. */
+/** Runs the one canvas behind the page: the dock, the launch, the race, the end, and a turntable for ships. */
 export class Stage {
-  px: Pixel; mode: 'town' | 'launch' | 'race' | 'show' | 'none' = 'town'; view: Rect = { x: 0, y: 0, w: 1, h: 1 }; private css = { x: 0, y: 0, w: 0, h: 0 }; town!: Town; private parked?: ShipView; private folkPoke: number[] = []; private shipPoke = -99; private arrive = 0;
+  px: Pixel; mode: 'dock' | 'launch' | 'race' | 'show' | 'none' = 'dock'; view: Rect = { x: 0, y: 0, w: 1, h: 1 }; private css = { x: 0, y: 0, w: 0, h: 0 }; dock!: Dock; private bare = false; private parked?: ShipView; private shipPoke = -99; private arrive = 0;
   launch?: Launch; private launchT = 0; private launchRate = 1; private launchDone?: () => void; private stills = false;
   lanes: Lane[] = []; me = ''; focus = ''; private focusDist = 0; onSpots?: (s: Spot[], signs: { v: number; x: number; y: number }[]) => void; private zone = 0; private zoneT = 9; private speed = 0; private stretch = 0; bits: Bit[] = []; private rnd = rng(5); onZone?: (z: number) => void;
   edge = 0; private edgeOn = false; private beamT = -1; showShip?: ShipView; showEq?: Equip; showFire = -9; private spinA = 0; marks: { v: number; c: number }[] = []; private low = false; onEnd?: () => void; extraDraw?: (t: number) => void;
-  constructor(canvas: HTMLCanvasElement, flat = false) { this.px = new Pixel(canvas, flat); this.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }); addEventListener('resize', () => { this.px.resize(); this.setView(this.css); }); onFrame((t, dt) => this.frame(t, dt)); }
+  constructor(canvas: HTMLCanvasElement, flat = false) { this.px = new Pixel(canvas, flat); this.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }); addEventListener('resize', () => { this.px.resize(); this.setView(this.css, this.bare); }); onFrame((t, dt) => this.frame(t, dt)); }
   get calm() { return lessMotion(); }
-  /** Where the picture should sit, in page pixels. The canvas always fills the window. */
-  setView(r: Rect) {
-    this.css = r; const k = this.px.k; this.view = { x: r.x / k, y: r.y / k, w: Math.max(40, r.w / k), h: Math.max(30, r.h / k) };
-    this.town = new Town(this.px.W, this.px.H, this.view); const v = this.view, m = Math.min(this.px.W, this.px.H);
-    this.px.bodyArea = { x: (v.x + v.w * 0.86) / this.px.W, y: (v.y + v.h * 0.26) / this.px.H, r: (Math.min(v.h * 0.52, v.w * 0.42)) / m };
+  /** Where the picture should sit, in page pixels. The canvas always fills the window. bare: only stars, for pages full of panels. */
+  setView(r: Rect, bare = false) {
+    this.css = r; this.bare = bare; const k = this.px.k; this.view = { x: r.x / k, y: r.y / k, w: Math.max(40, r.w / k), h: Math.max(30, r.h / k) };
+    this.dock = new Dock(this.px.W, this.px.H, this.view); const v = this.view, m = Math.min(this.px.W, this.px.H);
+    const under = this.mode !== 'race' && v.w < v.h * 1.1; // on a tall screen the planet sits under the pad, off the words
+    this.px.bodyArea = { x: (v.x + v.w * (under ? 0.5 : 0.86)) / this.px.W, y: (v.y + v.h * (under ? 1.12 : 0.26)) / this.px.H, r: bare ? 0 : (Math.min(v.h * 0.52, v.w * (under ? 0.6 : 0.42))) / m };
   }
   setMode(m: Stage['mode']) {
-    if (m === this.mode && m !== 'town') return; this.mode = m; this.px.dim = 0;
+    if (m === this.mode && m !== 'dock') return; this.mode = m; this.px.dim = 0;
     if (m !== 'race') { for (const l of this.lanes) this.px.remove(l.view); this.lanes = []; engine(-1); this.edge = 0; this.edgeOn = false; this.px.rift = 0; this.beamT = -1; }
-    if (m !== 'town' && this.parked) { this.px.remove(this.parked); this.parked = undefined; }
+    if (m !== 'dock' && this.parked) { this.px.remove(this.parked); this.parked = undefined; }
     if (m !== 'launch' && this.launch) { this.launch.end(); this.launch = undefined; }
     if (m !== 'show' && this.showShip) { this.px.remove(this.showShip); this.showShip = undefined; }
-    if (m === 'town') { this.park(); this.arrive = now(); }
+    if (m === 'dock') { this.park(); this.arrive = now(); }
   }
-  park() { if (this.parked) this.px.remove(this.parked); this.parked = this.mode === 'town' ? this.px.add(new ShipView(S.eq.ship, S.eq.skin)) : undefined; }
-  /** A click on the scene: pokes a neighbor or the ship. Returns who answered. */
-  poke(cx: number, cy: number): { folk?: number; ship?: boolean } | null {
-    if (this.mode !== 'town') return null; const x = cx / this.px.k, y = cy / this.px.k;
-    for (let i = 0; i < Math.min(12, S.neighbors); i++) { const s = this.town.spots[i]; if (s && x > s.x - 3 && x < s.x + 15 && y > s.y - 16 && y < s.y + 3) { this.pokeFolk(i); return { folk: i }; } }
-    const p = this.town.pad; if (Math.abs(x - p.x) < p.size * 0.5 && Math.abs(y - p.y) < p.size * 0.3) { this.pokeShip(); return { ship: true }; } return null;
-  }
-  pokeFolk(i: number) { this.folkPoke[i] = now(); fx('poke', i % 6); }
+  park() { if (this.parked) this.px.remove(this.parked); this.parked = this.mode === 'dock' ? this.px.add(new ShipView(S.eq.ship, S.eq.skin)) : undefined; }
   pokeShip() { this.shipPoke = now(); fx('roll'); }
   startLaunch(lines: string[], quick: boolean, done: () => void) {
-    this.setMode('launch'); const v = this.view, p = this.town.pad;
+    this.setMode('launch'); this.setView(this.css); const v = this.view, p = this.dock.pad;
     this.launch = new Launch(this.px, S.eq, lines, { x: p.x, y: p.y + v.h * 0.06 }, { x: v.x + v.w * 0.5, y: v.y + v.h * 0.49, size: Math.min(v.w * 0.78, v.h * 0.6) }, (f: Fx) => fx(f));
     this.stills = this.calm; this.launchT = this.stills ? 0 : quick ? 2.3 : 0; this.launchRate = quick ? (LAUNCH_LEN - 2.3) / 1.5 : 1; this.launchDone = done;
   }
@@ -110,27 +105,27 @@ export class Stage {
     if (z === 10) add(130, () => mk({ x: L, vx: -30 - r() * 140, vy: (r() - 0.5) * 50, c: [C.cyan, C.ice, C.white, C.lilac][(r() * 4) | 0], s: r() < 0.3 ? 2 : 1 }));
   }
   private frame(t: number, dt: number) {
-    const { px } = this; px.back.clear(); px.front.clear(); px.still = this.calm || (this.mode === 'town' && S.set.still); this.low = S.set.power === 'low' || (S.set.power === 'auto' && fps < (this.low ? 56 : 45));
-    if (this.mode === 'town') this.drawTown(t); else if (this.mode === 'launch') this.drawLaunch(t, dt); else if (this.mode === 'race') this.drawRace(t, dt); else if (this.mode === 'show') this.drawShow(t, dt); else px.alt = 9999;
+    const { px } = this; px.back.clear(); px.front.clear(); px.still = this.calm || (this.mode === 'dock' && S.set.still); this.low = S.set.power === 'low' || (S.set.power === 'auto' && fps < (this.low ? 56 : 45));
+    if (this.mode === 'dock') this.drawDock(t); else if (this.mode === 'launch') this.drawLaunch(t, dt); else if (this.mode === 'race') this.drawRace(t, dt); else if (this.mode === 'show') this.drawShow(t, dt);
     this.extraDraw?.(t); this.drawBits(dt); px.render(t);
   }
   private drawBits(dt: number) { const f = this.px.front; this.bits = this.bits.filter((b) => (b.age += dt) < b.life); for (const b of this.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += b.g * dt; if (b.age / b.life > 0.7 && Math.floor(b.age * 20) % 2) continue; f.rect(b.x, b.y, b.s, b.s, b.c); } }
-  private drawTown(t: number) {
-    const { px, town } = this, still = px.still, p = town.pad; px.alt = 0; px.zoneA = px.zoneB = 0; px.scroll = 0;
-    town.draw(px.back, t, 0, S.neighbors, this.folkPoke, still);
-    if (!still) ambient(px.back, { x: 0, y: 0, w: px.W, h: px.H * 0.42 }, t, 'town');
+  private drawDock(t: number) {
+    const { px, dock } = this, still = px.still, p = dock.pad; px.zoneA = px.zoneB = 0; px.scroll = 0;
+    if (this.parked) this.parked.shown = !this.bare; if (this.bare) return; dock.draw(px.back, t, 0, still, skinById(S.eq.skin).cols[0]);
+    if (!still) ambient(px.back, { x: 0, y: 0, w: px.W, h: px.H * 0.42 }, t, 'dock');
     if (this.parked) { const q = t - this.shipPoke, on = q < 1.2, up = on ? Math.sin((q / 1.2) * Math.PI) : 0, land = this.calm ? 0 : 1 - ease((t - this.arrive) / 0.9), bob = still ? 0 : Math.round(Math.sin(t * 1.4) * 1.4); this.parked.pose = { x: p.x, y: p.y + bob - up * 26 - land * 40, size: p.size, roll: 0.45 + (on ? ease(q / 1.2) * Math.PI * 2 : 0) + (still ? 0 : Math.sin(t * 0.7) * 0.06), yaw: 0.5, pitch: up * 0.25 };
       if (on || land > 0.05) for (const j of this.parked.jets) trailById(S.eq.trail).draw(px.back, j.x, j.y, 26, t, 5, trailById(S.eq.trail).c, 2); }
   }
   private drawLaunch(t: number, dt: number) {
     const L = this.launch!, { px } = this; this.launchT += dt * (this.stills ? 1 : this.launchRate); let T = this.launchT, end = LAUNCH_LEN;
     if (this.stills) { const i = Math.min(3, Math.floor(this.launchT / 0.9)); T = [1.0, 2.2, 3.0, 6.1][i]; end = this.launchT >= 3.6 ? 0 : 99; }
-    const alt = L.draw(T, this.stills ? 1 : t) * px.H; px.alt = alt; px.zoneA = px.zoneB = 0; px.scroll += dt * 20; px.back.d.length && this.town.draw(px.back, t, alt * 0.9, S.neighbors, this.folkPoke, px.still);
+    const alt = L.draw(T, this.stills ? 1 : t) * px.H; px.zoneA = px.zoneB = 0; px.scroll += dt * 20; px.back.d.length && this.dock.draw(px.back, t, alt * 0.9, px.still, skinById(S.eq.skin).cols[0]);
     if (T > 5.1) L.draw(T, this.stills ? 1 : t);
     if (T >= end) this.skipLaunch();
   }
   private drawRace(t: number, dt: number) {
-    const { px } = this, v = this.view, me = this.lane(this.me), calm = this.calm; if (!me) return; px.alt = 9999;
+    const { px } = this, v = this.view, me = this.lane(this.me), calm = this.calm; if (!me) return;
     const foc = this.lane(this.focus) ?? me, tall = this.lanes.filter((l) => !l.hidden), unit = v.h / (tall.length + 1), ppu = (v.w * 0.44) / 100;
     for (const l of this.lanes) {
       const gap = l.dist - l.dd, was = l.dd, go = l.push > 0 && gap > 0 ? 1 : 0; if (go) l.push = Math.max(0, l.push - dt * 0.05);
@@ -173,7 +168,7 @@ export class Stage {
   // ---- turntable for the hangar and prizes ----
   show(eq: Equip) { const was = this.showEq; this.setMode('show'); if (this.showShip && was && was.ship === eq.ship && was.skin === eq.skin) { this.showEq = { ...eq }; return; } if (this.showShip) this.px.remove(this.showShip); this.showEq = { ...eq }; this.showShip = this.px.add(new ShipView(eq.ship, eq.skin)); }
   private drawShow(t: number, dt: number) {
-    const { px } = this, v = this.view, s = this.showShip, e = this.showEq; if (!s || !e) return; px.alt = 9999; px.zoneA = px.zoneB = 7; px.mix = 0; px.scroll += this.calm ? 0 : dt * 16; this.spinA += this.calm ? 0 : dt * 0.6;
+    const { px } = this, v = this.view, s = this.showShip, e = this.showEq; if (!s || !e) return; px.zoneA = px.zoneB = 7; px.mix = 0; px.scroll += this.calm ? 0 : dt * 16; this.spinA += this.calm ? 0 : dt * 0.6;
     const size = Math.min(v.w * 0.72, v.h * 0.9), x = v.x + v.w * 0.52, y = v.y + v.h * 0.5, tr = trailById(e.trail), f = t - this.showFire; s.pose = { x, y, size, roll: 0.75 + Math.sin(this.spinA) * 0.5, yaw: 0.5 + Math.sin(this.spinA * 0.7) * 0.45 }; const mv = this.flourish(t); if (mv) { const q = s.pose; q.x += (mv.x ?? 0) * size; q.y += (mv.y ?? 0) * size; q.roll! += mv.roll ?? 0; q.pitch! += mv.pitch ?? 0; q.yaw! += mv.yaw ?? 0; q.size *= mv.size ?? 1; } s.update(t, px.H, px.still);
     for (const [i, j] of s.jets.entries()) tr.draw(px.back, j.x, j.y, size * 0.55, this.calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1);
     if (f < 1.6) drawBeam(px.front, e.beam, x + size * 0.47, y, ease(f / 0.4) * v.w, Math.max(2, Math.round(size / 16)), t, tr.c);

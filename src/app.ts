@@ -4,7 +4,7 @@ import { add, h, hush, say, toast } from './ui/dom.ts';
 import { Layer } from './render/layer.ts';
 import { layerUrl } from './render/pixel.ts';
 import { C } from './render/palette.ts';
-import { drawFolk } from './scene/cast.ts';
+import { SUITS, drawCrew } from './scene/crew.ts';
 import { trailById } from './render/trails.ts';
 import { drawBanner } from './render/banners.ts';
 import { S, type Equip } from './save.ts';
@@ -16,10 +16,10 @@ export const boot = (canvas: HTMLCanvasElement, flat: boolean) => { stage = new 
 let leave: (() => void) | null = null;
 export let screen = ''; let rested = false;
 /** Swap the screen. Focus moves to the new heading so keyboard and screen reader users land in the right place. */
-export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; tune?: 'town' | 'race' | 'off'; focus?: string | false; leave?: () => void; title?: string } = {}) {
+export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; tune?: 'dock' | 'race' | 'off'; focus?: string | false; leave?: () => void; title?: string } = {}) {
   hush(); const old = leave; leave = null; old?.(); screen = name; const app = document.getElementById('app')!; app.replaceChildren(el); scrollTo(0, 0);
   if (name !== 'menu') { if (history.state?.in !== true) history.pushState({ in: true }, ''); }
-  if (o.scene) { stage.setMode(o.scene); if (o.scene !== 'race' && o.scene !== 'show') stage.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }); }
+  if (o.scene) { stage.setMode(o.scene); if (o.scene !== 'race' && o.scene !== 'show') stage.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }, name !== 'menu'); }
   if (o.tune) music(o.tune, 0); leave = o.leave ?? null;
   if (o.focus !== false) { const f = el.querySelector<HTMLElement>(o.focus ?? 'h1, h2'); if (f) { if (!f.matches('button, input, a')) f.tabIndex = -1; f.focus({ preventScroll: true }); } }
   if (o.title && document.activeElement?.textContent !== o.title) say(o.title); // the focused heading already says it
@@ -32,7 +32,7 @@ export const cached = (key: string, make: () => string) => { let u = pics.get(ke
 /** The player's real ship and skin as a tiny picture. */
 export const bannerPic = (id: string) => cached('b' + id, () => layerUrl(drawBanner(id)));
 export const shipPic = (eq: Equip, w = 44, hh = 26, ghost = false, trail = false) => cached(`s${eq.ship}|${eq.skin}|${w}|${hh}|${ghost}|${trail ? eq.trail : ''}`, () => stage.px.snapshot(eq.ship, eq.skin, w, hh, { size: Math.min(w * 0.86, hh * 1.75), x: w / 2 + (trail ? w * 0.12 : 1), roll: 0.8, yaw: 0.5 }, trail ? (l, v) => { const t = trailById(eq.trail); for (const [i, j] of v.jets.entries()) t.draw(l, j.x, j.y, w * 0.4, 1.3, 4, t.c, i + 1); } : undefined, ghost));
-export const folkPic = (i: number, k = 3) => cached(`f${i}|${k}`, () => { const l = new Layer(14 * k, 14 * k); drawFolk(l, i, k, 13 * k, 1, 99, k); return layerUrl(l); });
+export const crewPic = (i: number, k = 3) => cached(`f${i}|${k}`, () => { const l = new Layer(14 * k, 14 * k); drawCrew(l, SUITS[i % SUITS.length], k, 13 * k, k); return layerUrl(l); });
 export const img = (src: string, cls = 'pix', w?: number, hh?: number) => h('img', { src, alt: '', class: cls, width: w === undefined ? undefined : String(w), height: hh === undefined ? undefined : String(hh) });
 
 /** Small zone pictures for the map bar. */

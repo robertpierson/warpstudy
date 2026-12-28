@@ -2,6 +2,7 @@
 import { Layer } from '../render/layer.ts';
 import { layerUrl } from '../render/pixel.ts';
 import { C } from '../render/palette.ts';
+import { drawCrew } from '../scene/crew.ts';
 const made = new Map<string, string>();
 const DRAW: Record<string, (l: Layer) => void> = {
   percent: (l) => { l.poly([[4, 8], [22, 4], [29, 12], [22, 20], [4, 17]], C.gold); l.poly([[4, 8], [22, 4], [23, 5], [5, 10]], C.butter); l.disc(25, 12, 1.5, C.ink); for (const [x, y] of [[9, 9], [16, 14]]) { l.disc(x, y + 0.5, 2, C.crimson); l.px(x, y, C.gold); } for (let i = 0; i < 7; i++) l.px(9 + i, 15 - i, C.crimson); },
@@ -18,7 +19,7 @@ export function topicPic(id: string) { let u = made.get(id); if (!u) { const l =
 /** Pictures for the menu's row of places, 24 by 24, all with the same dark outline. */
 const PLACE: Record<string, (l: Layer) => void> = {
   notes: (l) => { l.poly([[4, 3], [16, 2], [20, 6], [20, 21], [5, 22]], C.cream); l.poly([[16, 2], [20, 6], [16, 7]], C.tan); l.rect(7, 4, 1, 17, C.orange); for (let i = 0; i < 4; i++) l.rect(9, 9 + i * 3, 9 - (i % 2) * 3, 1, C.steel); l.poly([[13, 20], [20, 11], [23, 13], [16, 22]], C.gold); l.poly([[13, 20], [14, 19], [16, 21], [12, 22]], C.ink); l.poly([[20, 11], [21, 9], [23, 11], [23, 13]], C.rose); },
-  friends: (l) => { for (const [x, y, a, b, c] of [[13, 3, C.teal, C.cyan, C.tan], [2, 6, C.crimson, C.red, C.cream]] as const) { l.disc(x + 4.5, y + 4, 4, c); l.rect(x, y - 1, 9, 3, a); l.rect(x + 2, y + 4, 1, 2, C.ink); l.rect(x + 6, y + 4, 1, 2, C.ink); l.poly([[x - 1, y + 16], [x, y + 9], [x + 9, y + 9], [x + 10, y + 16]], b); } },
+  friends: (l) => { drawCrew(l, C.cyan, 11, 14); drawCrew(l, C.red, 0, 23); },
   hangar: (l) => { l.poly([[2, 21], [2, 11], [6, 5], [12, 3], [18, 5], [22, 11], [22, 21]], C.steel); l.poly([[2, 11], [6, 5], [12, 3], [18, 5], [22, 11], [20, 11], [12, 6], [4, 11]], C.silver); l.rect(5, 11, 14, 10, C.night); l.poly([[12, 11], [15, 18], [19, 20], [5, 20], [9, 18]], C.red); l.poly([[12, 11], [14, 20], [10, 20]], C.cream); l.rect(11, 14, 2, 2, C.cyan); },
   season: (l) => { l.rect(3, 4, 4, 6, C.orange); l.rect(17, 4, 4, 6, C.orange); l.rect(4, 5, 2, 4, C.night); l.rect(18, 5, 2, 4, C.night); l.poly([[6, 2], [18, 2], [17, 11], [14, 14], [10, 14], [7, 11]], C.gold); l.rect(8, 3, 2, 8, C.butter); l.rect(11, 14, 2, 4, C.orange); l.rect(7, 18, 10, 3, C.mauve); l.poly([[12, 4], [13, 6], [15, 7], [13, 8], [12, 11], [11, 8], [10, 7], [11, 6]], C.white); },
   settings: (l) => { for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; l.disc(12 + Math.cos(a) * 8, 12 + Math.sin(a) * 8, 2.4, C.silver); } l.disc(12, 12, 8, C.silver); l.disc(12, 12, 6, C.pale); l.disc(12, 12, 3, C.night); },

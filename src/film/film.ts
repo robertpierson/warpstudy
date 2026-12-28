@@ -1,7 +1,7 @@
 // Mixes the soundtrack of the demo video from the game's own sounds. Not part of the website.
 import { FX, BAR, bar, partyBar } from '../audio.ts';
 import { SCENES, type Cue } from './scenes.ts';
-/** cues in film time. music: a zone number, -2 town, -1 off. party: how near, -1 off. */
+/** cues in film time. music: a zone number, -2 the dock, -1 off. party: how near, -1 off. */
 async function sound(cues: Cue[], total: number): Promise<string> {
   const c = new OfflineAudioContext(2, Math.ceil(total * 48000), 48000), lim = c.createDynamicsCompressor(), fx = c.createGain(), mu = c.createGain(), pa = c.createGain(); lim.connect(c.destination); fx.gain.value = 0.9; mu.gain.value = 0.75; pa.gain.value = 0.8; for (const g of [fx, mu, pa]) g.connect(lim);
   const list = [...cues].sort((a, b) => a.t - b.t); let m: { k: string; p: number } | null = null, n = 0, next = 0;

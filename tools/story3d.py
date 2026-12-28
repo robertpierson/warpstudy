@@ -90,73 +90,44 @@ def paper_plane(parent=None):
         for q in [(0, 1, 2), (0, 2, 5), (0, 5, 3), (0, 3, 4)]: b.faces.new([p[i] for i in q])
     return add(mesh(f), parent=parent, m=mat(CREAM, 0.35, 0.8))
 
-# ---------------------------------------------------------------- people: big heads, big eyes, like the little ones in the game
+# ---------------------------------------------------------------- the crew: one astronaut, and only the suit color changes
 class Person:
     def __init__(s, look, loc=(0, 0, 0), face=0.0, sit=False, parent=None):
-        s.root = empty(loc, parent, (0, 0, face)); s.look = look; sk, sh, top, dk = (mat(look[k], 0, 0.6) for k in ('skin', 'shade', 'top', 'dark')); s.body = empty((0, 0, 0), s.root); b = s.body
-        box((0.62, 0.38, 0.66), (0, 0, 0.73), top, b, 0.13, seg=5); box((0.5, 0.34, 0.14), (0, 0, 1.03), top, b, 0.07, seg=4)
-        if sit: [box((0.22, 0.62, 0.22), (x, -0.2, 0.42), mat(DUSK), b, 0.07) for x in (-0.16, 0.16)]
-        else: [box((0.23, 0.26, 0.44), (x, 0, 0.24), mat(DUSK), s.root, 0.06) for x in (-0.15, 0.15)]; [box((0.25, 0.38, 0.13), (x, -0.05, 0.06), mat(WHITE), s.root, 0.05) for x in (-0.15, 0.15)]
-        rod(0.1, 0.1, 0.16, (0, 0, 1.1), sh, b); s.head = h = empty((0, 0, 1.13), b)
-        box((0.74, 0.64, 0.66), (0, 0, 0.35), sk, h, 0.17, seg=6); box((0.11, 0.09, 0.1), (0, -0.335, 0.27), sh, h, 0.045); [box((0.1, 0.17, 0.2), (x * 0.38, 0.02, 0.31), sk, h, 0.05) for x in (-1, 1)]
-        s.eyes, s.pups, s.brows = [], [], []
-        for x in (-1, 1):
-            e = empty((x * 0.17, -0.318, 0.4), h); ball(0.115, (0, 0, 0), mat(WHITE, 0.12, 0.25), e, (0.92, 0.28, 1.12), 28); p = empty((0, 0, 0), e); ball(0.062, (0, -0.02, 0), mat(INK, 0, 0.15), p, (1, 0.35, 1.15), 20); ball(0.019, (0.02, -0.042, 0.026), mat(WHITE, 2), p, n=10); s.eyes.append(e); s.pups.append(p)
-            s.brows.append(box((0.2, 0.05, 0.05), (x * 0.17, -0.335, 0.57), mat(look['hair'], 0, 0.8), h, 0.022))
-        s.flat = box((0.17, 0.04, 0.028), (0, -0.325, 0.145), mat('5c1746'), h, 0.012); s.o = ball(0.055, (0, -0.31, 0.14), mat('5c1746'), h, (1, 0.5, 1), 16); s.grin = empty((0, -0.32, 0.15), h); box((0.3, 0.045, 0.12), (0, 0, 0), mat('5c1746'), s.grin, 0.05, seg=5); box((0.25, 0.04, 0.045), (0, -0.012, 0.026), mat(WHITE, 0.1), s.grin, 0.015)
-        hm = mat(look['hair'], 0, 0.85); st = look['style']
-        if st == 'mop':
-            box((0.8, 0.7, 0.3), (0, 0.04, 0.63), hm, h, 0.13, seg=5); box((0.78, 0.28, 0.56), (0, 0.25, 0.4), hm, h, 0.12, seg=4)
-            for x, z, a, w in ((-0.27, 0.575, 0.35, 0.24), (-0.07, 0.6, -0.2, 0.24), (0.13, 0.59, 0.25, 0.22), (0.3, 0.565, -0.35, 0.2)): box((w, 0.14, 0.2), (x, -0.32, z), hm, h, 0.05, (0.1, a, 0))
-            for x, y, a in ((-0.12, 0.05, -0.5), (0.1, -0.05, 0.4), (0.02, 0.2, 0.1)): box((0.16, 0.14, 0.26), (x, y, 0.8), hm, h, 0.05, (0.2, a, 0))
-        if st == 'flat': box((0.78, 0.68, 0.24), (0, 0.02, 0.67), hm, h, 0.07); box((0.77, 0.2, 0.42), (0, 0.27, 0.46), hm, h, 0.07); [box((0.13, 0.09, 0.05), (x, -0.33, 0.03), hm, h, 0.02) for x in (-0.07, 0.07)]
-        if st == 'spike': box((0.76, 0.66, 0.16), (0, 0.02, 0.64), hm, h, 0.07); [rod(0.12, 0.0, 0.44, (x * 0.13, y, 0.83 - abs(x) * 0.035), hm, h, (y * 0.9, x * 0.2, 0), 7) for x in range(-2, 3) for y in (-0.14, 0.12)]
-        if st == 'cap': cm = mat(RED, 0, 0.6); box((0.8, 0.7, 0.3), (0, 0.02, 0.68), cm, h, 0.14, seg=5); box((0.56, 0.4, 0.05), (0, -0.44, 0.58), mat(CRIMSON), h, 0.024); box((0.3, 0.02, 0.17), (0, -0.335, 0.72), mat(BUTTER), h, 0.03); box((0.77, 0.2, 0.3), (0, 0.27, 0.42), hm, h, 0.07)
+        s.root = empty(loc, parent, (0, 0, face)); suit, white, dark = mat(look['suit'], 0, 0.55), mat(PALE, 0, 0.4), mat(INK, 0, 0.12); s.body = b = empty((0, 0, 0), s.root)
+        box((0.64, 0.42, 0.68), (0, 0, 0.73), suit, b, 0.17, seg=6); box((0.5, 0.24, 0.6), (0, 0.29, 0.8), white, b, 0.09, seg=5); box((0.26, 0.04, 0.17), (0, -0.215, 0.8), white, b, 0.02); [ball(0.022, (x, -0.24, 0.8), mat(c, 3), b, n=8) for x, c in ((-0.06, CYAN), (0.06, GOLD))]
+        if sit: [box((0.24, 0.62, 0.24), (x, -0.2, 0.42), suit, b, 0.09) for x in (-0.17, 0.17)]
+        else: [box((0.25, 0.28, 0.46), (x, 0, 0.25), suit, s.root, 0.09) for x in (-0.16, 0.16)]; [box((0.28, 0.4, 0.16), (x, -0.05, 0.08), white, s.root, 0.07) for x in (-0.16, 0.16)]
+        ring(0.23, 0.05, (0, 0, 1.08), suit, b); s.head = h = empty((0, 0, 1.13), b); ball(0.43, (0, 0.02, 0.37), white, h, (1, 0.95, 0.94), 96); ball(0.37, (0, -0.12, 0.37), dark, h, (0.92, 0.86, 0.76), 96); s.eyes = [ball(0.07, (0, 0, 0), mat(WHITE, 2.2), h, (0.8, 0.22, 1.25), 20) for _ in range(2)]
         if look.get('phones'):
-            c = mat(look['phones'], 1.2, 0.4); ring(0.45, 0.035, (0, 0.02, 0.42), mat(STEEL, 0, 0.3), h, (math.pi / 2, 0, 0), 0.5); [rod(0.17, 0.17, 0.12, (x * 0.43, 0.02, 0.36), mat(SLATE, 0, 0.4), h, (0, math.pi / 2, 0), 28) for x in (-1, 1)]; [ring(0.105, 0.02, (x * 0.495, 0.02, 0.36), c, h, (0, math.pi / 2, 0)) for x in (-1, 1)]
-        if st in ('mop', 'flat'): ring(0.2, 0.075, (0, 0.03, 1.06), dk, b, (0.15, 0, 0))
-        if st == 'mop': [rod(0.012, 0.012, 0.26, (x, -0.21, 0.88), mat(PALE), b, n=8) for x in (-0.07, 0.07)]
-        if st == 'flat': [box((0.635, 0.395, 0.06), (0, 0, z), mat(MINT), b, 0.03) for z in (0.6, 0.76)]
-        if st == 'cap': box((0.15, 0.02, 0.6), (0, -0.19, 0.74), mat(BUTTER), b, 0.01)
+            c = mat(look['phones'], 1.2, 0.4); ring(0.47, 0.035, (0, 0.04, 0.4), mat(STEEL, 0, 0.3), h, (math.pi / 2, 0, 0), 0.5); [rod(0.17, 0.17, 0.12, (x * 0.45, 0.04, 0.36), mat(SLATE, 0, 0.4), h, (0, math.pi / 2, 0), 28) for x in (-1, 1)]; [ring(0.105, 0.02, (x * 0.515, 0.04, 0.36), c, h, (0, math.pi / 2, 0)) for x in (-1, 1)]
         s.arms = []
         for x in (-1, 1):
-            u, f = (add(mesh(lambda b_, r=r: bmesh.ops.create_cone(b_, cap_ends=True, segments=16, radius1=r, radius2=r * 0.88, depth=1), True), parent=b, m=top) for r in (0.105, 0.095)); j = ball(0.105, (0, 0, 0), top, b, n=14); q = ball(0.115, (x * 0.33, 0, 0.95), top, b, n=14)
-            hd = empty((0, 0, 0), b); box((0.16, 0.19, 0.12), (0, 0, 0), sk, hd, 0.05, seg=4); box((0.06, 0.12, 0.06), (-x * 0.09, -0.02, 0.02), sk, hd, 0.025, (0, 0, x * 0.5)); s.arms.append((x, u, f, j, hd))
+            u, f = (add(mesh(lambda b_, r=r: bmesh.ops.create_cone(b_, cap_ends=True, segments=16, radius1=r, radius2=r * 0.88, depth=1), True), parent=b, m=suit) for r in (0.105, 0.095)); j = ball(0.105, (0, 0, 0), suit, b, n=14); ball(0.12, (x * 0.33, 0, 0.95), suit, b, n=14); hd = empty((0, 0, 0), b); ball(0.105, (0, 0, 0), white, hd, n=16); s.arms.append((x, u, f, j, hd))
     def pose(s, lid=0.0, gaze=(0, 0), brow=0.0, mouth='flat', tilt=0.0, nod=0.0, turn=0.0, bob=0.0, hands=((-0.42, -0.1, 0.5), (0.42, -0.1, 0.5)), lean=0.0, mad=0.0):
-        s.body.location.z = bob; s.body.rotation_euler = (lean, 0, 0); s.head.rotation_euler = (nod, tilt, turn)
-        for i, (e, p, w) in enumerate(zip(s.eyes, s.pups, s.brows)): x = -1 if i == 0 else 1; e.scale = (1, 1, max(0.06, 1 - lid)); p.location = (gaze[0] * 0.042, 0, gaze[1] * 0.045); w.location.z = 0.57 + brow * 0.05 - lid * 0.03; w.rotation_euler = (0, x * (mad - brow * 0.08), 0)
-        for o, on in ((s.flat, mouth in ('flat', 'smirk')), (s.o, mouth in ('huss', 'o'))): o.hide_render = not on
-        for c in s.grin.children: c.hide_render = mouth != 'grin'
-        s.o.scale = (1, 1, 1) if mouth == 'huss' else (1.35, 1, 1.7); s.flat.rotation_euler = (0, -0.28 if mouth == 'smirk' else 0, 0); s.flat.location.x = 0.03 if mouth == 'smirk' else 0
+        s.body.location.z = bob; s.body.rotation_euler = (lean, 0, 0); s.head.rotation_euler = (nod, tilt, turn); big = 1.35 if mouth == 'o' else 1.0; lid = max(lid, 0.5) if mouth == 'grin' else lid
+        for x, e in zip((-1, 1), s.eyes):
+            X, Z = x * 0.115 + gaze[0] * 0.05, 0.385 + gaze[1] * 0.07; e.location = (X, -0.125 - 0.318 * max(0, 1 - (X / 0.34) ** 2 - ((Z - 0.37) / 0.281) ** 2) ** 0.5, Z); e.scale = (big * (1.25 if mouth == 'grin' else 1), 1, max(0.08, 1 - lid) * big); e.rotation_euler = (0, x * (mad * 1.5 - brow * 0.08 - (0.3 if mouth == 'smirk' and x > 0 else 0)), 0)
         for (x, u, f, j, hd), t in zip(s.arms, hands):
-            a, t = V((x * 0.34, 0, 0.94)), V(t); d = t - a; m = d.length; k = max(0, 0.33 ** 2 - (min(m, 0.65) / 2) ** 2) ** 0.5; bend = V((x * 0.75, 0.35, -0.75)); bend -= bend.project(d) if m > 0.01 else V(); el = (a + t) / 2 + bend.normalized() * k; limb(u, a, el); limb(f, el, t); j.location = el; hd.location = t; hd.rotation_euler = (0, 0, 0)
+            a, t = V((x * 0.34, 0, 0.94)), V(t); d = t - a; m = d.length; k = max(0, 0.33 ** 2 - (min(m, 0.65) / 2) ** 2) ** 0.5; bend = V((x * 0.75, 0.35, -0.75)); bend -= bend.project(d) if m > 0.01 else V(); el = (a + t) / 2 + bend.normalized() * k; limb(u, a, el); limb(f, el, t); j.location = el; hd.location = t
     @staticmethod
-    def mouthpos(): return (0, -0.34, 1.27)
-KID = dict(skin=CREAM, shade=TAN, hair=DEEP, style='mop', top=VIOLET, dark=INDIGO, phones=PINK); BORED = dict(skin=TAN, shade=MAUVE, hair='5c3a2a', style='flat', top=TEAL, dark='0f3f66'); DJ = dict(skin='9a6a5a', shade=MAUVE, hair=CYAN, style='spike', top=CRIMSON, dark='5c1746', phones=GOLD); PIZZA = dict(skin=CREAM, shade=TAN, hair='5c1746', style='cap', top=RED, dark=CRIMSON)
-def folk_mesh(seed):
+    def mouthpos(): return (0, -0.5, 1.14)
+KID = dict(suit=VIOLET, phones=PINK); BORED = dict(suit=SEA); DJ = dict(suit=PINK, phones=GOLD); PIZZA = dict(suit=RED)
+def crew_mesh(seed):
     """One party guest as a single light mesh, so there can be a hundred."""
-    r = random.Random(seed); cs = [r.choice([CREAM, TAN, 'b98a6a', '7a4f3f']), r.choice([PINK, CYAN, GOLD, MINT, VIOLET, RED, SEA, ROSE, LILAC]), r.choice([DEEP, '5c1746', '5c3a2a', GOLD, INK, PURPLE]), DUSK, INK, WHITE]; up = seed % 3 == 0; b = bmesh.new()
-    def put(size, at, mi, bev=0.05, rot=0.0):
-        t = bmesh.new(); cube(t, size, bev=bev, seg=2); t.transform(Matrix.Translation(at) @ Matrix.Rotation(rot, 4, 'Y')); [setattr(f, 'material_index', mi) for f in t.faces]; me = bpy.data.meshes.new('t'); t.to_mesh(me); t.free(); b.from_mesh(me); bpy.data.meshes.remove(me)
-    put((0.56, 0.34, 0.62), (0, 0, 0.72), 1, 0.11); put((0.2, 0.22, 0.44), (-0.14, 0, 0.22), 3); put((0.2, 0.22, 0.44), (0.14, 0, 0.22), 3); put((0.66, 0.58, 0.6), (0, 0, 1.38), 0, 0.15); put((0.72, 0.64, 0.24), (0, 0.03, 1.66), 2, 0.1); put((0.7, 0.2, 0.46), (0, 0.24, 1.46), 2, 0.08)
-    if seed % 4 == 1: put((0.26, 0.26, 0.22), (0, 0.06, 1.86), 2, 0.09)
-    if seed % 5 == 2: put((0.74, 0.74, 0.12), (0, -0.06, 1.62), 1, 0.05)
-    for x in (-1, 1): put((0.08, 0.03, 0.13), (x * 0.15, -0.29, 1.42), 4, 0.014); put((0.16, 0.18, 0.56), (x * 0.36, 0, 1.12 if up else 0.74), 1, 0.06, x * (0.35 if up else -0.2))
-    put((0.12, 0.03, 0.03), (0, -0.29, 1.24), 4, 0.012); me = bpy.data.meshes.new('folk'); b.to_mesh(me); b.free(); [me.materials.append(mat(c, 0, 0.6)) for c in cs]; me.shade_smooth(); return me
+    suit = (RED, CYAN, GOLD, MINT, PINK, LILAC, ORANGE, SEA)[seed % 8]; up = seed % 3 == 0; b = bmesh.new()
+    def join(t, mi): [setattr(f, 'material_index', mi) for f in t.faces]; me = bpy.data.meshes.new('t'); t.to_mesh(me); t.free(); b.from_mesh(me); bpy.data.meshes.remove(me)
+    def put(size, at, mi, bev=0.05, rot=0.0): t = bmesh.new(); cube(t, size, bev=bev, seg=2); t.transform(Matrix.Translation(at) @ Matrix.Rotation(rot, 4, 'Y')); join(t, mi)
+    def orb(r, at, mi, sc, n=16): t = bmesh.new(); bmesh.ops.create_uvsphere(t, u_segments=n, v_segments=n // 2 + 2, radius=r, matrix=Matrix.Translation(at) @ Matrix.Diagonal((*sc, 1))); join(t, mi)
+    put((0.6, 0.38, 0.64), (0, 0, 0.72), 0, 0.14); put((0.46, 0.22, 0.54), (0, 0.27, 0.78), 1, 0.07); [put((0.23, 0.26, 0.44), (x, 0, 0.24), 0, 0.07) for x in (-0.15, 0.15)]; [put((0.26, 0.36, 0.14), (x, -0.04, 0.07), 1, 0.05) for x in (-0.15, 0.15)]
+    orb(0.42, (0, 0.02, 1.48), 1, (1, 0.95, 0.94), 22); orb(0.36, (0, -0.12, 1.48), 2, (0.92, 0.86, 0.76), 20); [orb(0.06, (x, -0.41, 1.5), 3, (0.8, 0.3, 1.25), 8) for x in (-0.11, 0.11)]
+    for x in (-1, 1): put((0.18, 0.2, 0.56), (x * 0.38, 0, 1.08 if up else 0.74), 0, 0.08, x * (0.35 if up else -0.2)); orb(0.1, (x * (0.48 if up else 0.43), 0, 1.37 if up else 0.44), 1, (1, 1, 1), 8)
+    me = bpy.data.meshes.new('crew'); b.to_mesh(me); b.free(); [me.materials.append(m) for m in (mat(suit, 0, 0.55), mat(PALE, 0, 0.4), mat(INK, 0, 0.12), mat(WHITE, 2.2))]; me.shade_smooth(); return me
 
 # ---------------------------------------------------------------- places
-def building(x, y, w, d, h, color=DUSK, seed=1, lit=0.42, trim=VIOLET, cols=(GOLD, ORANGE, BUTTER, CYAN)):
-    r = random.Random(seed); root = empty((x, y, 0)); box((w, d, h), (0, 0, h / 2), mat(color, 0, 0.8), root, 0); box((w + 0.16, d + 0.16, 0.16), (0, 0, h), mat(trim, 0.35), root, 0.03); groups = {}
-    for side, (ln, off) in enumerate(((w, d), (d, w), (w, d), (d, w))):
-        a = side * math.pi / 2; n = int((ln - 0.3) / 0.62);
-        for i in range(n):
-            for j in range(int((h - 0.7) / 0.85)):
-                c = r.choice(cols) if r.random() < lit else NIGHT; u = (i - (n - 1) / 2) * 0.62; z = 0.75 + j * 0.85; o = off / 2 + 0.012; q = [(u - 0.17, z - 0.24), (u + 0.17, z - 0.24), (u + 0.17, z + 0.24), (u - 0.17, z + 0.24)]
-                groups.setdefault(c, []).append([(math.cos(a) * p + math.sin(a) * o, math.sin(a) * p - math.cos(a) * o, zz) for p, zz in q])
-    for c, qs in groups.items(): me = bpy.data.meshes.new('w'); me.from_pydata([v for q in qs for v in q], [], [tuple(range(i * 4, i * 4 + 4)) for i in range(len(qs))]); add(me, parent=root, m=mat(c, 0 if c == NIGHT else 1.5, 0.3))
-    if seed % 3 == 0: rod(0.5, 0.5, 0.9, (w * 0.2, 0, h + 0.9), mat(MAUVE), root); rod(0.62, 0.0, 0.5, (w * 0.2, 0, h + 1.6), mat(CRIMSON), root); [rod(0.04, 0.04, 0.6, (w * 0.2 + a, b, h + 0.3), mat(INK), root, n=6) for a in (-0.35, 0.35) for b in (-0.35, 0.35)]
-    if seed % 3 == 1: rod(0.03, 0.02, 1.8, (-w * 0.2, 0, h + 0.9), mat(STEEL), root, n=6); ball(0.07, (-w * 0.2, 0, h + 1.85), mat(RED, 6), root, n=10)
-    return root
+def planet(loc, r, tilt=(0.35, -0.42, 0)):
+    p = empty(loc, None, tilt); ball(r, (0, 0, 0), mat(TEAL, 0.25, 0.9), p, n=64); rr = random.Random(2)
+    for i in range(16): a, z = rr.random() * math.tau, rr.uniform(-0.8, 0.8); q = (1 - z * z) ** 0.5; d = V((math.cos(a) * q, math.sin(a) * q, z)); o = ball(r * rr.uniform(0.16, 0.36), d * r * 0.985, mat((SEA, MINT, PALE)[i % 3], 0.25, 0.9), p, (1, 1, 0.12), 24); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y')
+    return p
 class Bulbs:
     def __init__(s, lines, r=0.075):
         s.m = [mat(c, 6, key='bulb') for c in (GOLD, PINK, CYAN, MINT)]; pts = [[], [], [], []]
@@ -170,16 +141,13 @@ def stars(n=260, r=70, low=0.12):
     def f(b):
         for _ in range(n): a = R.random() * math.tau; z = low + R.random() * (1 - low); q = (1 - z * z) ** 0.5; s = R.choice((0.05, 0.07, 0.07, 0.12)); bmesh.ops.create_icosphere(b, subdivisions=1, radius=s, matrix=Matrix.Translation((math.cos(a) * q * r, math.sin(a) * q * r, z * r)))
     return add(mesh(f), m=mat(PALE, 4))
-class Street:
-    """The street party. The stage is at +y, looking down the street towards -y."""
+class Party:
+    """The party on the dock. The stage is at +y, looking down the dock towards -y."""
     def __init__(s, guests=70, face_stage=True, clear=(), seed=3, near=-3.0, gap=None):
-        r = random.Random(seed); s.g = []; add(mesh(lambda b: cube(b, (60, 90, 0.2), (0, -5, -0.1))), m=mat(SLATE, 0, 0.5)); [box((0.2, 1.6, 0.02), (0, -24 + i * 3.4, 0.01), mat(GOLD, 0.2), None, 0) for i in range(12)]
-        y = -30
-        while y < 17:
-            for sd in (-1, 1): d = 3.4 + r.random() * 1.6; h = 5.5 + r.random() * 6; (lambda *a: None if gap and sd < 0 and abs(y + d / 2 - gap) < 3 else building(*a))(sd * (7.6 + r.random() * 0.4), y + d / 2, 4.2, d, h, r.choice([DUSK, DEEP, '241d5c']), r.randrange(99), 0.45, r.choice([VIOLET, INDIGO, PINK]))
-            y += 4.6
-        for i in range(9): building(-18 + i * 4.6, 25 + (i % 3) * 3, 3.8, 3.5, 9 + r.random() * 9, DEEP, i + 40, 0.35, INDIGO); building(-18 + i * 4.6, -38 - (i % 3) * 3, 3.8, 3.5, 8 + r.random() * 8, DEEP, i + 60, 0.35, INDIGO)
-        s.bulbs = Bulbs([((-5.4, y_, 5.2 + (k % 2) * 0.6), (5.4, y_ + 1.2 * (-1) ** k, 5.2 + ((k + 1) % 2) * 0.6), 0.9) for k, y_ in enumerate(range(-20, 13, 3)) if gap is None or abs(y_ - gap) > 1])
+        r = random.Random(seed); s.g = []; box((12.4, 47, 0.5), (0, -6.2, -0.25), mat(SLATE, 0, 0.5), None, 0.04); [box((0.2, 1.6, 0.02), (0, -24 + i * 3.4, 0.01), mat(GOLD, 0.2), None, 0) for i in range(12)]; [box((0.1, 47, 0.1), (x * 6.2, -6.2, 0.05), mat(CYAN, 4), None, 0) for x in (-1, 1)]; planet((-15, 44, 7), 13); planet((26, 6, 10), 4, (0, 0.4, 0))
+        for k, y in enumerate(range(-20, 13, 3)):
+            if gap is None or abs(y - gap) > 1: [rod(0.05, 0.05, 6.2, (x, y, 3.1), mat(STEEL, 0, 0.3), n=8) for x in (-5.8, 5.8)]
+        s.bulbs = Bulbs([((-5.8, y_, 5.2 + (k % 2) * 0.6), (5.8, y_, 5.2 + ((k + 1) % 2) * 0.6), 0.9) for k, y_ in enumerate(range(-20, 13, 3)) if gap is None or abs(y_ - gap) > 1])
         # the stage
         box((8.6, 3.4, 0.9), (0, 14.2, 0.45), mat(INK, 0, 0.4), None, 0.05); s.edge = mat(PINK, 5, key='edge'); box((8.62, 0.06, 0.08), (0, 12.48, 0.86), s.edge, None, 0); s.bars = []
         for i in range(17): s.bars.append(box((0.32, 0.1, 1), ((i - 8) * 0.44, 15.7, 1.6), mat((PINK, VIOLET, CYAN)[i % 3], 2.6, key='bar'), None, 0.02))
@@ -189,12 +157,12 @@ class Street:
         s.spots, s.beams = [], []
         for i, c in enumerate((PINK, CYAN, GOLD, LILAC)): x = (i - 1.5) * 2.4; s.spots.append(lamp('SPOT', (x, 13, 5.3), c, 2600, 0.15, (x, 4, 0), spot=0.75)); s.beams.append(rod(0.05, 2.1, 13, (0, 0, 0), mat(c, 0.55, key='beam', alpha=0.035), None, n=28))
         lamp('AREA', (0, 12, 6), PINK, 700, 7, (0, 2, 0)); lamp('AREA', (0, -8, 9), LILAC, 900, 12, (0, 0, 0)); s.sun = lamp('SUN', (0, 0, 20), LILAC, 0.55, 0.1, (6, 5, 0)); s.sun.data.energy = 0.55
-        folks = [folk_mesh(i) for i in range(14)]; tries = 0
+        folks = [crew_mesh(i) for i in range(24)]; tries = 0
         while len(s.g) < guests and tries < 6000:
             tries += 1; x, y = r.uniform(-4.9, 4.9), r.uniform(near, 11.3)
             if any((x - a.location.x) ** 2 + (y - a.location.y) ** 2 < 0.72 for a, *_ in s.g) or any(abs(x - a) < w and abs(y - b) < h for a, b, w, h in clear): continue
             o = bpy.data.objects.new('g', r.choice(folks)); COL.objects.link(o); k = 0.92 + r.random() * 0.2; o.location = (x, y, 0); o.scale = (k, k, k * (0.93 + r.random() * 0.14)); a = (math.pi if face_stage else 0) + r.uniform(-0.6, 0.6); o.rotation_euler = (0, 0, a); s.g.append((o, a, r.random(), r.random()))
-        s.conf = [(box((0.07, 0.012, 0.05), (0, 0, 0), mat(c, 0.8), None, 0), r.uniform(-5, 5), r.uniform(-8, 12), r.random(), r.uniform(0.5, 1.0)) for c in (PINK, GOLD, CYAN, MINT) for _ in range(34)]; stars()
+        s.conf = [(box((0.07, 0.012, 0.05), (0, 0, 0), mat(c, 0.8), None, 0), r.uniform(-5, 5), r.uniform(-8, 12), r.random(), r.uniform(0.5, 1.0)) for c in (PINK, GOLD, CYAN, MINT) for _ in range(34)]; stars(420, low=-0.6)
     def tick(s, t, on=1.0, dance=1.0, light=1.0):
         s.bulbs.tick(t, light); k = abs(math.sin(t / BEAT * math.pi)) * on
         for i, b in enumerate(s.bars): h = 0.3 + (2.9 * abs(math.sin(t * 5.1 + i * 1.9) * math.cos(t * 2.3 + i * 0.7)) * (0.55 + 0.45 * k)) * on; b.scale.z = h; b.location.z = 1.0 + h / 2
@@ -208,13 +176,13 @@ def phone(parent, loc=(0, 0, 0), rot=(0, 0, 0), wide=False, pic=None, size=1.0):
     o = empty(loc, parent, rot); o.scale = (size,) * 3; w, h = (0.62, 0.34) if wide else (0.24, 0.44); box((w, 0.035, h), (0, 0, 0), mat(INK, 0, 0.3), o, 0.03); plane(w - 0.06 if pic is None else 0.56, h - 0.06 if pic is None else 0.28, (0, -0.0185, 0), pic or mat(ICE, 2.2), o); return o
 
 class Room:
-    """The kid's room. He faces -y, towards a window with the party behind it."""
+    """The kid's room. They face -y, towards a window with the party behind it."""
     def __init__(s, cans=3):
         wall, wood = mat('3a2f7a', 0, 0.9), mat('8a5a55', 0, 0.5); box((7, 6, 0.1), (0, 0.4, -0.05), mat('4a3350', 0, 0.7), None, 0); box((7, 0.1, 3.4), (0, 2.4, 1.7), wall, None, 0); [box((0.1, 6, 3.4), (x, 0.4, 1.7), wall, None, 0) for x in (-3.05, 3.05)]; box((7, 6, 0.1), (0, 0.4, 3.4), mat(DEEP), None, 0); [box((0.34, 0.02, 3.4), (x * 0.68, 2.34, 1.7), mat('443789', 0, 0.9), None, 0) for x in range(-4, 5)]; box((6.1, 0.05, 0.16), (0, 2.33, 0.08), mat(INDIGO), None, 0.01)
         for a, b in (((1.5, 3.4), (-2.3, 1.7)), ((1.5, 3.4), (2.3, 1.7)), ((3.2, 1.05), (0, 0.52)), ((3.2, 0.75), (0, 3.03))): box((a[0], 0.12, a[1]), (b[0], -2.55, b[1]), wall, None, 0)
         fr = mat(CREAM, 0, 0.6); [box((3.3, 0.16, 0.1), (0, -2.5, z), fr, None, 0.02) for z in (1.05, 2.66)]; [box((0.09, 0.14, 1.6), (x, -2.5, 1.85), fr, None, 0.02) for x in (-1.6, 0, 1.6)]
         # outside
-        r = random.Random(5); [building(-14 + i * 3.3, -16 - (i % 3) * 3, 2.8, 2.8, 4.5 + r.random() * 6 - 5, DUSK, i + 11, 0.5, VIOLET).location.__setattr__('z', -5) for i in range(10)]; s.bulbs = Bulbs([((-6, -9 - k, 2.2 + k * 0.5), (6, -9.5 - k, 2.6 + k * 0.3), 0.9) for k in range(3)], 0.1); stars(160); s.beams = [rod(0.05, 1.3, 14, ((i - 1.5) * 2.4, -12, -4), mat(c, 0.8, key='beam', alpha=0.06), None, n=24) for i, c in enumerate((PINK, CYAN, GOLD, LILAC))]
+        planet((-9, -40, 3), 9); s.bulbs = Bulbs([((-6, -9 - k, 2.2 + k * 0.5), (6, -9.5 - k, 2.6 + k * 0.3), 0.9) for k in range(3)], 0.1); stars(260, low=-0.5); s.beams = [rod(0.05, 1.3, 14, ((i - 1.5) * 2.4, -12, -4), mat(c, 0.8, key='beam', alpha=0.06), None, n=24) for i, c in enumerate((PINK, CYAN, GOLD, LILAC))]
         s.party = lamp('AREA', (0, -3.4, 2.2), PINK, 60, 2.6, (0, 1, 1)); s.key = lamp('AREA', (-1.5, -2.0, 2.7), BUTTER, 34, 1.4, (0, 0.2, 1.3)); lamp('AREA', (1.9, 1.7, 2.7), PINK, 70, 1.0, (0, 0.2, 1.4)); lamp('AREA', (2.4, -0.6, 3.1), LILAC, 45, 1.6, (0, -0.9, 0.9)); lamp('AREA', (2.4, 1.6, 3.1), ORANGE, 26, 1.2, (1.6, 1.4, 0.6)); lamp('AREA', (0, 1.9, 3.1), VIOLET, 38, 2.2, (0, 0, 1))
         # desk and laptop
         box((2.9, 1.05, 0.09), (0, -0.98, 0.76), wood, None, 0.03); [box((0.1, 0.1, 0.74), (x, y, 0.37), wood, None, 0.02) for x in (-1.3, 1.3) for y in (-1.35, -0.6)]; s.lap = empty((0, -0.86, 0.81)); s.lap.scale = (0.64,) * 3; sil = mat(SILVER, 0, 0.35); box((1.24, 0.66, 0.045), (0, 0.08, 0.02), sil, s.lap, 0.02); s.keys = []
@@ -251,11 +219,11 @@ def fill(o, w, lens):
 def sway(t, k=1.0): return V((math.sin(t * 0.7) * 0.02, 0, math.sin(t * 0.9 + 1) * 0.014)) * k
 
 # ---------------------------------------------------------------- scenes: each gives back a function that sets one moment
-def town():
-    s = Street(80, True, near=-9, gap=-14.4); F, wy, wz = -4.85, -14.4, 5.2; wall = mat('3a3480', 0, 0.8); fr = mat(CREAM)
+def party():
+    s = Party(80, True, near=-9, gap=-14.4); F, wy, wz = -4.85, -14.4, 5.2; wall = mat(SILVER, 0, 0.6); fr = mat(CREAM)
     for size, z, y in (((1.3, 5, 4.45), 2.22, 0), ((1.3, 5, 3.6), 7.75, 0), ((1.3, 1.45, 1.5), wz, 1.775), ((1.3, 1.45, 1.5), wz, -1.775)): box(size, (F - 0.65, wy + y, z), wall, None, 0)
     box((1.5, 5.1, 0.16), (F - 0.65, wy, 9.55), mat(LILAC, 0.35)); box((0.1, 2.2, 1.6), (F - 1.3, wy, wz), mat('5a48b0', 0.35, 0.9), None, 0)
-    for y, z, c in ((-1.8, 2.6, GOLD), (0, 2.6, NIGHT), (1.8, 2.6, CYAN), (-1.8, 7.8, NIGHT), (0, 7.8, ORANGE), (1.8, 7.8, NIGHT)): box((0.03, 0.7, 0.95), (F, wy + y, z), mat(c, 0 if c == NIGHT else 1.3), None, 0)
+    [box((0.1, 5.02, 0.1), (F, wy, z), mat(CYAN, 3), None, 0) for z in (0.5, 4.2, 6.2, 9.2)]
     [box((0.14, 2.3, 0.1), (F, wy, wz + z), fr) for z in (-0.77, 0.77)]; [box((0.14, 0.1, 1.6), (F, wy + y, wz), fr) for y in (-1.08, 1.08)]
     k = Person(KID, (F - 0.72, wy + 0.1, wz - 1.36), math.pi / 2); k.root.scale = (0.72,) * 3; box((0.5, 2.1, 0.08), (F - 0.27, wy, wz - 0.7), mat('8a5a55')); lp = empty((F - 0.3, wy + 0.1, wz - 0.64)); box((0.03, 0.52, 0.3), (0.12, 0, 0.13), mat(SILVER, 0, 0.3), lp, 0.01, (0, 0.2, 0)); lamp('AREA', (F - 0.2, wy + 0.1, wz - 0.4), CYAN, 7, 0.4, (F - 0.8, wy + 0.1, wz)); lamp('AREA', (F + 1.6, wy - 0.8, wz + 0.9), BUTTER, 32, 0.6, (F - 0.7, wy, wz)); ps = puffs(k.body, mat(WHITE, 0.6, 1))
     def f(t):
@@ -293,17 +261,17 @@ def dive():
         if t >= LEN - 0.12: CAM.location, CAM.rotation_quaternion = z, q
     return f
 def phone_():
-    s = Street(80, True, [(0, -0.5, 2.4, 1.7), (0, 3, 0.7, 6)], near=-1.5); b = Person(BORED, (0, -2, 0), math.pi); pic = picture(f'{DIR}/last.png'); ph = phone(b.root, (0, -0.86, 1.22), (-0.2, 0, 0), True, None, 1.0); [bpy.data.objects.remove(c) for c in list(ph.children)[1:]]; back_ = plane(0.56, 0.28, (0, 0.0185, 0), pic, ph, (0, 0, math.pi)); lamp('AREA', (0, -1.55, 1.3), ICE, 5, 0.4, (0, -2.0, 1.6))
+    s = Party(80, True, [(0, -0.5, 2.4, 1.7), (0, 3, 0.7, 6)], near=-1.5); b = Person(BORED, (0, -2, 0), math.pi); pic = picture(f'{DIR}/last.png'); ph = phone(b.root, (0, -0.86, 1.22), (-0.2, 0, 0), True, None, 1.0); [bpy.data.objects.remove(c) for c in list(ph.children)[1:]]; back_ = plane(0.56, 0.28, (0, 0.0185, 0), pic, ph, (0, 0, math.pi)); lamp('AREA', (0, -1.55, 1.3), ICE, 5, 0.4, (0, -2.0, 1.6))
     def f(t):
         s.tick(t); thumb = 0.015 * math.sin(t * 9); b.pose(lid=0.4, nod=0.28, gaze=(0, -0.7), hands=((-0.33, -0.86, 1.18), (0.33, -0.86, 1.18 + thumb)), bob=0.01 * math.sin(t * 3), lean=-0.14 * (1 - ease((t - 1.6) / 1.5))); z, q = fill(back_, 0.56, 28); g = ease((t - 0.15) / 3.6); a = V((1.25, -3.35, 2.4)); cam(a, (0.1, -0.4, 1.5), 28); q1 = CAM.rotation_quaternion.copy(); via = V((0.78, -1.2, 2.05)); CAM.location = z.lerp(via, g).lerp(via.lerp(a, g), g) + sway(t) * g; CAM.rotation_quaternion = q.slerp(q1, g)
     return f
 def bored():
-    s = Street(46, False, [(0, 2, 1.0, 2.6)], seed=8, near=2.6); b = Person(BORED, (0, 1, 0)); ph = phone(b.root, (0, -0.66, 1.08), (0.42, 0, 0), True); fc = lamp('AREA', (0, 0.36, 1.05), ICE, 9, 0.5, (0, 1, 1.6)); lamp('AREA', (-2.5, -1.5, 3), PINK, 110, 1.5, (0, 1, 1.3)); lamp('AREA', (2.4, 2.6, 2.6), CYAN, 120, 1.2, (0, 1, 1.4)); ps = puffs(b.body, mat(WHITE, 0.5, 1)); hu = [1.5, 1.8, 2.1]
+    s = Party(46, False, [(0, 2, 1.0, 2.6)], seed=8, near=2.6); b = Person(BORED, (0, 1, 0)); ph = phone(b.root, (0, -0.66, 1.08), (0.42, 0, 0), True); fc = lamp('AREA', (0, 0.36, 1.05), ICE, 9, 0.5, (0, 1, 1.6)); lamp('AREA', (-2.5, -1.5, 3), PINK, 110, 1.5, (0, 1, 1.3)); lamp('AREA', (2.4, 2.6, 2.6), CYAN, 120, 1.2, (0, 1, 1.4)); ps = puffs(b.body, mat(WHITE, 0.5, 1)); hu = [1.5, 1.8, 2.1]
     def f(t):
         s.tick(t); up, joy = ease((t - 1.05) / 0.25), t > 2.45; past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; hop = abs(math.sin((t - 2.45) * 7)) * 0.13 if joy else 0; k = 0.02 * math.sin(t * 24) * up * (not joy); b.pose(lid=0.05 if joy else mix(0.55, 0.08, up), gaze=(0, -0.7), brow=1.5 if joy else mix(-0.6, 0.6, up), mouth='grin' if joy else 'huss' if age < 0.2 else 'flat', tilt=mix(0.13, 0, up) + (0.08 * math.sin(t * 9) if joy else 0), nod=0.12, bob=hop, hands=((-0.33, -0.66, 1.05 + k), (0.33, -0.66, 1.05 - k))); ph.location.z = 1.08 + hop; puff(ps, b.mouthpos(), age); fc.data.energy = 7 + 4 * up; g = t / LEN; cam(V((mix(0.5, 0.25, g), mix(-1.5, -1.1, ease(g)), 1.6)) + sway(t), (0, 1, 1.5), 34, (0, 0.7, 1.5), 1.6)
     return f
 def dj():
-    s = Street(26, True, [(0, 6, 1.7, 4)], seed=5, near=8.4); d = Person(DJ, (0, 14.15, 0.88)); box((2.7, 0.75, 0.95), (0, 13.3, 1.36), mat(DUSK, 0, 0.4), None, 0.06); pads = [box((0.16, 0.03, 0.08), (-1.1 + i * 0.275, 12.915, 1.25), mat((PINK, GOLD, CYAN)[i % 3], 3, key=f'pad{i % 3}'), None, 0.01) for i in range(9)]; dk = []
+    s = Party(26, True, [(0, 6, 1.7, 4)], seed=5, near=8.4); d = Person(DJ, (0, 14.15, 0.88)); box((2.7, 0.75, 0.95), (0, 13.3, 1.36), mat(DUSK, 0, 0.4), None, 0.06); pads = [box((0.16, 0.03, 0.08), (-1.1 + i * 0.275, 12.915, 1.25), mat((PINK, GOLD, CYAN)[i % 3], 3, key=f'pad{i % 3}'), None, 0.01) for i in range(9)]; dk = []
     for x in (-0.75, 0.75): p = empty((x, 13.3, 1.86)); rod(0.36, 0.36, 0.05, (0, 0, 0), mat(INK, 0, 0.25), p, n=40); rod(0.12, 0.12, 0.06, (0, 0, 0), mat(RED, 0.5), p, n=24); box((0.22, 0.03, 0.055), (0.2, 0, 0.008), mat(SILVER), p, 0.005); dk.append(p)
     ph = phone(d.root, (0.0, -0.66, 1.12), (0.4, 0, 0), True); fc = lamp('AREA', (0, 13.42, 2.0), ICE, 0, 0.5, (0, 14.1, 2.5)); keyl = lamp('AREA', (-2.2, 11.4, 4), PINK, 260, 1.5, (0, 14, 2.2)); lamp('AREA', (2.6, 11.6, 3.4), CYAN, 150, 1.4, (0, 14, 2.2)); ps = puffs(d.body, mat(WHITE, 0.5, 1)); hu = [2.5, 2.8, 3.1]
     def f(t):
@@ -314,7 +282,7 @@ def dj():
         g = t / LEN; cam(V((mix(-0.9, -0.3, ease(g)), mix(9.7, 10.7, ease(g)), 2.35)) + sway(t), (0, 14, 2.32), 33, (0, 13.6, 2.4), 2.4)
     return f
 def pizza():
-    s = Street(40, False, [(0, 2, 1.25, 2.6)], seed=21, near=2.4); p = Person(PIZZA, (-0.15, 1, 0)); ph = phone(p.root, (-0.26, -0.62, 1.16), (0.35, 0, 0.1)); fc = lamp('AREA', (-0.4, 0.42, 1.1), ICE, 12, 0.4, (-0.15, 1, 1.6)); lamp('AREA', (-2.4, -1.4, 3), GOLD, 130, 1.5, (0, 1, 1.3)); lamp('AREA', (2.2, 2.8, 2.6), PINK, 130, 1.2, (0, 1, 1.4)); hold = empty((0, 0, 0)); card = mat('d9a878', 0, 0.8)
+    s = Party(40, False, [(0, 2, 1.25, 2.6)], seed=21, near=2.4); p = Person(PIZZA, (-0.15, 1, 0)); ph = phone(p.root, (-0.26, -0.62, 1.16), (0.35, 0, 0.1)); fc = lamp('AREA', (-0.4, 0.42, 1.1), ICE, 12, 0.4, (-0.15, 1, 1.6)); lamp('AREA', (-2.4, -1.4, 3), GOLD, 130, 1.5, (0, 1, 1.3)); lamp('AREA', (2.2, 2.8, 2.6), PINK, 130, 1.2, (0, 1, 1.4)); hold = empty((0, 0, 0)); card = mat('d9a878', 0, 0.8)
     box((0.92, 0.92, 0.12), (0, 0, 0), card, hold, 0.015); box((0.92, 0.92, 0.03), (0, 0.5, 0.42), card, hold, 0.01, (math.pi / 2 - 0.25, 0, 0)); pie = rod(0.4, 0.4, 0.05, (0, 0, 0.08), mat(GOLD, 0.05, 0.5), hold, n=36); ring(0.4, 0.045, (0, 0, 0.09), mat(ORANGE), hold); [rod(0.06, 0.06, 0.02, (math.cos(a) * q, math.sin(a) * q, 0.112), mat(CRIMSON, 0, 0.5), hold, n=16) for a, q in ((0.6, 0.24), (1.9, 0.22), (3.1, 0.26), (4.3, 0.2), (0, 0.02), (5.6, 0.12))]
     sl = empty(); tri = mesh(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=3, radius1=0.3, radius2=0.3, depth=0.05)); a_ = add(tri, (0, 0, 0), sl, (0, 0, 0), mat(BUTTER, 0.05)); a_.scale = (0.7, 1, 1); [rod(0.055, 0.055, 0.02, (x, y, 0.035), mat(CRIMSON), sl, n=14) for x, y in ((0, 0.08), (0.07, -0.06), (-0.08, -0.04))]; box((0.09, 0.44, 0.08), (0.14, 0, 0.01), mat(ORANGE), sl, 0.035)
     [setattr(g_[0].rotation_euler, 'z', g_[1]) for g_ in s.g]; phones = [phone(o, (0, -0.42, 1.0), (0.4, 0, 0)) for o, *_ in s.g]; ps = puffs(p.body, mat(WHITE, 0.5, 1)); hu = [0.4, 0.7, 1.0]
@@ -322,7 +290,7 @@ def pizza():
         s.tick(4 + t * 0.15, 0.03, 0, 0.75); past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; oh = t > 1.85; tip = ease((t - 0.2) / 1.5) * 0.5; k = 0.015 * math.sin(t * 22) * (not oh); p.pose(lid=0 if oh else 0.12, gaze=(0.9, -0.5) if oh else (-0.5, -0.7), brow=1.8 if oh else 0.4, mouth='o' if oh else 'huss' if age < 0.2 else 'flat', nod=0.08, turn=0.3 if oh else -0.12, hands=((-0.3, -0.58, 1.02 + k), (0.62, -0.34, 1.0))); hold.location = (0.62, 0.52, 1.14); hold.rotation_euler = (0.1, tip, 0); puff(ps, p.mouthpos(), age); f_ = max(0, t - 1.15); g = min(f_, 0.95); a = V((0.78, 0.4, 1.24)); sl.location = a + V((g * 0.85, -0.12 * g, -0.1 * g - max(0, g - 0.25) ** 2 * 2.6)); sl.rotation_euler = (0.1, tip + g * 1.7, 0.2); q = t / LEN; cam(V((mix(0.65, 0.5, q), -1.65, 1.62)) + sway(t), (0.24, 1, 1.38), 32, (0.1, 0.6, 1.45), 2.0)
     return f
 def crowd():
-    s = Street(74, False, [(0, 16, 0, 0)], seed=3, near=-7); [phone(o, (0, -0.42, 1.0), (0.45, 0, 0)) for o, *_ in s.g]; r = random.Random(4); fly = []
+    s = Party(74, False, [(0, 16, 0, 0)], seed=3, near=-7); [phone(o, (0, -0.42, 1.0), (0.45, 0, 0)) for o, *_ in s.g]; r = random.Random(4); fly = []
     for i in range(26):
         g = r.choice(s.g)[0]; e, _ = (ship(r.randrange(len(SHIPS)), None, (0, 0, -9), 0.42)) if i % 5 else (empty(), 0)
         if i % 5 == 0: paper_plane(e); e.scale = (0.4,) * 3; e['jets'] = [-0.6, 0, 0]

@@ -86,7 +86,7 @@ export function settle(ctl: RaceCtl, trip: Trip, now = Date.now()): Settled {
   const key = bestKey(trip, n), old = S.best[key], newBest = !trip.again && p.dist > 0 && (!old || p.dist > old.dist); if (newBest) S.best[key] = { dist: p.dist, run };
   const coins = Math.round((paidDist * MONEY.perDistance) * DIFFICULTY[ctl.s.diff].coins) + (newBest ? MONEY.newBest : 0) + Math.floor(helpedFix / 2) * MONEY.fixedTwo; S.coins += coins;
   const xp = XP.race + helpedFix * XP.fixed + brought * XP.returned, from = pilotLevel(); gainXp(xp); mission('race'); mission('fixed', helpedFix); mission('back', brought); if (!S.past.some((x) => x.topic === trip.topic && today(new Date(x.when)) === day)) mission('topic');
-  S.neighbors = Math.min(12, S.neighbors + 1); S.races++; S.resume = null; keep();
+  S.races++; S.resume = null; keep();
   const firsts = run.first!, noClue = p.log.filter((l) => l.right && !l.clues).length, d = ctl.s.diff; let suggest: Settled['suggest'], pace: Settled['pace'];
   if (d !== 'hard' && noClue >= n * 0.8) suggest = { diff: d === 'easy' ? 'medium' : 'hard', why: `You got ${noClue} of ${n} with no clues.` }; else if (d !== 'easy' && p.log.filter((l) => l.base <= LEVELS[3].points).length > n / 2) suggest = { diff: d === 'hard' ? 'medium' : 'easy', why: 'A few of these were steep.' };
   const vals = Object.values(S.pace), avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1); if (S.races >= 2 && S.set.clock === 'normal' && (avg > 2 || p.log.filter((l) => l.timeouts).length >= 2)) pace = { clock: avg > 3 ? '2' : '1.5', why: 'You like time to think.' };

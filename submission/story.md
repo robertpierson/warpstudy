@@ -10,7 +10,7 @@ I run a nonprofit that teaches AI literacy. I wanted something where the AI does
 
 WarpStudy teaches you one idea in a few minutes, then you race a spaceship with it.
 
-You start with a guess, before you know anything. Then come three to five small cards, each with a real example and a choice. After that, your page of notes lifts off a rooftop, folds into a paper plane, and opens into your ship.
+You start with a guess, before you know anything. Then come three to five small cards, each with a real example and a choice. After that, your page of notes lifts off the launch pad, folds into a paper plane, and opens into your ship.
 
 Every right answer flies you farther. A clue or a wrong guess means you fly less for that question, but you are never knocked out. Each clue is a bigger help than the last. If three aren't enough, you get a solved problem like yours, one step per tap, and then your own question again.
 

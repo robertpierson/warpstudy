@@ -45,5 +45,5 @@ export function lesson(trip: Trip) { talk.lang = trip.deck.lang;
     if (at) fx('fold'); count.textContent = ''; slot.replaceChildren(pages[at]()); slot.classList.remove('flip'); void slot.offsetWidth; slot.classList.add('flip');
     dots.replaceChildren(...pages.map((_, i) => h('i', { class: i <= at ? 'on' : '' }))); if (at) (slot.querySelector('h2,.ask') as HTMLElement | null)?.focus({ preventScroll: true }); if (at === 1) say(spoken(`${L.bigIdea} ${L.comparison}`)); else if (L.cards[at - 2]) say(spoken(L.cards[at - 2].example)); scrollTo(0, 0);
   }
-  draw(); show('lesson', root, { scene: 'town', tune: 'town', focus: '.ask', title: undefined });
+  draw(); show('lesson', root, { scene: 'dock', tune: 'dock', focus: '.ask', title: undefined });
 }

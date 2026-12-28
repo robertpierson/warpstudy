@@ -9,6 +9,6 @@ test('export, delete everything, then import brings it all back', async ({ page 
 test('a broken or hostile save never breaks the game', async ({ page }) => {
   const errs = await open(page); for (const bad of ['{', '[]', 'null', '{"v":1,"coins":"<img src=x onerror=alert(1)>","best":5,"set":7,"eq":{"ship":"nope"},"neighbors":-4}']) { await page.evaluate((s) => localStorage.setItem('warpstudy.v1', s), bad); await page.goto('./play.html'); await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible(); } expect(errs).toEqual([]);
 });
-test('stilling the town, poking neighbors, and fewer markers', async ({ page }) => {
-  const errs = await open(page, { neighbors: 12 }); await page.getByRole('button', { name: /still|Still/ }).first().click(); const folk = page.locator('.folk'); if (await folk.count()) await folk.first().click(); await toRace(page); await answer(page); expect(errs).toEqual([]);
+test('stilling the lights, poking the ship, and a save from the old town days', async ({ page }) => {
+  const errs = await open(page, { neighbors: 12 }); await page.getByRole('button', { name: 'Still the lights' }).click(); await page.getByRole('button', { name: 'Your ship. Poke it.' }).click(); await expect(page.locator('.bubble')).toHaveText('Vroom! Ready when you are.'); await toRace(page); await answer(page); expect(errs).toEqual([]);
 });

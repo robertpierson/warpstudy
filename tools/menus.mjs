@@ -1,5 +1,5 @@
 // Pictures of the menu at several sizes, new player and returning player. node tools/menus.mjs
 import { chromium } from 'playwright'; const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
-const old = { v: 1, ask: true, coins: 640, xp: 2100, neighbors: 7, races: 9, lessons: ['percent'], set: {} };
+const old = { v: 1, ask: true, coins: 640, xp: 2100, races: 9, lessons: ['percent'], set: {} };
 await Promise.all([['new', 1366, 768, null], ['desk', 1366, 768, old], ['big', 1920, 1080, old], ['phone', 375, 812, old], ['small', 360, 640, null], ['tab', 820, 1180, old], ['wide', 1024, 560, old]].map(async ([n, w, h, s]) => { const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', (e) => console.log(n, e.message)); if (s) await p.addInitScript((x) => localStorage.setItem('warpstudy.v1', x), JSON.stringify(s)); await p.goto('http://127.0.0.1:5199/play.html' + (process.argv[2] ?? '')); await p.waitForTimeout(1800); await p.screenshot({ path: `tmp/menu-${n}.png` });
   const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); console.log(n, 'extra width', o[0], 'extra height', o[1]); })); await b.close();

@@ -1,6 +1,6 @@
 import type { Question } from '../types.ts';
 import { muteButton, tool } from './pieces.ts';
-import { cluePic, folkPic, img, shipPic, show, stage, toolPic, zonePic } from '../app.ts';
+import { cluePic, crewPic, img, shipPic, show, stage, toolPic, zonePic } from '../app.ts';
 import { btn, fill, h, hush, plural, readAloud, reading, rich, say, spoken, talk } from './dom.ts';
 import { answerBox, scratch, type Box } from './ask.ts';
 import { T } from '../i18n.ts';
@@ -12,7 +12,6 @@ import type { Trip } from '../learn.ts';
 import { after, onFrame } from '../time.ts';
 import { fx, music } from '../audio.ts';
 import { C } from '../render/palette.ts';
-import { FOLK } from '../scene/cast.ts';
 import { trailById } from '../render/trails.ts';
 import { finish } from './results.ts';
 import { exampleView } from './example.ts';
@@ -170,7 +169,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) { talk.lang = trip.deck.lang;
   function fit() { const r = scene.getBoundingClientRect(); stage.setView({ x: r.left, y: r.top, w: r.width, h: r.height }); hide(); drawMap(); }
   const vv = window.visualViewport, onVV = () => { const kb = !!vv && narrow() && innerHeight > 0 && (vv.height < screen0 * 0.72) && document.activeElement?.tagName === 'INPUT'; if (kb !== root.classList.contains('kb')) { root.classList.toggle('kb', kb); setTimeout(fit, 20); } }; let screen0 = Math.max(innerHeight, vv?.height ?? 0);
   const ro = new ResizeObserver(() => fit());
-  stage.onZone = (z) => { music('race', z); if (over) return; call(T(ZONES[z].name)); if (z > 0 && solo && !stage.calm) { const i = (z * 5 + S.races) % 12, c = h('div', { class: 'cheer' }, img(folkPic(i, 3), 'pix', 42, 42), h('span', null, T(CHEERS[z % CHEERS.length]))); scene.querySelector('.cheer')?.remove(); scene.append(c); fx('cheer'); after(2, () => c.remove()); void FOLK; } };
+  stage.onZone = (z) => { music('race', z); if (over) return; call(T(ZONES[z].name)); if (z > 0 && solo && !stage.calm) { const i = z + S.races, c = h('div', { class: 'cheer' }, img(crewPic(i, 3), 'pix', 42, 42), h('span', null, T(CHEERS[z % CHEERS.length]))); scene.querySelector('.cheer')?.remove(); scene.append(c); fx('cheer'); after(2, () => c.remove()); } };
   stage.onSpots = (spots, signs) => {
     const w = scene.clientWidth, r = scene.getBoundingClientRect();
     for (const s of spots) { const l = labels.get(s.id)!, o = offs.get(s.id)!, mine = s.id === me, rc = mine ? null : ctl.runners.find((x) => x.id === s.id); l.style.display = s.hidden || s.side ? 'none' : ''; o.style.display = !s.hidden && s.side ? '' : 'none'; if (s.hidden) continue; const d = Math.round(s.dist), name = mine ? S.name || T('You') : rc!.name, tag = mine || rc!.kind === 'best' ? '' : `, ${T(rc!.kind)}${rc!.run?.own ? ', ' + T('own clock') : ''}`, t = `${name}${tag} ${d}`;

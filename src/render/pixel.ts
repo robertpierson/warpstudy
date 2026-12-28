@@ -63,7 +63,7 @@ export class ShipView {
 
 export class Pixel {
   W = 320; H = 200; k = 3; ok = true; back!: Layer; front!: Layer; views: ShipView[] = []; extra = new THREE.Group();
-  zoneA = 0; zoneB = 0; mix = 0; scroll = 0; alt = 9999; still = false; dim = 0; rift = 0; bodyOff = [0, 0]; bodyFx = 0; bodyArea: { x: number; y: number; r: number } = { x: 0.85, y: 0.2, r: 0.4 };
+  zoneA = 0; zoneB = 0; mix = 0; scroll = 0; still = false; dim = 0; rift = 0; bodyOff = [0, 0]; bodyFx = 0; bodyArea: { x: number; y: number; r: number } = { x: 0.85, y: 0.2, r: 0.4 };
   private gl?: THREE.WebGLRenderer; private scene = new THREE.Scene(); private cam = new THREE.OrthographicCamera(0, 1, 1, 0, -1000, 1000);
   private rt?: THREE.WebGLRenderTarget; private quad?: THREE.Mesh; private flat = new THREE.Scene(); private comp!: THREE.ShaderMaterial; private texB?: THREE.DataTexture; private texF?: THREE.DataTexture; private ctx?: CanvasRenderingContext2D;
   constructor(public canvas: HTMLCanvasElement, forceFlat = false) {
@@ -73,7 +73,7 @@ export class Pixel {
       this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.autoClear = false; this.gl.setPixelRatio(1);
       this.comp = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: QUAD_VERT, fragmentShader: SCENE_FRAG, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: {
         tCol: { value: null }, tNrm: { value: null }, tBack: { value: null }, tFront: { value: null }, uPal: { value: RGB.map((_, i) => rgb(i)) }, uRes: { value: new THREE.Vector2() },
-        uTime: { value: 0 }, uEdge: { value: 1 }, uMix: { value: 0 }, uScroll: { value: 0 }, uAlt: { value: 0 }, uStill: { value: 0 }, uDim: { value: 0 }, uMode: { value: 0 }, uRift: { value: 0 },
+        uTime: { value: 0 }, uEdge: { value: 1 }, uMix: { value: 0 }, uScroll: { value: 0 }, uStill: { value: 0 }, uDim: { value: 0 }, uMode: { value: 0 }, uRift: { value: 0 },
         uSky: { value: new Int32Array(8) }, uBodyR: { value: new Int32Array(8) }, uBodyQ: { value: new Int32Array(8) }, uBody: { value: [0, 1].map(() => new THREE.Vector4()) }, uKind: { value: new Int32Array(4) } } });
       this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.comp); this.quad.frustumCulled = false; this.flat.add(this.quad);
       this.scene.add(this.extra);
@@ -107,7 +107,7 @@ export class Pixel {
     for (const v of this.views) v.update(t, this.H, this.still);
     if (!this.gl) return this.flat2d(t);
     const u = this.comp.uniforms, big = Math.max(20, ...this.views.map((v) => v.pose.size));
-    u.uTime.value = this.still ? 4 : Math.floor(t * 12) / 12; u.uStill.value = this.still ? 1 : 0; u.uMix.value = this.mix; u.uScroll.value = Math.floor(this.scroll); u.uAlt.value = Math.round(this.alt); u.uDim.value = this.dim; u.uRift.value = this.rift;
+    u.uTime.value = this.still ? 4 : Math.floor(t * 12) / 12; u.uStill.value = this.still ? 1 : 0; u.uMix.value = this.mix; u.uScroll.value = Math.floor(this.scroll); u.uDim.value = this.dim; u.uRift.value = this.rift;
     u.uEdge.value = Math.max(0.25, big * 0.06 * (255 / 2000)); u.uRes.value.set(this.W, this.H);
     this.zone(0, ZONE_ART[this.zoneA], this.bodyOff[0]); this.zone(1, ZONE_ART[this.zoneB], this.zoneA === this.zoneB ? 9 : this.bodyOff[1]);
     this.texB!.needsUpdate = true; this.texF!.needsUpdate = true;
@@ -134,8 +134,8 @@ export class Pixel {
   }
   /** Without WebGL: a plain gradient sky, stars, and little arrow ships. */
   private flat2d(t: number) {
-    if (!this.ctx) return; const { W, H } = this, l = new Layer(W, H), sky = ZONE_ART[this.mix > 0.5 ? this.zoneB : this.zoneA].sky, town = [1, 2, 3, 4, 26, 27], up = this.alt < H * 1.6;
-    for (let y = 0; y < H; y++) l.rect(0, y, W, 1, up ? town[Math.min(5, Math.floor((Math.max(0, y - this.alt) / H) * 6))] : sky[Math.floor((y / H) * 2.99)]);
+    if (!this.ctx) return; const { W, H } = this, l = new Layer(W, H), sky = ZONE_ART[this.mix > 0.5 ? this.zoneB : this.zoneA].sky;
+    for (let y = 0; y < H; y++) l.rect(0, y, W, 1, sky[Math.floor((y / H) * 2.99)]);
     for (let i = 0; i < 70; i++) l.px((((i * 97.3 - (this.still ? 0 : t * 4)) % W) + W) % W, (i * 53.7) % H, 17);
     for (let i = 0; i < l.d.length; i++) if (this.back.d[i] < 32) l.d[i] = this.back.d[i];
     for (const v of this.views) if (v.shown) { const { x, y, size: s } = v.pose, c = skinById(v.skinId).cols; l.poly([[x + s * 0.5, y], [x - s * 0.4, y - s * 0.3], [x - s * 0.2, y], [x - s * 0.4, y + s * 0.3]], c[0]); l.poly([[x + s * 0.4, y], [x - s * 0.2, y - s * 0.06], [x - s * 0.2, y + s * 0.06]], c[2]); }

@@ -52,7 +52,7 @@ void main(){
 export const QUAD_VERT = `void main(){ gl_Position=vec4(position.xy,0.0,1.0); }`;
 export const SCENE_FRAG = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D tCol,tNrm,tBack,tFront; uniform vec3 uPal[32]; uniform vec2 uRes; uniform float uTime,uEdge,uMix,uScroll,uAlt,uStill,uDim; uniform int uMode;
+uniform sampler2D tCol,tNrm,tBack,tFront; uniform vec3 uPal[32]; uniform vec2 uRes; uniform float uTime,uEdge,uMix,uScroll,uStill,uDim; uniform int uMode;
 uniform ivec4 uSky[2]; uniform ivec4 uBodyR[2]; uniform ivec4 uBodyQ[2]; uniform vec4 uBody[2]; uniform ivec2 uKind[2]; uniform float uRift;
 layout(location=0) out vec4 o;
 const float B[16]=float[16](${BAYER.map((b) => b.toFixed(5)).join(',')});
@@ -104,18 +104,13 @@ int edgeAt(vec2 p,float b,int under){ // the boundary: a curtain of light, and s
   else { float w=1.0+x*5.0; float st=ns(vec2(u.y*18.0,uTime*0.4)); if(w*st>0.35+b*0.5) c=w>0.8?6:5; }
   return c;
 }
-int townSky(float y,float b){ float v=clamp(y/uRes.y,0.0,1.0); int r[6]=int[6](1,2,3,4,26,27); return r[band(v*1.02,6,b)]; }
 vec4 S(ivec2 p){ return texelFetch(tCol,p,0); }
 float Z(ivec2 p){ vec4 n=texelFetch(tNrm,p,0); return n.b*255.0+n.a; }
 void main(){
   ivec2 ip=ivec2(gl_FragCoord.xy); ivec2 sc=ivec2(ip.x,int(uRes.y)-1-ip.y); vec2 p=vec2(sc)+0.5; float b=B[(sc.y&3)*4+(sc.x&3)];
   int idx=-1; vec3 col=vec3(0.0); float alpha=1.0;
   if(uMode==0){
-    int z=uMix>b?1:0; float ay=p.y+uAlt; int c;
-    float tk=uAlt/uRes.y; // altitude moves the town sky down and space in
-    if(tk<1.6){ vec2 q=vec2(p.x,p.y); float yy=p.y/uRes.y-tk; if(yy<-0.02) { c=skyAt(z,p,b,sc); float f=clamp((-yy)/0.3,0.0,1.0); if(f<b) c=1; } else { c=townSky(yy*uRes.y,b); if(yy<0.5){ int s=skyAt(z,p,b,sc); if(s==17||s==23||s==16||s==15) c=s; } } }
-    else c=skyAt(z,p,b,sc);
-    if(tk>=1.6){ c=bodyAt(0,p,b,c); c=bodyAt(1,p,b,c); if(uKind[z].y==4) c=edgeAt(p,b,c); }
+    int z=uMix>b?1:0, c=skyAt(z,p,b,sc); c=bodyAt(0,p,b,c); c=bodyAt(1,p,b,c); if(uKind[z].y==4) c=edgeAt(p,b,c);
     idx=c;
   } else alpha=0.0;
   vec4 bk=texelFetch(tBack,sc,0); int bi=int(bk.r*255.0+0.5); if(bi<32){ idx=bi; alpha=1.0; }
