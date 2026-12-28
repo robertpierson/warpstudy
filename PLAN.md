@@ -102,7 +102,7 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] Submission checks test; no key or private text in folder or git
 - [x] Live site opened in a fresh browser and a race played
 - [x] Improve loop 5 times or past 8:30 PM
-- [ ] MORNING.md
+- [x] MORNING.md
 
 ## Notes to self
 - Repo root: ~/warpstudy. PROMPT.md is gitignored (private brief).
