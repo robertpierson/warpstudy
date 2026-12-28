@@ -4,7 +4,8 @@ import { CUT, linkFor, fileFor, newRoom, pack, readRun, runCode, sum, unpack, ty
 import { TOPICS, topicById } from '../src/topics/index.ts';
 import { playNow } from '../src/playnow.ts';
 import { fresh, type Run } from '../src/save.ts';
-import { pickQuestions } from '../src/racectl.ts';
+import { RaceCtl, fixFor, pickQuestions } from '../src/racectl.ts';
+import type { Deck } from '../src/types.ts';
 import { rng } from '../src/rng.ts';
 const ready = (id: string) => topicById(id)?.deck, eq = fresh().eq, run = (name: string, n = 10): Run => ({ name, eq, d: Array.from({ length: n }, (_, i) => (i + 1) * 80), first: 4, fixed: 1 });
 const race = (o: Partial<Shared> = {}): Shared => { const d = TOPICS[0].deck, p = pickQuestions(d, { diff: 'medium', learner: 'middle', quick: false, seed: 5 }); return { room: newRoom(), topic: 'percent', title: d.title, diff: 'medium', learner: 'middle', clock: '1.5', quick: false, seed: 5, order: p.order.map((q) => q.id), worm: p.worm?.id, runs: [run('Sam'), run('Captain Noodle')], ...o }; };
@@ -27,4 +28,17 @@ test('a hostile deck in a link cannot hang the game, and a shortened link carrie
 test('run codes are under 150 characters and come back the same', () => {
   const r = rng(8); for (let i = 0; i < 2000; i++) { let at = 0; const x: Run = { name: ['Sam', '🚀🚀🚀🚀🚀🚀🚀🚀', 'ñandú número 1234', 'WWWWWWWWWWWWWWWW', '宇宙船宇宙船宇宙船宇宙船宇宙船宇'][i % 5], eq, d: Array.from({ length: 11 }, () => (at += Math.floor(r() * 150))), first: i % 11, fixed: i % 6, ...(i % 2 ? { own: true } : {}) }, room = newRoom(), code = runCode(room, x); expect(code.length).toBeLessThan(150); const got = readRun(`here: ${code} !`); if (!got.ok) throw Error(got.say); expect(got.room).toBe(room); expect(got.run.d).toEqual(x.d); expect(got.run.first).toBe(x.first); expect(x.name.startsWith(got.run.name)).toBe(true); }
   const c = runCode(newRoom(), run('Sam')); expect(readRun(c.slice(0, -3)).ok).toBe(false); expect(readRun(c.replace(/.$/, (z) => (z === 'A' ? 'B' : 'A'))).ok).toBe(false); expect(readRun('nope').ok).toBe(false);
+});
+test('links and run codes made before the fix-it lap still open and fly', async () => {
+  const old = JSON.parse(readFileSync('tests/fixtures/old-links.json', 'utf8')) as { ready: string; trimmed: string; run: string; order: string[] };
+  for (const code of [old.ready, old.trimmed]) {
+    const r = await open(code), by = (id: string) => r.deck!.questions.find((q) => q.id === id)!; expect(r.order).toEqual(old.order); expect(r.runs.map((x) => x.d.length)).toEqual([5, 6]);
+    const c = new RaceCtl({ topic: r.topic, deck: r.deck!, diff: r.diff, learner: r.learner, quick: r.quick, clock: 'off', seed: r.seed, order: r.order.map(by), friends: true }); let n = 0;
+    while (!c.me.done && n++ < 40) { if (c.example) c.closeExample(); const q = c.q, miss = c.me.q === 1 && !c.me.wrong && !c.single; if (q.kind === 'choice') c.choose(q.choices!.findIndex((x) => (x === q.answer) !== miss)); else c.answer(miss ? '98765' : q.answer); c.next(); }
+    expect(c.me.done).toBe(true); expect(c.me.lap).toHaveLength(code === old.ready ? 1 : 0);
+  }
+  expect(readRun(old.run)).toMatchObject({ ok: true, run: { name: 'Old one', d: [100, 180, 280, 340, 440] } });
+});
+test('a shortened link keeps the questions its fix-it lap needs, so everyone gets the same lap', async () => {
+  for (const i of [0, 1, 2, 3]) { const s = asAi(i), small = await open(await pack(s, ready, true)), laps = (d: Deck) => s.order.map((id) => fixFor(d, d.questions.find((q) => q.id === id)!, s.order)?.ask); expect(laps(small.deck!)).toEqual(laps(s.deck!)); }
 });

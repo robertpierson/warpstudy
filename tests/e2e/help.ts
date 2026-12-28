@@ -12,9 +12,9 @@ export async function example(p: Page, keys = false) { if (!(await p.locator('.e
 export async function answer(p: Page, how: 'right' | 'wrong' = 'right', keys = false, extra: Question[] = []) {
   const q = await current(p, extra);
   if (q.kind === 'choice') {
-    const want = spoken(how === 'right' ? q.choices!.find((c) => c === q.answer || q.accept.includes(c))! : q.choices!.find((c) => c !== q.answer && !q.accept.includes(c))!), bs = p.locator('.choices .btn'), n = await bs.count();
-    for (let i = 0; i < n; i++) if ((await words(p, '.choices .btn', i)).replace(/, crossed out$/, '') === want) { if (keys) { await tabTo(p, `.choices .btn:nth-child(${i + 1})`); await p.keyboard.press('Enter'); } else await bs.nth(i).click(); return q; }
-    throw new Error('choice not on screen: ' + want);
+    const ok = (c: string) => c === q.answer || q.accept.includes(c), want = q.choices!.filter((c) => ok(c) === (how === 'right')).map(spoken), bs = p.locator('.choices .btn:not(.gone)'), n = await bs.count();
+    for (let i = 0; i < n; i++) if (want.includes(await words(p, '.choices .btn:not(.gone)', i))) { if (keys) { const at = await bs.nth(i).evaluate((e) => [...e.parentElement!.children].indexOf(e) + 1); await tabTo(p, `.choices .btn:nth-child(${at})`); await p.keyboard.press('Enter'); } else await bs.nth(i).click(); return q; }
+    throw new Error('choice not on screen: ' + want.join(' / '));
   }
   const text = how === 'right' ? q.answer : String(987654 + bad++); if (keys) { await tabTo(p, '#answer'); await p.keyboard.type(text); await p.keyboard.press('Enter'); } else { await p.fill('#answer', text); await p.getByRole('button', { name: /^(Check|Comprobar)$/ }).click(); } return q;
 }
@@ -30,3 +30,5 @@ export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Q
     await p.locator('[data-next]').click();
   }
 }
+/** The question after the race, when there is one, and on to the results. */
+export async function lastOne(p: Page, how: 'right' | 'wrong' = 'right') { await p.locator('.lesson .ask, .results').first().waitFor({ timeout: 15000 }); if (await p.locator('.lesson .ask').count()) { await answer(p, how); await p.locator('.btn.main.big').first().click(); } await expect(p.locator('.results')).toBeVisible(); }

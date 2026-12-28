@@ -1,7 +1,7 @@
 // Pure rules. A race is a list of slots; each player's state is a fold over that player's own events.
 import { LEVELS, T } from './tuning.ts';
 
-export type Slot = { choices: number; worm: boolean; big?: boolean }; // choices = 0 when typed
+export type Slot = { choices: number; worm: boolean; big?: boolean; card?: number; fix?: number }; // choices = 0 when typed. fix: choices in the question that brings this idea back, if there is one
 export type EvType = 'worm' | 'call' | 'clue' | 'right' | 'wrong' | 'timeout' | 'scout' | 'pick' | 'flag' | 'cheer';
 export type Ev = {
   p: string; q: number; s: number; t: EvType;
@@ -12,7 +12,9 @@ export type Ev = {
 export type Log = {
   score: number; base: number; clues: number; wrong: number; timeouts: number;
   called: boolean; callHit: boolean; tail: boolean; worm: boolean; clean: boolean; first: boolean;
-  power: ('shield' | 'scout')[]; flagged: boolean; right: boolean; second?: boolean;
+  power: ('shield' | 'scout')[]; flagged: boolean; right: boolean;
+  lap?: boolean;        // this idea came back in the fix-it lap: true when it was right
+  back?: number;        // plain distance won back there
   ex?: boolean;         // opened the example first
 };
 export type Player = {
@@ -20,7 +22,8 @@ export type Player = {
   level: number; clues: number; crossed: number[]; wrong: number; timeouts: number;
   called: boolean; worm: boolean; wormAsked: boolean; power: ('shield' | 'scout')[];
   calls: number; shield: boolean; scout: boolean; clean: number; fixed: number; offer: boolean;
-  dist: number; log: Log[]; flagUsed: boolean; done: boolean; second: number; seq: number;
+  dist: number; log: Log[]; flagUsed: boolean; done: boolean; seq: number;
+  lap: number[];        // which questions come back after the last one
   ex: boolean;          // help ran out and the example was opened: one more try
 };
 export type Race = { slots: Slot[] };
@@ -28,15 +31,16 @@ export type Race = { slots: Slot[] };
 export const newPlayer = (): Player => ({
   q: 0, level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, worm: false, wormAsked: false, power: [],
   calls: T.callsPerRace, shield: false, scout: false, clean: 0, fixed: 0, offer: false,
-  dist: 0, log: [], flagUsed: false, done: false, second: -1, seq: 0, ex: false,
+  dist: 0, log: [], flagUsed: false, done: false, lap: [], seq: 0, ex: false,
 });
 
 /** Shown distance: short races reach as far as long ones. */
 export const scale = (race: Race) => Math.max(1, T.fullRace / race.slots.length);
 export const shown = (race: Race, plain: number) => Math.round(plain * scale(race));
-export const inSecond = (race: Race, p: Player) => !p.done && p.q === race.slots.length;
+/** After the last question, while missed ideas come back. */
+export const inLap = (race: Race, p: Player) => !p.done && p.q >= race.slots.length;
 export const wormOffered = (race: Race, p: Player) => !!race.slots[p.q]?.worm && !p.wormAsked;
-export const oneTry = (race: Race, p: Player) => p.worm || inSecond(race, p);
+export const oneTry = (race: Race, p: Player) => p.worm || inLap(race, p);
 export const canCall = (race: Race, p: Player) =>
   !p.done && !oneTry(race, p) && !wormOffered(race, p) && p.calls > 0 && !p.called && !p.clues && !p.wrong && !p.timeouts;
 export const canClue = (race: Race, p: Player) => !p.done && !oneTry(race, p) && !wormOffered(race, p) && !p.ex && p.clues < T.maxClues;
@@ -46,18 +50,19 @@ export const worth = (p: Player) => LEVELS[p.level].points;
 /** Plain distance after n finished questions. */
 export const distAt = (p: Player, n: number) => p.log.slice(0, n).reduce((a, l) => a + l.score, 0);
 
-/** The one missed question that comes back, or -1. */
-export function secondLook(p: Player, n: number): number {
-  const i = p.log.findIndex((l) => !l.worm && !l.flagged && l.score < T.secondLookBelow);
-  return i >= 0 && n - 1 - i >= T.secondLookGap ? i : -1;
+export const missed = (l: Log) => !l.flagged && (!l.right || l.wrong > 0 || l.timeouts > 0 || !!l.ex);
+/** What a right answer in the lap wins back: part of what was lost, never all of it. */
+export const lapBack = (l: Log) => Math.round(Math.max(0, LEVELS[0].points - l.score) * T.lapBack);
+/** The fix-it lap: each missed idea once, the biggest loss first. The same rule for every racer. */
+export function lapFor(race: Race, log: Log[]): number[] {
+  const best = new Map<number, number>(); log.forEach((l, i) => { const s = race.slots[i]; if (l.worm || !missed(l) || s?.fix === undefined || s.card === undefined) return; const was = best.get(s.card); if (was === undefined || l.score < log[was].score) best.set(s.card, i); });
+  return [...best.values()].sort((a, b) => log[a].score - log[b].score || a - b).slice(0, T.lapMost);
 }
 
 function finish(race: Race, p: Player, base: number, right: boolean, lead: number | undefined): Player {
-  if (inSecond(race, p)) {
-    const i = p.second, old = p.log[i];
-    const score = right ? Math.max(old.score, T.secondLookLift) : old.score;
-    const log = p.log.map((l, k) => (k === i ? { ...l, score, second: right } : l));
-    return { ...p, log, dist: p.dist + score - old.score, done: true };
+  if (inLap(race, p)) {
+    const k = p.q - race.slots.length, i = p.lap[k], back = right ? lapBack(p.log[i]) : 0;
+    return { ...p, q: p.q + 1, timeouts: 0, log: p.log.map((l, n) => (n === i ? { ...l, lap: right, back } : l)), dist: p.dist + back, done: k + 1 >= p.lap.length };
   }
   const callHit = right && p.called && !p.wrong;
   const tail = right && !p.worm && base >= T.tailMinPoints && lead !== undefined && lead - p.dist >= T.tailGap;
@@ -78,8 +83,8 @@ function finish(race: Race, p: Player, base: number, right: boolean, lead: numbe
     level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, worm: false, wormAsked: false, power: [], ex: false,
   };
   if (q === race.slots.length) {
-    next.second = secondLook(next, q);
-    next.done = next.second < 0;
+    next.lap = lapFor(race, log);
+    next.done = !next.lap.length;
   }
   return next;
 }
@@ -101,8 +106,9 @@ export function step(race: Race, p: Player, e: Ev): Player {
   if (e.t === 'flag') {
     const i = e.v ?? p.log.length - 1, l = p.log[i];
     if (p.flagUsed || !l || l.flagged) return p;
-    const score = Math.max(l.score, T.flagLift);
-    return { ...p, flagUsed: true, done: p.done || (p.second === i && p.q === race.slots.length), dist: p.dist + score - l.score, log: p.log.map((x, k) => (k === i ? { ...x, score, flagged: true } : x)) };
+    const score = Math.max(l.score + (l.back ?? 0), T.flagLift), log = p.log.map((x, k) => (k === i ? { ...x, score, back: 0, flagged: true } : x));
+    const lap = p.q === race.slots.length ? lapFor(race, log) : p.lap; // before the lap starts, a question that was wrong drops out of it
+    return { ...p, flagUsed: true, lap, done: p.done || (p.q === race.slots.length && !lap.length), dist: p.dist + score - l.score - (l.back ?? 0), log };
   }
   if (p.done || e.q !== p.q || e.t === 'cheer') return p;
   if (wormOffered(race, p)) return e.t === 'worm' ? { ...p, wormAsked: true, worm: e.v === 1 } : p;

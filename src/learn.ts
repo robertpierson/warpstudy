@@ -49,15 +49,18 @@ export function understood(ctl: RaceCtl, end?: { card: number; right: boolean })
   return [...by].map(([card, ls]) => {
     const missed = (l: Player['log'][number]) => !l.right || !!l.wrong || !!l.timeouts || !!l.ex || l.clues > 1, n = ls.filter((l) => l.first).length, m = ls.length, last = ls.findLastIndex(missed), miss = ls[last], asked = end?.card === card ? end.right : undefined;
     if (asked === false) return { card, state: 'shaky' as const, n, m, why: 'You missed the last question on it. Now try a new one.' };
+    const lap = ls.find((l) => l.lap !== undefined)?.lap; if (lap === false) return { card, state: 'shaky' as const, n, m, why: 'It came back with new facts, and it needs one more go.' };
     if (last < 0 && n) return { card, state: 'knew' as const, n, m, why: n < m ? 'Right every time, with one small clue.' : m === 1 ? 'Right on the first try.' : 'Right on the first try, {n} of {m}.' };
-    if (last >= 0 && (asked || miss.second || ls.slice(last + 1).some((l) => l.first))) return { card, state: 'fixed' as const, n, m, why: 'You missed it, then got a new one right on your own.' };
+    if (last >= 0 && (asked || lap || ls.slice(last + 1).some((l) => l.first))) return { card, state: 'fixed' as const, n, m, why: 'You missed it, then got a new one right on your own.' };
     return { card, state: 'shaky' as const, n, m, why: last < 0 ? 'You got it with a clue. Try one without.' : miss.ex && miss.right ? 'You got it after the example. Now try one from the start.' : miss.right ? 'You found the way with clues. Now try one without.' : 'You saw every step. Now try a new one.' };
   });
 }
+/** What someone said, ready for a sentence. */
+export const quoted = (q: Question, s: string) => (q.kind === 'expression' ? `[[${s}]]` : `"${s}"`);
 /** Up to three questions on one idea, with facts this race didn't use. */
 export function practice(ctl: RaceCtl, card: number): Question[] {
-  const seen = new Set(ctl.s.order.map((q) => q.id)), all = ctl.s.deck.questions.filter((q) => q.card === card && q.level !== 'wormhole' && !S.retired.includes(`${ctl.s.topic}/${q.id}`)), fresh = all.filter((q) => !seen.has(q.id)), got = new Set<string>();
-  return [...fresh.filter((q) => q.twinOf && seen.has(q.twinOf)), ...fresh, ...all].filter((q) => { const k = q.twinOf ?? q.id; if (got.has(k)) return false; got.add(k); return true; }).slice(0, 3);
+  const seen = new Set([...ctl.s.order, ...ctl.me.lap.map((i) => ctl.fixes[i]!)].map((q) => q.id)), all = ctl.s.deck.questions.filter((q) => q.card === card && q.level !== 'wormhole' && !S.retired.includes(`${ctl.s.topic}/${q.id}`)), fresh = all.filter((q) => !seen.has(q.id)), got = new Set<string>();
+  return [...fresh.filter((q) => !seen.has(q.twinOf ?? '')), ...fresh, ...all].filter((q) => { const k = q.twinOf ?? q.id; if (got.has(k)) return false; got.add(k); return true; }).slice(0, 3);
 }
 export type Trip = { said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
 export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string } };
@@ -68,13 +71,13 @@ export function settle(ctl: RaceCtl, trip: Trip, now = Date.now()): Settled {
   const p = ctl.me, n = ctl.total, day = today(new Date(now)); if (S.paidDay !== day) { S.paidDay = day; S.paid = {}; }
   let paidDist = 0, brought = 0, helpedFix = 0;
   p.log.forEach((l, i) => {
-    const q = ctl.questionAt(i), id = `${trip.topic}/${q.id}`, times = S.paid[id] ?? 0; if (times < MONEY.maxPaidPerDay) paidDist += l.score; S.paid[id] = times + 1;
+    const q = ctl.questionAt(i), id = `${trip.topic}/${q.id}`, times = S.paid[id] ?? 0; if (times < MONEY.maxPaidPerDay) paidDist += l.score + (l.back ?? 0); S.paid[id] = times + 1;
     const k = ideaKey(trip.topic, q.card), I = (S.ideas[k] ??= { seen: 0, first: 0, clues: 0, slow: 0, last: 0 }); I.seen++; if (l.first) I.first++; I.clues += l.clues; if ((ctl.times[i] ?? 0) > typical(q, ctl.s.learner, !!ctl.s.deck.big) * 1.6) I.slow++; I.last = now;
     if (I.seen > 12) { I.seen *= 0.7; I.first *= 0.7; I.clues *= 0.7; I.slow *= 0.7; }
     const was = S.review.find((r) => r.topic === trip.topic && r.q === q.id);
     if (was) { if (l.right && l.base >= 60) { brought++; was.step++; if (was.step >= REVIEW_DAYS.length) S.review = S.review.filter((r) => r !== was); else was.due = now + REVIEW_DAYS[was.step] * DAY; } else { was.step = 0; was.due = now + REVIEW_DAYS[0] * DAY; } }
     else if (!l.flagged && (l.wrong || l.timeouts || l.base < 80)) S.review.push({ topic: trip.topic, q: q.id, step: 0, due: now + REVIEW_DAYS[0] * DAY });
-    if (l.flagged && !S.retired.includes(id)) S.retired.push(id); if (l.right && l.wrong) helpedFix++;
+    if (l.flagged && !S.retired.includes(id)) S.retired.push(id); if (l.lap || (l.right && l.wrong)) helpedFix++;
     const ratio = (ctl.times[i] ?? 0) / typical(q, ctl.s.learner, !!ctl.s.deck.big); if (ctl.times[i]) S.pace[q.kind] = (S.pace[q.kind] ?? ratio) * 0.8 + ratio * 0.2;
     if (l.right && l.clues) mission('cluewin'); if (l.right && q.level === 'hard') mission('hard'); if (l.callHit) mission('call'); if (l.first) mission('first');
   });
@@ -93,7 +96,8 @@ export function settle(ctl: RaceCtl, trip: Trip, now = Date.now()): Settled {
 export function remember(r: PastRace) { S.past = [r, ...S.past.filter((x) => x.id !== r.id)].slice(0, 20); keep(); }
 /** One true thing about a run, worked out only from its numbers. */
 export function highlight(r: Run, n: number): string {
-  const steps = r.d.map((v, i) => v - (i ? r.d[i - 1] : 0)), top = Math.max(0, ...steps), at = steps.indexOf(top); let row = 0, best = 0; for (const s of steps) { row = s >= 100 ? row + 1 : 0; best = Math.max(best, row); }
+  if (r.d.length > n && r.d[n] > r.d[n - 1]) return 'Won distance back in the fix-it lap';
+  const steps = r.d.slice(0, n).map((v, i) => v - (i ? r.d[i - 1] : 0)), top = Math.max(0, ...steps), at = steps.indexOf(top); let row = 0, best = 0; for (const s of steps) { row = s >= 100 ? row + 1 : 0; best = Math.max(best, row); }
   if (top >= T.wormWin) return 'Came through the Wormhole'; if (r.fixed && r.fixed >= 2) return `Fixed ${r.fixed} mistakes mid-flight`; if (best >= 3) return `${best} Hyperspeed answers in a row`;
   if (r.first && r.first >= n * 0.6) return `Got ${r.first} of ${n} on the first try`; if (steps.length > 3 && steps.at(-1)! >= 80) return 'Finished with a big surge'; if (r.fixed) return 'Turned a wrong guess into a right answer'; return top > 0 ? `Best jump: ${top} on question ${at + 1}` : 'Flew the whole way';
 }

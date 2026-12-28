@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Ev, type Player, type Race, canClue, fold, glide, inSecond, newPlayer, oneTry, scale, shown, step, wormOffered, distAt } from '../src/engine.ts';
+import { type Ev, type Player, type Race, canClue, fold, glide, inLap, newPlayer, oneTry, scale, shown, step, wormOffered, distAt } from '../src/engine.ts';
 import { go, limit, newClock, ready, start, stop, tick, ticking, topUp, typical } from '../src/clock.ts';
 import { rng, shuffle } from '../src/rng.ts';
 const race = (n = 10, choices = 0, worm = false): Race => ({ slots: Array.from({ length: n }, (_, i) => ({ choices, worm: worm && i === 6 })) });
@@ -54,15 +54,20 @@ describe('engine', () => {
     expect([late.q, step(w, late, { p: 'a', q: 6, s: 9, t: 'timeout' }).dist]).toEqual([6, 630]);
     expect(step(w, step(w, six, { p: 'a', q: 6, s: 7, t: 'worm', v: 0 }), { p: 'a', q: 6, s: 8, t: 'right' }).dist).toBe(700);
   });
-  it('second look lifts to 80, and flags lift to 60 once', () => {
-    const list = [{ t: 'clue' }, { t: 'clue' }, { t: 'right' }, ...Array.from({ length: 9 }, () => ({ t: 'right' }))] as { t: Ev['t'] }[];
-    const p = run(r, list);
-    expect([inSecond(r, p), p.done, p.dist]).toEqual([true, false, 960]);
-    expect(run(r, [...list, { t: 'right' }]).dist).toBe(980);
-    expect(run(r, [...list, { t: 'wrong' }])).toMatchObject({ dist: 960, done: true });
-    const f = run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }, { t: 'flag' }, { t: 'flag' }]);
-    expect(f.dist).toBe(60);
-    expect(run(r, [{ t: 'right' }, ...Array.from({ length: 7 }, () => ({ t: 'right' as const })), { t: 'clue' }, { t: 'clue' }, { t: 'right' }, { t: 'right' }]).done).toBe(true);
+  it('the fix-it lap: each missed idea once, biggest loss first, 3 at most, part of the loss back, and never all of it', () => {
+    const c: Race = { slots: [0, 0, 1, 2, 3, 4].map((card, i) => ({ choices: 0, worm: false, card, ...(i === 5 ? {} : { fix: 0 }) })) }, once = [{ t: 'wrong' }, { t: 'right' }] as { t: Ev['t'] }[], lost = [...Array(4).fill({ t: 'wrong' }), { t: 'wrong' }] as { t: Ev['t'] }[];
+    const all = run(c, [...once, ...lost, ...once, ...once, ...once, ...once]); // two misses on idea 0, one each on 1, 2, 3, and idea 4 has no other question
+    expect([inLap(c, all), all.lap, all.dist]).toEqual([true, [1, 2, 3], 80 * 5 + 20]); expect(canClue(c, all)).toBe(false);
+    let p = step(c, all, { p: 'a', q: 6, s: 50, t: 'right' }); expect([p.dist - all.dist, p.log[1].back, p.log[1].lap, p.log[1].score]).toEqual([40, 40, true, 20]);
+    p = step(c, p, { p: 'a', q: 7, s: 51, t: 'wrong' }); expect([p.dist - all.dist, p.log[2].lap, p.done]).toEqual([40, false, false]);
+    p = step(c, step(c, p, { p: 'a', q: 8, s: 52, t: 'timeout' }), { p: 'a', q: 8, s: 53, t: 'right' }); expect([p.dist - all.dist, p.done]).toEqual([50, true]);
+    for (const l of p.log) expect(l.score + (l.back ?? 0)).toBeLessThan(l.wrong ? 100 : 101);
+    expect(run(c, [{ t: 'clue' }, ...Array(6).fill({ t: 'right' })])).toMatchObject({ done: true, lap: [] });
+  });
+  it('a flag lifts to 60 once, and takes the question out of the lap', () => {
+    const f = run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }, { t: 'flag' }, { t: 'flag' }]); expect(f.dist).toBe(60);
+    const c: Race = { slots: [{ choices: 0, worm: false, card: 0, fix: 0 }] }, p = run(c, [{ t: 'wrong' }, { t: 'right' }]); expect(inLap(c, p)).toBe(true); expect(step(c, p, { p: 'a', q: 1, s: 9, t: 'flag', v: 0 })).toMatchObject({ done: true, lap: [], dist: 80 });
+    expect(step(c, step(c, p, { p: 'a', q: 1, s: 8, t: 'right' }), { p: 'a', q: 1, s: 9, t: 'flag', v: 0 }).dist).toBe(90);
   });
   it('tailwind uses the leader distance in the event', () => {
     expect(run(r, [{ t: 'right', lead: 60 }]).dist).toBe(150);

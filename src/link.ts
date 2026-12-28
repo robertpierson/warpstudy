@@ -4,6 +4,7 @@ import { playNow } from './playnow.ts';
 import { ITEMS, KINDS, mendEq } from './items.ts';
 import { DIFFICULTY, LEARNERS, type Difficulty, type Learner } from './tuning.ts';
 import type { ClockSetting } from './clock.ts';
+import { fixFor } from './racectl.ts';
 import type { Run } from './save.ts';
 import type { Deck, Question } from './types.ts';
 export type Shared = { room: string; topic: string; title: string; deck?: Deck; diff: Difficulty; learner: Learner; clock: ClockSetting; quick: boolean; seed: number; order: string[]; worm?: string; runs: Run[]; looked?: number; from?: string; live?: string };
@@ -26,7 +27,7 @@ export function mendRun(r: unknown): Run | null {
   const o = r as Run; if (!o || typeof o !== 'object' || !Array.isArray(o.d) || !o.d.length || o.d.length > 12) return null; let was = 0; const d: number[] = []; for (const x of o.d) { if (typeof x !== 'number' || !Number.isFinite(x) || x < was || x - was > 200) return null; was = Math.round(x); d.push(was); } if (was > 1700) return null; const small = (x: unknown) => (typeof x === 'number' && x >= 0 && x <= 12 ? Math.floor(x) : 0);
   return { name: cleanName(o.name), eq: mendEq(o.eq), d, ...(o.own ? { own: true } : {}), first: small(o.first), fixed: small(o.fixed) };
 }
-const packQ = (q: Question, trim: boolean) => [q.id, q.card, LV.indexOf(q.level), KD.indexOf(q.kind), q.ask, q.answer, q.accept, q.choices ?? 0, q.clues, trim ? 0 : q.steps, q.why, q.seconds, q.mistakes.slice(0, trim ? 1 : 9).map((m) => [m.answer, m.why]), q.check ? [q.check.how, q.check.of, q.check.from ?? 0, q.check.to ?? 0] : 0, q.source, trim ? 0 : (q.twinOf ?? 0)];
+const packQ = (q: Question, trim: boolean) => [q.id, q.card, LV.indexOf(q.level), KD.indexOf(q.kind), q.ask, q.answer, q.accept, q.choices ?? 0, q.clues, trim ? 0 : q.steps, q.why, q.seconds, q.mistakes.slice(0, trim ? 1 : 9).map((m) => [m.answer, m.why]), q.check ? [q.check.how, q.check.of, q.check.from ?? 0, q.check.to ?? 0] : 0, q.source, q.twinOf ?? 0];
 type A = unknown[]; const arr = (x: unknown): A => (Array.isArray(x) ? x : []);
 const openQ = (x: unknown) => { const a = arr(x), c = arr(a[13]); return { id: a[0], card: a[1], level: LV[a[2] as number], kind: KD[a[3] as number], ask: a[4], answer: a[5], accept: a[6], ...(a[7] ? { choices: a[7] } : {}), clues: a[8], steps: a[9] || [a[10]], why: a[10], seconds: a[11], mistakes: arr(a[12]).map((m) => ({ answer: arr(m)[0], why: arr(m)[1] })), ...(a[13] ? { check: { how: c[0], of: c[1], from: c[2], to: c[3] } } : {}), source: a[14], ...(a[15] ? { twinOf: a[15] } : {}) }; };
 const edge = (q: Question) => [q.ask, q.answer, q.choices ?? 0, q.why, q.card, q.source, q.kind, q.accept], openEdge = (x: unknown, id: string) => { const a = arr(x); return { id, ask: a[0], answer: a[1], ...(a[2] ? { choices: a[2] } : {}), why: a[3], card: a[4], source: a[5], kind: a[6], accept: a[7], clues: ['', '', ''], steps: [], seconds: 0, mistakes: [], level: 'easy' }; };
@@ -41,12 +42,12 @@ function openDeck(x: unknown): Deck | null {
 }
 const packRun = (r: Run) => [r.name, KINDS.map((k) => r.eq[k]), r.d, r.own ? 1 : 0, r.first ?? 0, r.fixed ?? 0], openRun = (x: unknown) => { const a = arr(x), e = arr(a[1]); return mendRun({ name: a[0], eq: Object.fromEntries(KINDS.map((k, i) => [k, e[i]])), d: a[2], own: a[3] === 1, first: a[4], fixed: a[5] }); };
 const same = (a: Deck, b: Deck) => JSON.stringify(a.questions.map((q) => [q.id, q.ask, q.answer])) === JSON.stringify(b.questions.map((q) => [q.id, q.ask, q.answer]));
-/** Text for the race. trim: only this race's questions, one mistake each, no steps or twins. */
+/** Text for the race. trim: only this race's questions and the ones its fix-it lap can bring back, one mistake each, no steps. */
 export async function pack(s: Shared, ready: (id: string) => Deck | undefined, trim = false): Promise<string> {
   const deck = s.deck, known = ready(s.topic); let kind: unknown = s.topic, order: unknown[] = s.order, worm: unknown = s.worm ?? 0;
   if (known) { order = s.order.map((id) => known.questions.findIndex((q) => q.id === id)); worm = s.worm ? known.questions.findIndex((q) => q.id === s.worm) : 0; }
   else if (deck?.plain && deck.notesText && same(playNow(deck.notesText).deck ?? deck, deck) && playNow(deck.notesText).deck) kind = [deck.notesText];
-  else if (deck) kind = packDeck(deck, trim ? [...s.order, ...(s.worm ? [s.worm] : [])] : null); else throw Error('no deck');
+  else if (deck) kind = packDeck(deck, trim ? [...s.order, ...s.order.flatMap((id) => { const q = deck.questions.find((x) => x.id === id), f = q && fixFor(deck, q, s.order); return f ? [f.id] : []; }), ...(s.worm ? [s.worm] : [])] : null); else throw Error('no deck');
   const body = JSON.stringify([1, s.room, kind, DIFFS.indexOf(s.diff), WHO.indexOf(s.learner), CLOCKS.indexOf(s.clock), s.quick ? 1 : 0, s.seed, order, worm, s.runs.slice(-MAX_RUNS).map(packRun), s.looked ?? 0, s.from ?? '', s.live ?? '']);
   const z = b64(await through(new TextEncoder().encode(body), new CompressionStream('deflate-raw'), 4e6)); return `R1${sum(z)}${z}`;
 }

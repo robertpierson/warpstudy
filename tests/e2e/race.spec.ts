@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { answer, current, example, flyAll, open, spoken, tabTo, toRace, words } from './help.ts';
+import { answer, current, example, flyAll, lastOne, open, spoken, tabTo, toRace, words } from './help.ts';
 
 test('nothing starts before a choice, and a lesson opens in two taps', async ({ page }) => {
   const errs = await open(page); await page.waitForTimeout(1500); await expect(page.locator('.menu')).toBeVisible(); expect(await page.evaluate(() => localStorage.length)).toBe(0);
@@ -25,7 +25,7 @@ test('a full race by keyboard only, on mute, clock off, reduced motion', async (
 });
 test('wrong guesses give clues, the worked answer comes at the end, and missed questions are listed', async ({ page }) => {
   const errs = await open(page, {}); await toRace(page); const q = await current(page); const html = await page.content(); for (const a of [q.why, ...q.steps]) expect(html).not.toContain(a); if (q.kind !== 'choice') expect(await words(page, '.q')).not.toContain(` ${spoken(q.answer)} `);
-  await answer(page, 'wrong'); await expect(page.locator('.clue').first()).toBeVisible(); await flyAll(page, ['wrong', 'right', 'right', 'right', 'right']); await expect(page.locator('.lesson .ask')).toBeVisible({ timeout: 15000 }); await answer(page, 'wrong'); await page.getByRole('button', { name: 'See the results' }).click(); await expect(page.getByText('What you missed')).toBeVisible(); await expect(page.getByRole('button', { name: 'Fly these again' })).toBeVisible(); await expect(page.locator('.ideas .shaky').first()).toContainText('Still shaky'); expect(errs).toEqual([]);
+  await answer(page, 'wrong'); await expect(page.locator('.clue').first()).toBeVisible(); await flyAll(page, ['wrong', 'right', 'right', 'right', 'right', 'wrong']); await lastOne(page, 'wrong'); await expect(page.getByText('What you missed')).toBeVisible(); await expect(page.getByRole('button', { name: 'Fly these again' })).toBeVisible(); await expect(page.locator('.ideas .shaky').first()).toContainText('Still shaky'); expect(errs).toEqual([]);
 });
 test('pause hides the question, and a race can be left and picked up again', async ({ page }) => {
   const errs = await open(page, {}); await toRace(page); await answer(page); const ask = await page.locator('.q').innerText(); expect(ask).toContain('Next question'); await page.locator('[data-next]').click(); const second = await current(page); await page.keyboard.press('Escape'); await expect(page.locator('.pauseveil')).toBeVisible(); await page.getByRole('button', { name: 'Save and leave' }).click(); await page.reload(); await page.getByRole('button', { name: /^Keep flying/ }).click(); await expect(page.locator('.race')).toBeVisible(); expect((await current(page)).id).toBe(second.id); await expect(page.locator('.qhead')).toContainText('Question 2 of 5'); expect(errs).toEqual([]);
@@ -58,8 +58,16 @@ test('after the third clue a miss opens an example: note line marked, one step p
   expect((await current(page)).id).toBe(q.id); await expect(page.locator('.worth')).toContainText('60'); await expect(page.locator('.choices .gone')).toHaveCount(0); await answer(page, 'right'); await expect(page.locator('.q')).toContainText('You got it'); await expect(page.locator('.q')).toContainText('+60'); expect(errs).toEqual([]);
 });
 test('results open with each idea, a fix gets the big cheer, and one tap practices a shaky one', async ({ page }) => {
-  const errs = await open(page, {}); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'See the lesson again' }).click(); await answer(page, 'wrong'); await page.getByRole('button', { name: 'Skip to the race' }).click(); await page.getByRole('button', { name: 'Launch', exact: true }).click(); await flyAll(page, ['wrong', 'wrong', 'wrong', 'wrong']); await expect(page.locator('.lesson .ask')).toBeVisible({ timeout: 15000 }); await answer(page, 'right'); await page.getByRole('button', { name: 'See the results' }).click();
+  const errs = await open(page, {}); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'See the lesson again' }).click(); await answer(page, 'wrong'); await page.getByRole('button', { name: 'Skip to the race' }).click(); await page.getByRole('button', { name: 'Launch', exact: true }).click(); await flyAll(page, ['wrong', 'wrong', 'wrong', 'wrong', 'right', 'wrong']); await lastOne(page);
   await expect(page.locator('.results h1')).toBeFocused(); await expect(page.locator('.ideas .fixed').first()).toContainText('then got a new one right'); await expect(page.locator('.hero.fixed .crowd')).toBeVisible(); await expect(page.locator('#live')).toContainText('the town is cheering'); await expect(page.locator('.ideas .ba')).toContainText('Before the lesson you guessed');
   const order = await page.locator('.results h1, .ideas, .ba, .huge').evaluateAll((x) => x.map((e) => e.className.split(' ')[0] || e.tagName)); expect(order.at(-1)).toBe('huge');
   const go = page.locator('.ideas .shaky button').first(); await go.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await expect(page.locator('.race')).toBeVisible(); expect(errs).toEqual([]);
+});
+test('the fix-it lap brings missed ideas back once with new facts, by keyboard, and the last question is dropped when it would repeat', async ({ page }) => {
+  const errs = await open(page, {}); await toRace(page); const missed: string[] = [], seen: string[] = [];
+  for (let i = 0; i < 5; i++) { const q = await current(page); seen.push(q.ask); if (q.card === 0 && !missed.length) { missed.push(q.id); await answer(page, 'wrong'); } await answer(page, 'right'); if (i < 4) await page.locator('.q [data-next]').click(); }
+  expect(missed).toHaveLength(1); const go = page.locator('.q [data-next]'); await expect(go).toHaveText('Start the fix-it lap'); await go.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('.qhead')).toContainText('Fix-it lap: 1 of 1'); await expect(page.locator('.worth')).toContainText('A miss costs nothing'); await expect(page.locator('#live')).toContainText('Fix-it lap'); await expect(page.getByRole('button', { name: /^Clue/ })).toHaveCount(0);
+  const q = await current(page); expect(q.card).toBe(0); expect(seen).not.toContain(q.ask); await answer(page, 'right', true); await expect(page.locator('.q')).toContainText('Fixed it!'); await expect(page.locator('#live')).toContainText('Fixed it!'); await page.keyboard.press('Enter');
+  await expect(page.locator('.results')).toBeVisible({ timeout: 15000 }); await expect(page.locator('.ideas .fixed')).toHaveCount(1); await expect(page.locator('.results h1')).toContainText('You fixed an idea!'); expect(errs).toEqual([]);
 });
