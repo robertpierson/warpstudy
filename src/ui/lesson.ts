@@ -2,6 +2,7 @@
 import { show, stage } from '../app.ts';
 import { btn, fill, h, readAloud, rich, say, spoken } from './dom.ts';
 import { answerBox } from './ask.ts';
+import { figure } from './figs.ts';
 import { checkAnswer, checkChoice, mistakeWhy } from '../answers.ts';
 import { lessonDone, type Trip } from '../learn.ts';
 import { rng, shuffle } from '../rng.ts';
@@ -31,14 +32,14 @@ export function lesson(trip: Trip) {
   if (L.worked?.length) pages.push(() => { let k = 1; const list = h('ol', { class: 'say', style: 'margin:0;padding-left:1.4rem;display:grid;gap:.6rem' }), more = btn(T('Next step'), () => step(), 'main big'), step = () => { if (k > L.worked!.length) return next(); const li = h('li', { class: 'clue', style: 'display:list-item' }, ...rich(L.worked![k - 1])); list.append(li); if (k > 1) say(spoken(L.worked![k - 1])); k++; if (k > L.worked!.length) more.replaceChildren(T('Got it')); }; step(); return h('div', { class: 'col' }, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('One worked all the way')), list, more); });
   pages.push(() => { const got = lessonDone(trip.topic); fx('level'); setTimeout(() => flash(slot.getBoundingClientRect()), 60); return h('div', { class: 'col' }, h('h2', { style: 'font-size:1.8rem', tabindex: '-1' }, T('You\'re ready to fly.')), h('div', { class: 'col', style: 'gap:.5rem' }, L.cards.map((c) => h('div', { class: 'note' }, h('b', { class: 'gold' }, ...rich(c.name)), h('div', null, ...rich(c.rule))))), got > 0 && h('p', { class: 'mint' }, T('+{n} XP for a new lesson', { n: got })), btn(T('To the launch pad'), () => lobby(trip), 'main big')); });
   function cardPage(c: Card, i: number) {
-    const el = h('div', { class: 'col' }), perm = shuffle([...c.choices.keys()], rng(c.ask + i)), fb = h('p', { class: 'fb' }), gone: number[] = [];
+    const el = h('div', { class: 'col' }), perm = shuffle([...c.choices.keys()], rng(c.ask + i)), fb = h('p', { class: 'fb' }), gone: number[] = [], fig = figure(trip.topic, i);
     const box = answerBox({ kind: 'choice', choices: c.choices, answer: c.right, ask: c.ask }, perm, () => {}, (k) => {
       if (c.choices[k] !== c.right) { gone.push(k); box.cross(gone); fb.replaceChildren(...(rich(c.wrongWhy?.[k] ?? T('Not quite. Look at the example again.')) as Node[])); fx('soft'); say(spoken(fb.textContent ?? '')); return; }
-      fx('right'); flash(slot.getBoundingClientRect()); slot.classList.remove('flip'); void slot.offsetWidth; slot.classList.add('flip');
-      fill(el, h('h2', { style: 'font-size:1.15rem', class: 'mint', tabindex: '-1' }, T('Right.'), ' ', h('span', { style: 'color:#fff' }, ...rich(c.why))), h('div', { class: 'rule' }, ...rich(c.rule)), c.whyTrue && h('p', { class: 'say' }, ...rich(c.whyTrue)), h('p', { class: 'dim' }, T('It\'s called'), ' ', h('b', { class: 'gold' }, ...rich(c.name)), '.'), nextBtn());
+      fx('right'); flash(slot.getBoundingClientRect());
+      fill(el, h('h2', { style: 'font-size:1.15rem', class: 'mint', tabindex: '-1' }, T('Right.'), ' ', h('span', { style: 'color:#fff' }, ...rich(c.why))), fig?.el, h('div', { class: 'rule' }, ...rich(c.rule)), c.whyTrue && h('p', { class: 'say' }, ...rich(c.whyTrue)), h('p', { class: 'dim' }, T('It\'s called'), ' ', h('b', { class: 'gold' }, ...rich(c.name)), '.'), nextBtn()); fig?.done();
       say(`${T('Right.')} ${spoken(c.why)} ${spoken(c.rule)} ${spoken(c.whyTrue ?? '')} ${T('It\'s called')} ${spoken(c.name)}.`); el.querySelector<HTMLElement>('[data-next]')!.focus();
     });
-    el.append(h('div', { class: 'say' }, ...rich(c.example) as Node[]), h('p', { class: 'ask', tabindex: '-1' }, ...rich(c.ask) as Node[]), box.el, fb); const r = readBtn(`${c.example} ${c.ask} ${c.choices.join('. ')}`); if (r) el.append(r); return el;
+    el.append(h('div', { class: 'say' }, ...rich(c.example) as Node[]), ...(fig ? [fig.el] : []), h('p', { class: 'ask', tabindex: '-1' }, ...rich(c.ask) as Node[]), box.el, fb); const r = readBtn(`${c.example} ${c.ask} ${c.choices.join('. ')}`); if (r) el.append(r); return el;
   }
   function draw() {
     if (at) fx('fold'); count.textContent = ''; slot.replaceChildren(pages[at]()); slot.classList.remove('flip'); void slot.offsetWidth; slot.classList.add('flip');

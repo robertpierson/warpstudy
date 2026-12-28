@@ -42,7 +42,7 @@ label{font-weight:650}a{color:var(--cyan)}
 .bubble{position:absolute;background:#fff;color:#0b0a22;font-weight:750;padding:.35rem .7rem;transform:translate(-50%,-100%);pointer-events:none;box-shadow:0 0 0 4px var(--ink);z-index:4;animation:pop .2s both;max-width:15rem}
 @keyframes pop{from{scale:.5;opacity:0}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
-.topic{display:flex;flex-direction:column;gap:.5rem;text-align:left;align-items:flex-start;justify-content:flex-start;padding:1rem;background:var(--panel);--keyline:var(--line);min-height:150px}.topic h2,.topic h3{font-size:1.25rem}.topic.first{--keyline:var(--gold)}.topic span{font-weight:500}
+.topic{display:flex;flex-direction:column;gap:.5rem;text-align:left;align-items:flex-start;justify-content:flex-start;padding:1rem;background:var(--panel);--keyline:var(--line);min-height:150px}.topic h2,.topic h3{font-size:1.25rem}.topic.first{--keyline:var(--gold)}.topic.own{--keyline:var(--mint)}.topic span{font-weight:500}
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:4px solid var(--line);padding:.7rem 16px;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:center;animation:rise .3s both}.savebar .btn{min-width:11.5rem}@keyframes rise{from{transform:translateY(100%)}}
 /* lesson */
 .lesson{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;gap:12px}
@@ -50,6 +50,7 @@ label{font-weight:650}a{color:var(--cyan)}
 .lesson .ask{font-size:1.38rem;font-weight:750;line-height:1.3}.lesson .say{font-size:1.22rem;line-height:1.42}
 .flip{animation:flip .42s both;transform-style:preserve-3d}@keyframes flip{from{transform:perspective(900px) rotateY(-78deg);opacity:.2}}
 .steps{display:flex;gap:6px}.steps i{height:8px;flex:1;background:#2c2a66}.steps i.on{background:var(--gold)}
+.fig{position:relative;width:min(100%,450px);aspect-ratio:150/44;align-self:center}.fig canvas{width:100%;height:100%;display:block}.fig span{position:absolute;transform:translate(-50%,-50%);font-size:.82rem;font-weight:750;line-height:1;white-space:nowrap;color:#fff}.fig .l{transform:translate(0,-50%)}.fig .r{transform:translate(-100%,-50%)}.fig .d{color:var(--ink)}.fig .g{color:var(--gold)}.fig .m{color:var(--mint)}.fig .b{background:var(--panel);padding:.12em .3em}
 .choices{display:grid;gap:8px}.choices .btn{justify-content:flex-start;text-align:left;font-size:1.08rem}
 .btn.gone{color:#aebada;text-decoration:line-through;background:#17123c;--keyline:#5c1746}.btn.yes{background:#0f6f86;--keyline:var(--mint);color:#fff}
 .rule{border:0;background:var(--panel2);padding:.8rem 1rem;font-weight:750;font-size:1.16rem;color:#ffe9a0}
@@ -106,7 +107,8 @@ details summary{cursor:pointer;font-weight:750;min-height:48px;display:flex;alig
 .q{align-items:flex-start}.q .in>*{flex:none}.answer input{flex:1 1 9rem;min-width:0}
 .zone{font-size:.76rem;width:92px}
 .pads summary{color:var(--dim)}
-@media (max-width:760px){.lane{max-width:calc(100vw - 200px);overflow:hidden;text-overflow:ellipsis}.race.over .lane{max-width:none}.shop .top{gap:.45rem}.shop .top h1{min-width:0}.savebar{padding:.5rem 12px;font-size:.92rem}.savebar .btn{min-width:0;flex:1;padding:.3rem .5rem}.savebar .row{width:100%;flex-wrap:nowrap}body:has(.savebar) .menu{padding-bottom:142px}.lesson .tag{display:none}.zone{font-size:.7rem;width:70px}.bartop .btn{padding:.2rem .55rem;font-size:.85rem}}
+body:not(:has(.menu,.results)) .savebar{display:none}
+@media (max-width:760px){.fig span{font-size:.7rem}.lane{max-width:calc(100vw - 200px);overflow:hidden;text-overflow:ellipsis}.race.over .lane{max-width:none}.shop .top{gap:.45rem}.shop .top h1{min-width:0}.savebar{padding:.5rem 12px;font-size:.92rem}.savebar .btn{min-width:0;flex:1;padding:.3rem .5rem}.savebar .row{width:100%;flex-wrap:nowrap}body:has(.savebar) .menu{padding-bottom:142px}.lesson .tag{display:none}.zone{font-size:.7rem;width:70px}.bartop .btn{padding:.2rem .55rem;font-size:.85rem}}
 .zone[data-z="10"]{transform:translateX(-86%);align-items:flex-end}.map .track{right:52px}
 @media (max-width:760px){.menu>.col{position:static!important}.tl{display:none}.zone.now:not(.next) span{display:none}.map .track{right:42px}.menu .stats{margin-bottom:-.4rem}}
 .race.over .bartop,.race.over .nextz,.race.over .sign{display:none}

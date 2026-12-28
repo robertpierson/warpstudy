@@ -44,3 +44,9 @@ test('no sideways scroll at 360 px, and buttons are big enough', async ({ browse
   await look('menu'); await p.getByRole('button', { name: 'Settings' }).click(); await look('settings'); await p.getByRole('button', { name: 'Menu' }).click(); await toRace(p); await look('race'); await answer(p); await look('reveal'); expect(bad).toEqual([]); await ctx.close();
 });
 test('it still plays without WebGL', async ({ page }) => { const errs = await open(page, {}); await page.goto('./?flat'); await toRace(page); await answer(page); await expect(page.locator('[data-next]')).toBeVisible(); expect(errs).toEqual([]); });
+test('someone who never knows can still finish: "idk" asks for a clue, and "Show me how" is there after the last one', async ({ page }) => {
+  const errs = await open(page, { lessons: [], set: { mute: true, clock: 'off', quick: true } }); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'Skip to the race' }).click(); await page.getByRole('button', { name: 'Launch', exact: true }).click(); await page.locator('.race').waitFor();
+  const how = page.getByRole('button', { name: 'Show me how' }), next = page.locator('[data-next]'), box = page.locator('#answer'); let typed = 0;
+  for (let q = 0; q < 14 && !(await page.locator('.race.over').count()); q++) { const worm = page.getByRole('button', { name: /^(No thanks|Stay|Skip)/ }); if (await worm.count()) await worm.first().click(); for (let i = 0; i < 5 && !(await next.count()); i++) { if (await how.count()) await how.click(); else if (await box.count()) { typed++; await box.fill('idk'); await box.press('Enter'); } else await page.getByRole('button', { name: /^Clue, then/ }).click(); } await next.click(); await page.waitForTimeout(200); }
+  expect(typed).toBeGreaterThan(0); await page.getByRole('button', { name: 'See the results' }).click(); expect(errs).toEqual([]);
+});

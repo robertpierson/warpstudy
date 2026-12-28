@@ -100,7 +100,7 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] submission/: story.md, tagline.txt, built-with.txt, links.txt, SUBMIT.md, 8 gallery + cover + GIF
 - [x] video/demo.mp4 100 to 140 s with sound, captions.srt, thumbnail, title and description
 - [x] Submission checks test; no key or private text in folder or git
-- [ ] Live site opened in a fresh browser and a race played
+- [x] Live site opened in a fresh browser and a race played
 - [ ] Improve loop 5 times or past 8:30 PM
 - [ ] MORNING.md
 

@@ -161,7 +161,7 @@ function checkText(q: Question, input: string, ctx: Ctx): Judged {
 export function checkAnswer(q: Question, input: string, ctx: Ctx = {}): Judged {
   const s = clean(input);
   if (!s) return { v: 'again', say: 'Type an answer first.' };
-  if (ctx.tried?.some((t) => clean(t).toLowerCase() === s.toLowerCase())) return { v: 'again', say: 'You already tried that one.' };
+  if (ctx.tried?.some((t) => clean(t).toLowerCase() === s.toLowerCase())) return { v: 'again', say: 'You already tried that one. Change it, or take a clue.' };
   if (q.kind === 'number') return checkNumber(q, s);
   if (q.kind === 'expression') return checkExpression(input.trim(), [q.answer, ...q.accept], { ask: q.ask, isDerivative: q.check?.how === 'derivative' || q.check?.how === 'antiderivative' });
   return checkText(q, s, ctx);
