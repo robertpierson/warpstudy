@@ -45,3 +45,19 @@ Fun 8, looks 9, teaching 6, clarity 6, bugs 8.
 A separate helper solved the 54 new questions without seeing the answers. All 54 matched. It said five were worded too hard for a 7-year-old, and I rewrote them.
 
 After: fun 8, looks 9, teaching 9, clarity 9, bugs 9.
+
+## Round 4: a blind player with only the keyboard and the live region
+
+I played from the menu to the results with Tab, Enter and typing, and logged only the focused control and what the live region said. This is not the same as a real screen reader, which I could not test.
+
+Fun 8, looks n/a, teaching 6, clarity 7, bugs 7.
+
+| The worst things | What I did |
+|---|---|
+| Each lesson card moved focus to its question, so the example above it was never heard ([picture](shots/improve/4a-example-first.png)) | The example is said when the card opens |
+| "The big idea" said only its title | It says the idea and the comparison |
+| A Shield or Scout was offered after the last question, when it can't be used, and took the focus | It is only offered when a question is left to use it on |
+| The choice of Shield or Scout was never said | "Two clean answers in a row. Pick one." is part of the message |
+| New questions didn't say their number or worth, and the launch pad said its title twice but not how long the race takes | Both are said once |
+
+After: fun 8, teaching 9, clarity 9, bugs 9.

@@ -22,7 +22,7 @@ export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; 
   if (o.scene) { stage.setMode(o.scene); if (o.scene !== 'race' && o.scene !== 'show') stage.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }); }
   if (o.tune) music(o.tune, 0); leave = o.leave ?? null;
   if (o.focus !== false) { const f = el.querySelector<HTMLElement>(o.focus ?? 'h1, h2'); if (f) { if (!f.matches('button, input, a')) f.tabIndex = -1; f.focus({ preventScroll: true }); } }
-  if (o.title) say(o.title);
+  if (o.title && document.activeElement?.textContent !== o.title) say(o.title); // the focused heading already says it
   if (!rested && performance.now() > 45 * 60e3 && (name === 'menu' || name === 'results')) { rested = true; setTimeout(() => toast(S.ask ? T('Good stopping point. Everything is saved.') : T('Good stopping point.'), 6000), 1200); }
 }
 export const looks = () => { const c = document.documentElement.classList; c.toggle('contrast', S.set.contrast); c.toggle('less', stage.calm); document.documentElement.lang = S.set.lang; };
