@@ -1,5 +1,5 @@
 // Pictures and tiles for everything you can wear, shared by the hangar, the shop and the season page.
-import { bannerPic, cached, coinPic, img, shipPic, stage } from '../app.ts';
+import { bannerPic, cached, coinPic, img, shipPic, stage, toolPic } from '../app.ts';
 import { Layer } from '../render/layer.ts';
 import { layerUrl } from '../render/pixel.ts';
 import { C } from '../render/palette.ts';
@@ -7,9 +7,10 @@ import { drawBadge } from '../render/badge.ts';
 import { trailById } from '../render/trails.ts';
 import { drawBeam } from '../scene/show.ts';
 import { launchById, victoryById } from '../scene/moves.ts';
-import { S } from '../save.ts';
+import { S, keep } from '../save.ts';
+import { volumes } from '../audio.ts';
 import { canWear, owns, price, type Kind, type Piece } from '../shop.ts';
-import { btn, h } from './dom.ts';
+import { btn, fill, h } from './dom.ts';
 import { T } from '../i18n.ts';
 import { fx } from '../audio.ts';
 import type { Rarity } from '../tuning.ts';
@@ -52,4 +53,9 @@ export function flyCoins(from: Element | null, to: Element | null, n = 10) {
   const x0 = a.x + a.width / 2, y0 = a.y + a.height / 2, x1 = b.x + 11, y1 = b.y + b.height / 2;
   for (let i = 0; i < n; i++) { const c = img(coinPic(), 'pix flycoin', 22, 22); c.style.left = `${x0 - 11}px`; c.style.top = `${y0 - 11}px`; document.body.append(c); const dx = Math.sin(i * 2.4) * 60, dy = -30 - ((i * 37) % 50);
     const go = c.animate([{ transform: 'translate(0,0) scale(.4)' }, { transform: `translate(${dx}px,${dy}px) scale(1.2)`, offset: 0.35, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: `translate(${x1 - x0}px,${y1 - y0}px) scale(.8)` }], { duration: 620 + i * 22, delay: i * 26, fill: 'both', easing: 'ease-out' }); go.onfinish = () => { c.remove(); if (i % 3 === 0) fx('coin'); }; }
+}
+/** An icon with its word. Phones show only the icon, and the button's own label says the rest. */
+export const tool = (pic: string, t: string): Node[] => [img(pic, 'pix', 22, 22), h('span', { class: 'tl' }, t)];
+export function muteButton() {
+  const face = () => { fill(b, tool(toolPic(S.set.mute ? 'off' : 'on'), S.set.mute ? T('Sound on') : T('Mute'))); b.setAttribute('aria-label', S.set.mute ? T('Sound on') : T('Mute')); }, b = btn('', () => { S.set.mute = !S.set.mute; volumes(); keep(); face(); }, 'small ghost'); face(); return b;
 }

@@ -10,3 +10,9 @@ for (const [name, size, set] of [['200% zoom', { width: 683, height: 384 }, {}],
   await go('Play'); await look('topics'); await page.locator('.topic').first().click(); await look('lobby', 'Launch'); await go('Launch'); await expect(page.locator('.race')).toBeVisible(); await look('race', 'Pause'); await answer(page, 'wrong'); await look('clue'); await answer(page); await expect(page.locator('[data-next]')).toBeVisible(); await look('reveal', 'Next question'); await page.waitForTimeout(1500); await go('Pause'); await look('paused', 'Keep flying');
   expect(bad).toEqual([]); expect(errs).toEqual([]);
 });
+
+test('sound can be turned off before anything plays, and stays off in the race', async ({ page }) => {
+  await open(page); await page.getByRole('button', { name: 'Mute', exact: true }).click(); await expect(page.getByRole('button', { name: 'Sound on', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'Skip to the race' }).click(); await page.getByRole('button', { name: 'Launch', exact: true }).click(); await page.keyboard.press('Enter');
+  await expect(page.locator('.race').getByRole('button', { name: 'Sound on', exact: true })).toBeVisible();
+});

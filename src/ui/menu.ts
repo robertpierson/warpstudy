@@ -12,6 +12,7 @@ import { LEARNERS, type Learner } from '../tuning.ts';
 import { pilotLevel, topicMinutes, type Trip } from '../learn.ts';
 import { fx } from '../audio.ts';
 import { topicPic } from './pics.ts';
+import { muteButton } from './pieces.ts';
 import type { Deck } from '../types.ts';
 
 export const tripFor = (id: string, title: string, deck: Deck): Trip => ({ topic: id, title, deck, quick: S.set.quick, runs: [], friends: false });
@@ -34,7 +35,7 @@ export function menu() {
       S.races > 0 && h('div', { class: 'stats' }, h('span', { class: 'stat gold num' }, T('{n} coins', { n: S.coins })), h('span', { class: 'stat num' }, T('Pilot level {n}', { n: pilotLevel() }))),
       S.resume && btn(T('Keep flying: {t}', { t: TOPICS.find((t) => t.id === S.resume!.topic)?.deck.title ?? S.resume.deck?.title ?? T('your race') }), go(resumeRace), 'big'),
       h('nav', { class: 'keys', 'aria-label': T('Main menu') }, btn(T('Play'), go(play), 'main'), btn(T('Use my notes'), go(extra.notes)), btn(T('Friends'), go(extra.friends)), btn(T('Hangar'), go(extra.hangar)), btn([T('Season'), extra.badge?.()], go(extra.season)), btn(T('Settings'), go(settings)), btn(h('span', { lang: S.set.lang === 'es' ? 'en' : 'es' }, S.set.lang === 'es' ? 'English' : 'Español'), go(() => { S.set.lang = S.set.lang === 'es' ? 'en' : 'es'; keep(); looks(); menu(); })))),
-    h('div', { class: 'stillbtn row' }, still), bubbles);
+    h('div', { class: 'stillbtn row' }, still, muteButton()), bubbles);
   bubbles.replaceChildren(); show('menu', el, { scene: 'town', tune: 'town', focus: '.keys .main', title: undefined });
   const place = () => { const narrow = innerWidth <= 760; stage.setView({ x: 0, y: narrow ? innerHeight * 0.08 : 0, w: innerWidth, h: narrow ? innerHeight * 0.56 : innerHeight }); hots.replaceChildren(...pokeables()); }; place(); const on = () => { if (document.contains(el)) place(); else removeEventListener('resize', on); }; addEventListener('resize', on);
 }

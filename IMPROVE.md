@@ -97,3 +97,18 @@ Fun 8, looks 9, teaching 8, clarity 7, bugs 6.
 A security review of my last commit also found that a huge junk line could make the notes page slow. Each cut now looks at a small window, and a test times it.
 
 After: fun 8, looks 9, teaching 9, clarity 9, bugs 9. "sin x" without brackets still gets a free "try again", as the plan for this game asks.
+
+## Round 7: a player on mute
+
+Two races on a phone and a laptop with the sound off from the first screen. I checked every sound the game makes against what shows on screen at the same moment.
+
+Fun 8, looks 8, teaching 9, clarity 7, bugs 8.
+
+| The worst things | What I did |
+|---|---|
+| No way to turn the sound off from the menu. You had to find Settings, or start a race | A sound button sits by "Still the town" ([picture](shots/improve/7a-mute.png)) |
+| On a phone, "Your best behind 120" ran under the next planet's name and the fan's speech bubble ([picture](shots/improve/7b-labels.png)) | It sits above both |
+| The results said "After: not yet" when no first guess was made. After what? | It says "Last question: not yet" |
+| Nothing is carried by sound alone | Kept. Right, wrong, clues, calls, passing and time warnings all have words |
+
+After: fun 8, looks 9, teaching 9, clarity 9, bugs 9.

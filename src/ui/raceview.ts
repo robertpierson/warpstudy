@@ -1,4 +1,5 @@
 import type { Question } from '../types.ts';
+import { muteButton, tool } from './pieces.ts';
 import { cluePic, folkPic, img, shipPic, show, stage, toolPic, zonePic } from '../app.ts';
 import { btn, fill, h, hush, plural, readAloud, reading, rich, say, spoken } from './dom.ts';
 import { answerBox, scratch, type Box } from './ask.ts';
@@ -9,7 +10,7 @@ import { scale } from '../engine.ts';
 import { levelName, type RaceCtl, type Result, type Runner } from '../racectl.ts';
 import type { Trip } from '../learn.ts';
 import { after, onFrame } from '../time.ts';
-import { fx, volumes, music } from '../audio.ts';
+import { fx, music } from '../audio.ts';
 import { C } from '../render/palette.ts';
 import { FOLK } from '../scene/cast.ts';
 import { trailById } from '../render/trails.ts';
@@ -128,9 +129,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
   function toggleRead() { if (reading.on) { hush(); ctl.hold('reading', false); } else readIt(); }
   function readIt() { const Q = ctl.q; if (ctl.reveal || ctl.offered) return void readAloud(ctl.reveal ? `${Q.why} ${Q.steps.join('. ')}` : T('A Wormhole opens. Take it?')); ctl.hold('reading', true); const text = `${Q.ask} ${(ctl.perm.length ? ctl.perm.map((i) => Q.choices![i]) : []).join('. ')}`; if (!readAloud(text, () => ctl.hold('reading', false))) ctl.hold('reading', false); }
   function pause(on: boolean) { if (over || on === paused) return; paused = on; ctl.hold('pause', on); if (on) { hush(); scene.querySelectorAll('.zonecall').forEach((x) => x.remove()); } const v = root.querySelector('.pauseveil'); v?.remove(); q.style.position = 'relative'; for (const e of [inn]) e.inert = on; if (on) { const b = btn(T('Keep flying'), () => pause(false), 'main big'); q.append(h('div', { class: 'pauseveil' }, h('div', { class: 'col center' }, h('h2', null, T('Paused')), h('p', { class: 'dim' }, T('The question is hidden and the clock has stopped. Your race is saved.')), h('div', { class: 'row', style: 'justify-content:center' }, b, btn(T('Save and leave'), leaveRace, 'ghost'))))); b.focus(); } else { (box ? inn.querySelector<HTMLElement>('.qtext') : inn.querySelector<HTMLElement>('[data-next]'))?.focus(); } }
-  const tool = (pic: string, t: string): Node[] => [img(pic, 'pix', 22, 22), h('span', { class: 'tl' }, t)], muteFace = () => tool(toolPic(S.set.mute ? 'off' : 'on'), S.set.mute ? T('Sound on') : T('Mute'));
-  const muteBtn = btn(muteFace(), () => { S.set.mute = !S.set.mute; volumes(); keep(); fill(muteBtn, muteFace()); named(); }, 'small ghost'), named = () => muteBtn.setAttribute('aria-label', S.set.mute ? T('Sound on') : T('Mute')); named();
-  tools.append(btn(tool(toolPic('read'), T('Read it')), toggleRead, 'small ghost', { 'aria-label': T('Read it to me') }), muteBtn, btn(tool(toolPic('pause'), T('Pause')), () => pause(true), 'small ghost', { 'aria-label': T('Pause') }));
+  tools.append(btn(tool(toolPic('read'), T('Read it')), toggleRead, 'small ghost', { 'aria-label': T('Read it to me') }), muteButton(), btn(tool(toolPic('pause'), T('Pause')), () => pause(true), 'small ghost', { 'aria-label': T('Pause') }));
   const leaveRace = () => { save(); menu(); };
   function save() { if (!over) { S.resume = { ...ctl.resume(), before: trip.before, deck: S.decks[trip.topic] || !trip.topic.startsWith('deck-') ? undefined : trip.deck, others: trip.runs, room: trip.room, from: trip.from, host: trip.host }; keep(); } }
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (viewing) back(minis.get(viewing)); else pause(!paused); } }, onHide = () => { ctl.hold('hidden', document.hidden); if (document.hidden) hush(); };
@@ -149,7 +148,7 @@ export function raceView(ctl: RaceCtl, trip: Trip) {
   stage.onSpots = (spots, signs) => {
     const w = scene.clientWidth, r = scene.getBoundingClientRect();
     for (const s of spots) { const l = labels.get(s.id)!, o = offs.get(s.id)!, mine = s.id === me, rc = mine ? null : ctl.runners.find((x) => x.id === s.id); l.style.display = s.hidden || s.side ? 'none' : ''; o.style.display = !s.hidden && s.side ? '' : 'none'; if (s.hidden) continue; const d = Math.round(s.dist), name = mine ? S.name || T('You') : rc!.name, tag = mine || rc!.kind === 'best' ? '' : `, ${T(rc!.kind)}${rc!.run?.own ? ', ' + T('own clock') : ''}`, t = `${name}${tag} ${d}`;
-      if (!s.side) { if (l.textContent !== t) l.textContent = t; l.style.transform = `translate(${Math.round(Math.max(0, Math.min(w - 160, mine ? 0 : s.x - r.left - 60)))}px,${Math.round(s.y - r.top + 3)}px)`; } else { const a = mine ? (s.side > 0 ? `${name} ▶` : `◀ ${name}`) : s.side > 0 ? `${name} ${T('ahead')} ${s.gap} ▶` : `◀ ${name} ${T('behind')} ${-s.gap}`; if (o.textContent !== a) o.textContent = a; o.className = `off num ${s.side < 0 ? 'l' : ''}`; o.style.transform = `translateY(${Math.round(s.y - r.top + s.h * 0.4)}px)`; } }
+      if (!s.side) { if (l.textContent !== t) l.textContent = t; l.style.transform = `translate(${Math.round(Math.max(0, Math.min(w - 160, mine ? 0 : s.x - r.left - 60)))}px,${Math.round(s.y - r.top + 3)}px)`; } else { const a = mine ? (s.side > 0 ? `${name} ▶` : `◀ ${name}`) : s.side > 0 ? `${name} ${T('ahead')} ${s.gap} ▶` : `◀ ${name} ${T('behind')} ${-s.gap}`; if (o.textContent !== a) o.textContent = a; o.className = `off num ${s.side < 0 ? 'l' : ''}`; o.style.transform = `translateY(${Math.round(Math.min(s.y - r.top + s.h * 0.4, r.height - (s.side < 0 ? 76 : 52) - (narrow() ? 62 : 0)))}px)`; } }
     const list = S.set.fewer ? signs.filter((s) => s.v % 100 === 0) : signs; while (signEls.length < list.length) { const e = h('div', { class: 'sign num' }); signEls.push(e); scene.append(e); }
     signEls.forEach((e, i) => { const s = list[i]; e.style.display = s ? '' : 'none'; if (!s) return; const z = s.v % 100 === 0; e.className = `sign num ${z ? 'z' : ''}`; const t = z ? T(ZONES[s.v / 100].name) + ' ' + s.v : String(s.v); if (e.textContent !== t) e.textContent = t; e.style.transform = `translateX(${Math.round(s.x * stage.px.k - r.left + 4)}px)`; });
     const nz = zoneIndex(ctl.dist) + 1, t = nz <= 10 && !over ? T('{z} in {n}', { z: T(ZONES[nz].name), n: nz * 100 - ctl.dist }) : ''; if (nextZone.textContent !== t) nextZone.textContent = t;
