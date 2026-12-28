@@ -15,9 +15,13 @@ The front page is `index.html` and the game is `play.html`. `npm run build` make
 
 ## How it works
 
-- **Lesson first.** A guess before the lesson, one big idea, 3 to 5 small cards, then the race. The same idea comes back after the race with new facts, so you can see if it stuck.
-- **A wrong guess turns into a clue.** You drop one level and keep going. Every answer ends with one line on why it is right.
-- **Everyone gets the same questions.** Your ship flies 100, 80, 60 or 30 for each one, depending on how much help you used.
+- **Lesson first.** A guess before the lesson, one big idea, 3 to 5 small cards, then the race.
+- **A wrong guess turns into a clue.** You drop one level and keep going. The first clue is a nudge, the second is the next step, and the third gets you most of the way. None of them gives the answer.
+- **Still stuck? You get an example.** The line in the notes that explains it, then a similar problem solved one step per tap, then your own question again. The clock waits.
+- **"What went wrong?"** After a known mistake you pick from three reasons, twice a race at most. It costs nothing.
+- **The fix-it lap.** Each idea you missed comes back once with new facts, three at most. Getting it right wins back half of what you lost on it.
+- **Results are about ideas first.** Knew it, Fixed it or Still shaky, with one tap to practice a shaky one. Distance and coins come after.
+- **Everyone gets the same questions.** Your ship flies 100, 80, 60 or 40 for each one, depending on how much help you used. It flies 30 when you get it after an example, and 20 when you are shown the answer.
 - **Code checks the answers, never an AI.** Numbers use exact fractions. Math like `x(3x + 2)` is compared with `3x^2 + 2x` at 18 points.
 
 ## Your own notes

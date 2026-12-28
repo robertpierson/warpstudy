@@ -38,3 +38,10 @@
 - The Windows app is Electron, packed with electron-builder (new package, only used to build). It loads the same files from inside the app and lets the page do nothing else on the computer. It is not signed, so Windows shows a warning, and the page says so.
 - Links made in the Windows app point to the website, because the app has no address of its own.
 - The story scenes of the video are real 3D scenes, modelled and animated by a script in Blender. The gameplay in the middle is still the real game.
+- Clues: every ready question's three clues were read again in order. Each must add a step the one before didn't have, and none may contain the answer. A test checks the answer part.
+- Example, then your own question: 30 when you get it after the example, 20 when you are shown the answer, 40 with all three clues. The clock waits while an example is open.
+- "What went wrong?" is only for ready topics, and only for the 117 questions where each reason leads to its own wrong answer. Notes and AI decks don't get it, because nothing proves their reasons. It can be asked before a question opens its example, and never after. A race that is reopened asks no more.
+- Fix-it lap: one try, no clues, half of the lost distance back, biggest loss first. The Wormhole and flagged questions don't come back. An idea with no other question about it is left out instead of repeating the same facts.
+- Runs get one more number for the lap. Old links and codes have none, and still open.
+- Tailwind now starts 80 behind, not 60. With the lap added, 60 let a clearly better player win only 78% of the time and missing on purpose win 18%. At 80 it is 88% and 8%.
+- "One last thing" is skipped when the lap already asked about that idea.

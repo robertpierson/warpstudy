@@ -344,7 +344,7 @@ Answer: 16. At metaphase the copies are made but not yet split, so 8 x 2 = 16.
 
 Answer: 8. Each round doubles the cells, so 3 rounds give 2 x 2 x 2 = 8.
 
-**c17** (hard) A chimpanzee egg cell has 24 chromosomes. How many does a chimpanzee skin cell have?
+**c17** (hard) A chimpanzee egg cell has 24 chromosomes. How many does a skin cell from the same animal have?
 
 Answer: 48. An egg has half, so a body cell has 24 x 2 = 48.
 
@@ -460,7 +460,7 @@ Answer: 28. By prophase the copies are made and still joined, so 14 x 2 = 28.
 
 Answer: 32. Each round doubles the cells, so 5 rounds give 2 x 2 x 2 x 2 x 2 = 32.
 
-**c17t** (hard, twin of c17) A edible frog egg cell has 13 chromosomes. How many does a edible frog muscle cell have?
+**c17t** (hard, twin of c17) An edible frog egg cell has 13 chromosomes. How many does a muscle cell from the same animal have?
 
 Answer: 26. An egg has half, so a body cell has 13 x 2 = 26.
 
@@ -868,13 +868,13 @@ Answer: `15(5x - 2)^2`. The inside moves 5 times as fast as x, so the answer get
 
 Answer: 7. The derivative is `6x^2 + 1`, and at x = 1 that is 6 + 1.
 
-**d8t** (medium, twin of d8) Find the step with the mistake. For `sin(4x)`: 1) The inside is `4x`. 2) The outside gives `cos(4x)`. 3) So the derivative is `cos(4x)`.
-  - Step 1
+**d8t** (medium, twin of d8) Find the step with the mistake. For `x * sin(x)`: 1) The parts are `x` and `sin(x)`. 2) The first piece is `1 * sin(x)`. 3) The second piece is `x * cos(x)`. 4) Multiply the two pieces.
   - Step 2
   - Step 3
+  - Step 4
   - There is no mistake
 
-Answer: Step 3. They stopped too soon. Multiply by the derivative of the inside to get `4cos(4x)`.
+Answer: Step 4. The product rule adds the two pieces: `sin(x) + x*cos(x)`.
 
 **d9t** (hard, twin of d9) Find the derivative of `x * sin(2x)`.
 
@@ -2265,3 +2265,11 @@ No teacher or student has checked them yet. If you find a mistake, please open a
 - The words and methods follow [OpenStax Prealgebra 2e, 4.1 Visualize Fractions](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions). The answers are checked by exact math.
 
 **Percent changes** and **Derivatives** are worked out from the rules, so the check is the math itself.
+
+## The solved examples
+
+Every question has a solved example with other facts, opened after the third clue. All are in our own words, and none is copied. The game's code works out every number answer again, and checks that no example uses the same facts as its question or its twin (`tests/examples.test.ts`). Nothing is fetched while someone plays. The history, biology, economics and computer examples use the same pages as their lessons above. Outside facts that only the examples use, read on December 28, 2026:
+
+- Chromosome numbers for yeast (32), cats (38) and potatoes (48): [Wikipedia, List of organisms by chromosome count](https://en.wikipedia.org/wiki/List_of_organisms_by_chromosome_count)
+- Sea stars can grow a lost arm back: [NOAA, Are starfish really fish?](https://oceanservice.noaa.gov/facts/starfish.html)
+- Everyday stories, prices and made-up countries are ours.

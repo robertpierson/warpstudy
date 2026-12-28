@@ -5,6 +5,8 @@ cover.png       Cover: the page of notes, halfway to being a ship.
 4-race.png      Racing your own best run.
 5-clue.png      A wrong guess turns into a clue and a reason.
 6-edge.png      The beam at the edge of the universe.
-7-results.png   How far you got, and one thing you fixed.
+7-results.png   What you understand now comes first. A fixed idea gets the town cheering.
 8-calculus.png  Typing real math. The game shows what it read.
+9-example.png   Still stuck? The line in the notes, then one like it, solved a step at a time.
+10-why.png      What went wrong? Three reasons to pick from, and it costs nothing.
 fold.gif        The page folding into the ship.

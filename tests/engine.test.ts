@@ -70,8 +70,8 @@ describe('engine', () => {
     expect(step(c, step(c, p, { p: 'a', q: 1, s: 8, t: 'right' }), { p: 'a', q: 1, s: 9, t: 'flag', v: 0 }).dist).toBe(90);
   });
   it('tailwind uses the leader distance in the event', () => {
-    expect(run(r, [{ t: 'right', lead: 60 }]).dist).toBe(150);
-    expect(run(r, [{ t: 'right', lead: 59 }]).dist).toBe(100);
+    expect(run(r, [{ t: 'right', lead: 80 }]).dist).toBe(150);
+    expect(run(r, [{ t: 'right', lead: 79 }]).dist).toBe(100);
     expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right', lead: 600 }]).dist).toBe(40);
   });
   it('short races reach as far, away ships glide at 60 at most', () => {
