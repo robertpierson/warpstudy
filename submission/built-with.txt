@@ -1,0 +1,15 @@
+typescript
+three.js
+webgl
+glsl
+html5
+css3
+mathml
+web-audio-api
+vite
+vitest
+playwright
+axe-core
+claude-code
+github-pages
+ffmpeg

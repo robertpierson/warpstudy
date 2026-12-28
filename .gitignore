@@ -8,3 +8,4 @@ tmp
 test-results
 playwright-report
 *.log
+.mstack

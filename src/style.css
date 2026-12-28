@@ -55,7 +55,7 @@ label{font-weight:650}a{color:var(--cyan)}
 .rule{border:0;background:var(--panel2);padding:.8rem 1rem;font-weight:750;font-size:1.16rem;color:#ffe9a0}
 .note{background:var(--panel2);padding:.65rem .9rem}
 /* race */
-.race{height:100dvh;display:grid;grid-template-rows:var(--scene,46dvh) auto 1fr;overflow:hidden}
+.race{height:100dvh;display:grid;grid-template-rows:var(--scene,max(210px,min(46dvh,calc(100dvh - 470px)))) auto 1fr;overflow:hidden}
 .race.kb{--scene:19dvh}
 .scene{position:relative;overflow:hidden}.lane{position:absolute;left:8px;top:0;font-weight:750;font-size:.88rem;background:rgba(7,6,26,.88);padding:.08rem .5rem;white-space:nowrap;will-change:transform}.lane.me{font-size:1rem;color:#fff}
 .off{position:absolute;top:0;right:8px;background:rgba(7,6,26,.88);font-weight:750;font-size:.88rem;padding:.08rem .5rem;white-space:nowrap}.off.l{right:auto;left:8px;margin-top:1.6rem}
