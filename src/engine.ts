@@ -11,7 +11,7 @@ export type Ev = {
 };
 export type Log = {
   score: number; base: number; clues: number; wrong: number; timeouts: number;
-  called: boolean; callHit: boolean; tail: boolean; worm: boolean; clean: boolean; first: boolean;
+  called: boolean; callHit: boolean; tail: boolean; worm: boolean; clean: boolean; first: boolean; sure?: boolean; // sure: they used "Call it" here and missed
   power: ('shield' | 'scout')[]; flagged: boolean; right: boolean;
   lap?: boolean;        // this idea came back in the fix-it lap: true when it was right
   back?: number;        // plain distance won back there
@@ -20,7 +20,7 @@ export type Log = {
 export type Player = {
   q: number;            // slot now being played
   level: number; clues: number; crossed: number[]; wrong: number; timeouts: number;
-  called: boolean; worm: boolean; wormAsked: boolean; power: ('shield' | 'scout')[];
+  called: boolean; staked?: boolean; worm: boolean; wormAsked: boolean; power: ('shield' | 'scout')[];
   calls: number; shield: boolean; scout: boolean; clean: number; fixed: number; offer: boolean;
   dist: number; log: Log[]; flagUsed: boolean; done: boolean; seq: number;
   lap: number[];        // which questions come back after the last one
@@ -53,10 +53,11 @@ export const distAt = (p: Player, n: number) => p.log.slice(0, n).reduce((a, l) 
 export const missed = (l: Log) => !l.flagged && (!l.right || l.wrong > 0 || l.timeouts > 0 || !!l.ex);
 /** What a right answer in the lap wins back: part of what was lost, never all of it. */
 export const lapBack = (l: Log) => Math.round(Math.max(0, LEVELS[0].points - l.score) * T.lapBack);
-/** The fix-it lap: each missed idea once, the biggest loss first. The same rule for every racer. */
+/** The fix-it lap: each missed idea once, the biggest loss first. One you were sure about opens it. The same rule for every racer, and the order pays nothing. */
 export function lapFor(race: Race, log: Log[]): number[] {
   const best = new Map<number, number>(); log.forEach((l, i) => { const s = race.slots[i]; if (l.worm || !missed(l) || s?.fix === undefined || s.card === undefined) return; const was = best.get(s.card); if (was === undefined || l.score < log[was].score) best.set(s.card, i); });
-  return [...best.values()].sort((a, b) => log[a].score - log[b].score || a - b).slice(0, T.lapMost);
+  const sure = new Set(log.flatMap((l, i) => (l.sure ? [race.slots[i]?.card] : []))), on = (i: number) => Number(sure.has(race.slots[i].card));
+  return [...best.values()].sort((a, b) => log[a].score - log[b].score || a - b).slice(0, T.lapMost).sort((a, b) => on(b) - on(a));
 }
 
 function finish(race: Race, p: Player, base: number, right: boolean, lead: number | undefined): Player {
@@ -74,13 +75,13 @@ function finish(race: Race, p: Player, base: number, right: boolean, lead: numbe
   if (cleanRow >= T.cleanForReward) { cleanRow = 0; offer = !p.shield || !p.scout; }
   const log = [...p.log, {
     score, base, clues: p.clues, wrong: p.wrong, timeouts: p.timeouts, called: p.called, callHit, tail, worm: p.worm, clean,
-    first: right && !p.wrong && !p.timeouts && !p.clues, power: p.power, flagged: false, right, ...(p.ex ? { ex: true } : {}),
+    first: right && !p.wrong && !p.timeouts && !p.clues, power: p.power, flagged: false, right, ...(p.ex ? { ex: true } : {}), ...(p.staked && (!right || p.wrong || p.timeouts) ? { sure: true } : {}),
   }];
   const q = p.q + 1;
   const next: Player = {
     ...p, q, log, dist: p.dist + score, clean: cleanRow, offer, fixed,
     scout: p.scout || (fixedNow && fixed % T.fixedForScout === 0),
-    level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, worm: false, wormAsked: false, power: [], ex: false,
+    level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, staked: false, worm: false, wormAsked: false, power: [], ex: false,
   };
   if (q === race.slots.length) {
     next.lap = lapFor(race, log);
@@ -114,7 +115,7 @@ export function step(race: Race, p: Player, e: Ev): Player {
   if (wormOffered(race, p)) return e.t === 'worm' ? { ...p, wormAsked: true, worm: e.v === 1 } : p;
   const single = oneTry(race, p);
   switch (e.t) {
-    case 'call': return canCall(race, p) ? { ...p, called: true, calls: p.calls - 1 } : p;
+    case 'call': return canCall(race, p) ? { ...p, called: true, staked: true, calls: p.calls - 1 } : p;
     case 'clue': return canClue(race, p) ? { ...help(race, p, 1), called: false } : p;
     case 'scout': return canScout(race, p) ? { ...help(race, p, 0), called: false, scout: false, power: [...p.power, 'scout'] } : p;
     case 'right': return finish(race, p, p.worm ? T.wormWin : worth(p), true, e.lead);

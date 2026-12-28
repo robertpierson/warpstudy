@@ -27,11 +27,11 @@ export function note(b: Book, key: string, now: number, how: How, o: { choice?: 
 export function studied(b: Book, topic: string, now: number) { for (const [k, s] of Object.entries(b.stars)) if (k.startsWith(topic + '#') && now > s.last) s.last = now; }
 /** In plain notes one card stands for several lines, so there each line is its own idea. */
 export const starKey = (topic: string, deck: Deck, q: Question) => `${topic}#${deck.plain ? hash(q.source).toString(36) : q.card}`;
-type Entry = { q: Question; also?: Question; l: { right: boolean; first: boolean; wrong: number; timeouts: number; clues: number; ex?: boolean; flagged: boolean; called: boolean; callHit: boolean } };
+type Entry = { q: Question; also?: Question; l: { right: boolean; first: boolean; wrong: number; timeouts: number; clues: number; ex?: boolean; flagged: boolean; sure?: boolean } };
 /** After a race, every idea in it gets its next date. */
 export function flown(b: Book, topic: string, deck: Deck, log: Entry[], now: number) {
   const by = new Map<string, Entry[]>(); for (const e of log) if (!e.l.flagged) { const k = starKey(topic, deck, e.q); by.set(k, [...(by.get(k) ?? []), e]); }
-  for (const [k, es] of by) { const miss = es.some(({ l }) => !l.right || l.wrong || l.timeouts || l.ex || l.clues > 1), first = es[0].l.first; note(b, k, now, miss ? 'miss' : first ? 'right' : 'help', { first, choice: es[0].q.kind === 'choice', used: es.flatMap((e) => [e.q.id, ...(e.also ? [e.also.id] : [])]), sure: es.some(({ l }) => l.called && !l.callHit) }); }
+  for (const [k, es] of by) { const miss = es.some(({ l }) => !l.right || l.wrong || l.timeouts || l.ex || l.clues > 1), first = es[0].l.first; note(b, k, now, miss ? 'miss' : first ? 'right' : 'help', { first, choice: es[0].q.kind === 'choice', used: es.flatMap((e) => [e.q.id, ...(e.also ? [e.also.id] : [])]), sure: es.some(({ l }) => !!l.sure) }); }
   return [...by.keys()];
 }
 export type Idea = { key: string; topic: string; title: string; deck: Deck; name: string; rule: string; card: number; qs: Question[]; fresh?: Question };

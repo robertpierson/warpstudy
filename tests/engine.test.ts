@@ -64,6 +64,12 @@ describe('engine', () => {
     for (const l of p.log) expect(l.score + (l.back ?? 0)).toBeLessThan(l.wrong ? 100 : 101);
     expect(run(c, [{ t: 'clue' }, ...Array(6).fill({ t: 'right' })])).toMatchObject({ done: true, lap: [] });
   });
+  it('a missed "Call it" opens the lap: same questions, same distance, only the order', () => {
+    const c: Race = { slots: [0, 1, 2, 3, 4].map((card) => ({ choices: 0, worm: false, card, fix: 0 })) }, miss = [{ t: 'wrong' }, { t: 'right' }] as { t: Ev['t'] }[], bad = Array(5).fill({ t: 'wrong' }) as { t: Ev['t'] }[], good = [{ t: 'right' }] as { t: Ev['t'] }[];
+    const plain = run(c, [...bad, ...bad, ...miss, ...good, ...good]), said = run(c, [...bad, ...bad, { t: 'call' }, ...miss, ...good, ...good]); expect([plain.lap, said.lap]).toEqual([[0, 1, 2], [2, 0, 1]]); expect(said.log[2].sure).toBe(true);
+    const four = run(c, [...bad, ...bad, ...bad, { t: 'call' }, ...miss, ...good]); expect(four.lap).toEqual([0, 1, 2]); // being sure never changes which ideas come back
+    expect(run(c, [{ t: 'call' }, { t: 'right' }]).log[0].sure).toBeUndefined(); expect(run(c, [{ t: 'call' }, { t: 'clue' }, { t: 'right' }]).log[0].sure).toBeUndefined();
+  });
   it('a flag lifts to 60 once, and takes the question out of the lap', () => {
     const f = run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }, { t: 'flag' }, { t: 'flag' }]); expect(f.dist).toBe(60);
     const c: Race = { slots: [{ choices: 0, worm: false, card: 0, fix: 0 }] }, p = run(c, [{ t: 'wrong' }, { t: 'right' }]); expect(inLap(c, p)).toBe(true); expect(step(c, p, { p: 'a', q: 1, s: 9, t: 'flag', v: 0 })).toMatchObject({ done: true, lap: [], dist: 80 });
