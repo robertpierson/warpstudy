@@ -7,6 +7,7 @@ import { TOPICS, topicById } from '../topics/index.ts';
 import { lesson, quizOnce } from './lesson.ts';
 import { copyText } from './friends.ts';
 import { menu, tripFor } from './menu.ts';
+import { remembered } from './sky.ts';
 import type { Trip } from '../learn.ts';
 import type { Question } from '../types.ts';
 import { sixes } from '../study.ts';
@@ -18,7 +19,7 @@ function quiz(title: string, qs: Question[], end: (got: boolean[]) => void) {
 }
 export function study() {
   const start = (id: string) => { const deck = topicById(id)!.deck, { study: s, rest } = sixes(deck, Math.floor(Math.random() * 1e6)); quiz(T('Before the lesson'), s.before, (got) => { s.got = got; lesson({ ...tripFor(id, deck.title, rest), study: s }); }); };
-  show('study', h('main', { class: 'page', style: 'max-width:760px' }, h('div', { class: 'row' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, T('Does it work?'))), h('div', { class: 'panel col' }, h('p', { class: 'say' }, T('Six questions, then the lesson and a race, then six different questions on the same ideas. You see both scores.')), h('p', { class: 'dim' }, T('Takes about 20 minutes. One person\'s scores are a hint, not proof. Nothing is sent anywhere.')), h('div', { class: 'row' }, TOPICS.map((t) => btn(t.deck.title, () => start(t.id), 'small'))))), { scene: 'dock', tune: 'dock', title: T('Does it work?') });
+  show('study', h('main', { class: 'page', style: 'max-width:760px' }, h('div', { class: 'row' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, T('Does it work?'))), h('div', { class: 'panel col' }, h('p', { class: 'say' }, T('Six questions, then the lesson and a race, then six different questions on the same ideas. You see both scores.')), h('p', { class: 'dim' }, T('Takes about 20 minutes. One person\'s scores are a hint, not proof. Nothing is sent anywhere.')), h('div', { class: 'row' }, TOPICS.map((t) => btn(t.deck.title, () => start(t.id), 'small')))), remembered()), { scene: 'dock', tune: 'dock', title: T('Does it work?') });
 }
 /** Runs right after the race. */
 export function studyAfter(trip: Trip, then: () => void) {

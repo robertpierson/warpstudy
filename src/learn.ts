@@ -6,6 +6,8 @@ import { rng } from './rng.ts';
 import type { Deck, Question } from './types.ts';
 import { ideaOf, type RaceCtl } from './racectl.ts';
 import type { Player } from './engine.ts';
+import { flown } from './sky.ts';
+import { topicById } from './topics/index.ts';
 
 const DAY = 86400000;
 export const ideaKey = (topic: string, card: number) => `${topic}#${card}`;
@@ -82,6 +84,7 @@ export function settle(ctl: RaceCtl, trip: Trip, now = Date.now()): Settled {
     if (l.right && l.clues) mission('cluewin'); if (l.right && q.level === 'hard') mission('hard'); if (l.callHit) mission('call'); if (l.first) mission('first');
   });
   S.review = S.review.slice(-400);
+  if (topicById(trip.topic) || S.decks[trip.topic]) flown(S, trip.topic, ctl.s.deck, p.log.map((l, i) => ({ l, q: ctl.questionAt(i), also: l.lap === undefined ? undefined : ctl.fixes[i] })), now);
   const run: Run = { name: S.name || 'You', eq: { ...S.eq }, d: ctl.runLine(), own: ctl.ownClock || undefined, first: p.log.filter((l) => l.first).length, fixed: helpedFix };
   const key = bestKey(trip, n), old = S.best[key], newBest = !trip.again && p.dist > 0 && (!old || p.dist > old.dist); if (newBest) S.best[key] = { dist: p.dist, run };
   const coins = Math.round((paidDist * MONEY.perDistance) * DIFFICULTY[ctl.s.diff].coins) + (newBest ? MONEY.newBest : 0) + Math.floor(helpedFix / 2) * MONEY.fixedTwo; S.coins += coins;

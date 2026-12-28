@@ -11,6 +11,7 @@ import { plugPhoto } from './ui/photo.ts';
 import { openLink, plugFriends, record } from './ui/friends.ts';
 import { plugMore } from './ui/more.ts';
 import { study } from './ui/study.ts';
+import { sample } from './ui/sky.ts';
 import { plugPages } from './ui/pages.ts';
 import { plugLive } from './ui/live.ts';
 import { plugHangar } from './ui/hangar.ts';
@@ -28,7 +29,7 @@ function saveBar() {
 }
 plugNotes(); plugPhoto(); plugMore(); plugFriends(); plugLive(); plugHangar(); plugSeason(); plugPages();
 /** Hidden pages and shared links live after the #, so the site stays plain files. */
-async function route() { const h = location.hash.slice(1); if (h === 'maker') (await import('./ui/maker.ts')).maker(); else if (h === 'record') record(); else if (h === 'test') study(); else if (h.startsWith('t=')) { const t = TOPICS.find((x) => x.id === h.slice(2)); history.replaceState(null, '', location.pathname + location.search); if (t) openTopic(t.id, t.deck.title, t.deck); else menu(); } else if (h.startsWith('r=')) { await openLink(h.slice(2)); history.replaceState({ in: true }, '', location.pathname + location.search); } else if (screen === 'menu' || !h) menu(); }
+async function route() { const h = location.hash.slice(1); if (h === 'maker') (await import('./ui/maker.ts')).maker(); else if (h === 'record') record(); else if (h === 'test') study(); else if (h === 'tomorrow') sample(); else if (h.startsWith('t=')) { const t = TOPICS.find((x) => x.id === h.slice(2)); history.replaceState(null, '', location.pathname + location.search); if (t) openTopic(t.id, t.deck.title, t.deck); else menu(); } else if (h.startsWith('r=')) { await openLink(h.slice(2)); history.replaceState({ in: true }, '', location.pathname + location.search); } else if (screen === 'menu' || !h) menu(); }
 addEventListener('hashchange', route);
 menu(); if (location.hash.length > 1) void route(); saveBar(); void keep;
 

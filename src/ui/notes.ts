@@ -14,6 +14,7 @@ import { aiHook } from './raceview.ts';
 import { pickRow } from './lobby.ts';
 import { extra, menu, openTopic, play } from './menu.ts';
 import { fx } from '../audio.ts';
+import { remembered } from './sky.ts';
 import type { Deck, Question } from '../types.ts';
 
 const draft = { text: '', level: '' as '' | Learner }, MAX = 60000;
@@ -23,7 +24,9 @@ const hash = (s: string) => { let a = 5381; for (const c of s) a = ((a * 33) ^ c
 export const isMine = (id: string) => id in S.decks;
 /** Keeps a deck on this device, up to 30 of them. */
 /** Keeps 30 decks. Ones from friends' links have their own names and go first, so a link can never replace or push out a deck you made. */
-export function addDeck(d: Deck, fromLink = false): string { const id = (fromLink ? 'f' : 'n') + hash(JSON.stringify([d.title, d.lesson, d.questions])); S.decks[id] = d; const ids = Object.keys(S.decks).filter((x) => x !== id).sort((a, b) => Number(b[0] === 'f') - Number(a[0] === 'f')); for (const x of ids.slice(0, Math.max(0, ids.length - 29))) if (!fromLink || x[0] === 'f') delete S.decks[x]; keep(); return id; }
+/** A deck takes its stars with it. */
+const dropDeck = (id: string) => { delete S.decks[id]; for (const k of Object.keys(S.stars)) if (k.startsWith(id + '#')) delete S.stars[k]; };
+export function addDeck(d: Deck, fromLink = false): string { const id = (fromLink ? 'f' : 'n') + hash(JSON.stringify([d.title, d.lesson, d.questions])); S.decks[id] = d; const ids = Object.keys(S.decks).filter((x) => x !== id).sort((a, b) => Number(b[0] === 'f') - Number(a[0] === 'f')); for (const x of ids.slice(0, Math.max(0, ids.length - 29))) if (!fromLink || x[0] === 'f') dropDeck(x); keep(); return id; }
 const aiNow = (): AI | null => (S.ai && goodUrl(S.ai.url) && fit(S.ai.model) ? { ...S.ai } : null);
 
 export function notes() {
@@ -111,7 +114,7 @@ export function deckPage(id: string, r?: Report) {
     r && r.dropped.length > 0 && h('p', null, T('I left out {n} that failed a check: {w}.', { n: r.dropped.length, w: [...new Set(r.dropped.map((x) => T(WHY_TEXT[x.why])))].slice(0, 3).join(', ') })), r?.cut && h('p', { class: 'gold' }, T('The reply was cut off, so I kept every complete question.')),
     !d.plain && h('p', { class: 'small dim' }, T('Made with an AI, so it can be wrong. The checks can\'t prove a question is right. Look it over before you share it.')),
     h('div', { class: 'row' }, btn(T('Learn it, then fly'), () => openTopic(id, d.title, d), 'main big'), btn(T('Look it over'), () => lookOver(id), 'big')),
-    h('div', { class: 'row' }, !d.plain && (r?.cut || mains.length < 14) && btn(T('Copy a request for more'), () => paste(mains.map((q) => q.ask), d), 'small ghost'), btn(T('Save as a file'), () => download(`${d.title.replace(/[^\w -]/g, '').slice(0, 40) || 'deck'}.json`, JSON.stringify(d, null, 1)), 'small ghost'), btn(T('Remove it'), () => { delete S.decks[id]; keep(); toast(T('Removed.')); play(); }, 'small ghost')))), { scene: 'dock', tune: 'dock', title: d.title });
+    h('div', { class: 'row' }, !d.plain && (r?.cut || mains.length < 14) && btn(T('Copy a request for more'), () => paste(mains.map((q) => q.ask), d), 'small ghost'), btn(T('Save as a file'), () => download(`${d.title.replace(/[^\w -]/g, '').slice(0, 40) || 'deck'}.json`, JSON.stringify(d, null, 1)), 'small ghost'), btn(T('Remove it'), () => { dropDeck(id); keep(); toast(T('Removed.')); play(); }, 'small ghost')))), { scene: 'dock', tune: 'dock', title: d.title });
 }
 /** Every question with its note line. Answers stay folded, and friends are told how many were opened. */
 export function lookOver(id: string) {
@@ -124,10 +127,11 @@ export function lookOver(id: string) {
 export function learned() {
   const names: [string, Deck][] = [...TOPICS.map((t) => [t.id, t.deck] as [string, Deck]), ...Object.entries(S.decks)], word = { new: T('new'), shaky: T('shaky'), solid: T('solid') }, cls = { new: '', shaky: 'gold', solid: 'mint' };
   const seen = names.filter(([id, d]) => d.lesson.cards.some((_, i) => S.ideas[ideaKey(id, i)])), pace = Object.entries(S.pace), kinds: Record<string, string> = { number: T('typed numbers'), text: T('typed words'), choice: T('choices'), expression: T('typed math') }; let sure = false;
-  const wipe = btn(T('Forget all of this'), () => { if (!sure) { sure = true; wipe.replaceChildren(T('Press again to forget it')); return; } S.ideas = {}; S.pace = {}; S.review = []; S.retired = []; keep(); toast(T('Forgotten.')); learned(); }, 'small ghost');
+  const wipe = btn(T('Forget all of this'), () => { if (!sure) { sure = true; wipe.replaceChildren(T('Press again to forget it')); return; } S.ideas = {}; S.stars = {}; S.recall = { right: 0, tries: 0 }; S.pace = {}; S.review = []; S.retired = []; keep(); toast(T('Forgotten.')); learned(); }, 'small ghost');
   show('learned', h('main', { class: 'page', style: 'max-width:900px' }, top(T('What I\'ve learned about you'), settings, T('Back')),
     h('div', { class: 'panel col', style: 'gap:.4rem' }, h('p', null, T('This is a few clear rules, not a trained model. It stays on this device.')), h('p', { class: 'small dim' }, T('Solid means mostly right on the first try with little help. Your next race takes mostly shaky ideas, some new ones and a few solid ones.'))),
     seen.length ? h('div', { class: 'cards' }, seen.map(([id, d]) => h('section', { class: 'panel col', style: 'gap:.4rem' }, h('h2', null, d.title), h('ul', { class: 'col', style: 'gap:.35rem;list-style:none;margin:0;padding:0' }, d.lesson.cards.map((c, i) => { const st = ideaState(S.ideas[ideaKey(id, i)]); return h('li', { class: 'row', style: 'flex-wrap:nowrap;justify-content:space-between' }, h('span', { class: 'cap' }, c.name), h('span', { class: `tag ${cls[st]}` }, word[st])); }))))) : h('div', { class: 'panel row' }, img(crewPic(5, 3), 'pix', 42, 42), h('p', { class: 'grow' }, T('Nothing yet. Fly a race and come back.')), btn(T('Pick a topic'), play)),
+    remembered(),
     h('div', { class: 'two' }, h('section', { class: 'panel col' }, h('h2', null, T('Your pace')), pace.length ? h('ul', { style: 'margin:0;padding-left:1.2rem' }, pace.map(([k, v]) => h('li', null, `${kinds[k] ?? k}: `, v < 0.8 ? T('quicker than the typical time I use') : v < 1.6 ? T('about the typical time I use') : T('you like time to think')))) : h('p', { class: 'dim' }, T('Not enough races yet.'))),
       h('section', { class: 'panel col' }, h('h2', null, T('Coming back later')), h('p', null, S.review.length ? T('Missed questions waiting to return: {n}. They come back after 1, 3, 7 and 14 days.', { n: S.review.length }) : T('No missed questions are waiting.')), S.retired.length > 0 && h('p', null, T('Marked wrong, so they stay away: {n}.', { n: S.retired.length })))),
     h('div', { class: 'row' }, wipe)), { scene: 'dock', title: T('What I\'ve learned about you') });

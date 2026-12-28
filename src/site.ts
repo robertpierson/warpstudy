@@ -11,7 +11,7 @@ import { TOPICS } from './topics/index.ts';
 import { zoneSaid } from './tuning.ts';
 
 // Links to races and hidden pages were made before the game had its own page.
-if (/^#(r=|maker$|record$|test$)/.test(location.hash)) location.replace('./play.html' + location.hash);
+if (/^#(r=|maker$|record$|test$|tomorrow$)/.test(location.hash)) location.replace('./play.html' + location.hash);
 
 load(); boot(document.getElementById('sky') as HTMLCanvasElement, location.search.includes('flat')); document.documentElement.classList.toggle('less', stage.calm);
 const flight = document.getElementById('flight')!, box = document.getElementById('try')!, asks = ['percent', 'photo', 'ww1', 'llm'].map((id) => TOPICS.find((t) => t.id === id)!);

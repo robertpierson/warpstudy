@@ -65,4 +65,6 @@ export const MONEY = {
 };
 export type Rarity = keyof typeof MONEY.price;
 export const XP = { race: 100, lesson: 50, fixed: 15, returned: 10, perSeason: 250, seasonLevels: 40, perPilot: 300 };
+/** For one "Still know it?" flight a day. The same for any score, so there is nothing to farm. */
+export const RECALL_PAY = { coins: 25, xp: 40 };
 export const REVIEW_DAYS = [1, 3, 7, 14];

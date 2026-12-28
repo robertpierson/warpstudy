@@ -6,6 +6,7 @@ import { figure } from './figs.ts';
 import { checkAnswer, checkChoice, mistakeWhy } from '../answers.ts';
 import { lessonDone, quoted, type Trip } from '../learn.ts';
 import { rng, shuffle } from '../rng.ts';
+import { studied } from '../sky.ts';
 import { S } from '../save.ts';
 import { fx } from '../audio.ts';
 import { T } from '../i18n.ts';
@@ -14,6 +15,7 @@ import { menu } from './menu.ts';
 import type { Card, Question } from '../types.ts';
 
 const flash = (r: DOMRect) => { const k = stage.px.k; stage.spark(((r.left + r.right) / 2) / k, r.top / k, 26, [22, 12, 11, 17], 70, 60, 0.9, 2); };
+export const readBtn = (text: string) => (S.set.read || S.set.learner === 'early') && btn([img(toolPic('read'), 'pix', 24, 24), T('Read it to me')], () => readAloud(text), S.set.learner === 'early' ? 'readbig' : 'small ghost');
 /** One question with no score. Used before and after. */
 export function quizOnce(q: Question, done: (right: boolean, guess: string) => void): HTMLElement {
   const perm = shuffle([...(q.choices ?? []).keys()], rng(q.id + q.ask)), fb = h('div', { class: 'fb' });
@@ -25,13 +27,13 @@ export function lesson(trip: Trip) { talk.lang = trip.deck.lang;
   const dots = h('div', { class: 'steps', 'aria-hidden': 'true' }), slot = h('div', { class: 'panel flip' }), count = h('span', { class: 'dim small' });
   const root = h('main', { class: 'lesson' }, h('div', { class: 'row', style: 'width:min(100%,668px);justify-content:space-between' }, btn(T('Menu'), menu, 'ghost small'), h('span', { class: 'tag' }, deck.title), btn(T('Skip to the race'), () => lobby(trip), 'ghost small')), slot, h('div', { style: 'width:min(100%,652px)' }, dots));
   const next = () => { at++; draw(); }, nextBtn = (t = T('Next')) => btn(t, next, 'main big', { 'data-next': '' });
-  const readBtn = (text: string) => (S.set.read || S.set.learner === 'early') && btn([img(toolPic('read'), 'pix', 24, 24), T('Read it to me')], () => readAloud(text), S.set.learner === 'early' ? 'readbig' : 'small ghost');
   pages.push(() => { const el = h('div', { class: 'col' }, h('h1', { class: 'cyan', style: 'font-size:1.05rem' }, T('Take a guess first. No score.')), quizOnce(deck.before, (ok, guess) => { trip.before = ok; trip.said = { before: quoted(deck.before, guess) }; fx(ok ? 'right' : 'soft'); if (ok) flash(slot.getBoundingClientRect()); el.replaceChildren(h('h2', { tabindex: '-1' }, ok ? T('Yes!') : T('Good guess. Here\'s the twist.')), h('p', { class: 'say' }, ...rich(deck.before.why)), nextBtn(T('Show me why'))); say(`${ok ? T('Yes!') : ''} ${spoken(deck.before.why)}`); el.querySelector<HTMLElement>('[data-next]')!.focus(); }), readBtn(deck.before.ask)); return el; });
   pages.push(() => h('div', { class: 'col' }, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('The big idea')), h('p', { class: 'ask' }, ...rich(L.bigIdea)), h('p', { class: 'say dim' }, ...rich(L.comparison)), nextBtn(), readBtn(L.bigIdea + ' ' + L.comparison)));
   L.cards.forEach((c, i) => pages.push(() => cardPage(c, i)));
   if (L.worked?.length) pages.push(() => { let k = 1; const list = h('ol', { class: 'say', style: 'margin:0;padding-left:1.4rem;display:grid;gap:.6rem' }), more = btn(T('Next step'), () => step(), 'main big'), step = () => { if (k > L.worked!.length) return next(); const li = h('li', { class: 'clue', style: 'display:list-item' }, ...rich(L.worked![k - 1])); list.append(li); if (k > 1) say(spoken(L.worked![k - 1])); k++; if (k > L.worked!.length) more.replaceChildren(T('Got it')); }; step(); return h('div', { class: 'col' }, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('One worked all the way')), list, more); });
   pages.push(() => { const got = lessonDone(trip.topic); fx('level'); setTimeout(() => flash(slot.getBoundingClientRect()), 60); return h('div', { class: 'col' }, h('h2', { style: 'font-size:1.8rem', tabindex: '-1' }, T('You\'re ready to fly.')), h('div', { class: 'col', style: 'gap:.5rem' }, L.cards.map((c) => h('div', { class: 'note' }, h('b', { class: 'gold' }, ...rich(c.name)), h('div', null, ...rich(c.rule))))), got > 0 && h('p', { class: 'mint' }, T('+{n} XP for a new lesson', { n: got })), btn(T('To the launch pad'), () => lobby(trip), 'main big')); });
   function cardPage(c: Card, i: number) {
+    studied(S, trip.topic, Date.now());
     const el = h('div', { class: 'col' }), perm = shuffle([...c.choices.keys()], rng(c.ask + i)), fb = h('p', { class: 'fb' }), gone: number[] = [], fig = figure(trip.topic, i);
     const box = answerBox({ kind: 'choice', choices: c.choices, answer: c.right, ask: c.ask }, perm, () => {}, (k) => {
       if (c.choices[k] !== c.right) { gone.push(k); box.cross(gone); fb.replaceChildren(...(rich(c.wrongWhy?.[k] ?? T('Not quite. Look at the example again.')) as Node[])); fx('soft'); say(spoken(fb.textContent ?? '')); return; }

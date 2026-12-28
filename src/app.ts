@@ -19,7 +19,7 @@ export let screen = ''; let rested = false;
 export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; tune?: 'dock' | 'race' | 'off'; focus?: string | false; leave?: () => void; title?: string } = {}) {
   hush(); const old = leave; leave = null; old?.(); screen = name; const app = document.getElementById('app')!; app.replaceChildren(el); scrollTo(0, 0);
   if (name !== 'menu') { if (history.state?.in !== true) history.pushState({ in: true }, ''); }
-  if (o.scene) { stage.setMode(o.scene); if (o.scene !== 'race' && o.scene !== 'show') stage.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }, name !== 'menu'); }
+  if (o.scene) { stage.setMode(o.scene); if (o.scene !== 'race' && o.scene !== 'show' && o.scene !== 'sky') stage.setView({ x: 0, y: 0, w: innerWidth, h: innerHeight }, name !== 'menu'); }
   if (o.tune) music(o.tune, 0); leave = o.leave ?? null;
   if (o.focus !== false) { const f = el.querySelector<HTMLElement>(o.focus ?? 'h1, h2'); if (f) { if (!f.matches('button, input, a')) f.tabIndex = -1; f.focus({ preventScroll: true }); } }
   if (o.title && document.activeElement?.textContent !== o.title) say(o.title); // the focused heading already says it

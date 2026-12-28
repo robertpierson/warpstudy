@@ -4,6 +4,9 @@ import type { Deck } from './types.ts';
 export type Equip = { ship: string; skin: string; trail: string; beam: string; launch: string; victory: string; banner: string };
 export type Run = { name: string; eq: Equip; d: number[]; own?: boolean; first?: number; fixed?: number }; // d: plain distance after each question, then the final one
 export type Idea = { seen: number; first: number; clues: number; slow: number; last: number };
+/** One idea in the sky. last: when it was last practiced. step: which wait comes next. days: right on this many later days since a miss. back: how often it was asked on a later day. */
+export type Star = { last: number; step: number; days: number; back: number; lit: boolean; bright: boolean; missed: boolean; sure: boolean; used: string[] };
+export type Book = { stars: Record<string, Star>; recall: { right: number; tries: number } };
 export type Review = { topic: string; q: string; step: number; due: number };
 export type PastRace = { id: string; topic: string; title: string; when: number; n: number; diff: Difficulty; learner: Learner; clock: ClockSetting; quick: boolean; seed: number; order: string[]; worm?: string; runs: Run[]; mine: number; deck?: Deck; looked?: number; from?: string; live?: string };
 export type Resume = { said?: { before?: string }; topic: string; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; seed: number; order: string[]; worm?: string; events: unknown[]; when: number; before?: boolean; others?: Run[]; friends?: boolean; deck?: Deck; room?: string; from?: string; host?: { clock: ClockSetting; diff: Difficulty; learner: Learner; order: string[]; worm?: string; seed: number } };
@@ -13,12 +16,13 @@ export type Save = {
   best: Record<string, { dist: number; run: Run }>; past: PastRace[]; resume: Resume | null; lessons: string[]; ideas: Record<string, Idea>; pace: Record<string, number>; retired: string[];
   review: Review[]; paid: Record<string, number>; paidDay: string; gifts: number; giftDay: string; missions: { day: string; list: string[]; got: Record<string, number>; swapped: boolean; done: string[] };
   decks: Record<string, Deck>; ai: { url: string; model: string; kind: 'ollama' | 'openai' } | null; launches: number; seen: string[]; claimed: number;
+  stars: Record<string, Star>; recall: Book['recall']; recallDay: string;
 };
 export const fresh = (): Save => ({
   v: 1, ask: null, coins: 0, xp: 0, season: 0, owned: ['ship:swift', 'skin:ember', 'trail:dust', 'beam:classic', 'launch:straight', 'victory:roll', 'banner:plain'],
   eq: { ship: 'swift', skin: 'ember', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' }, name: '', races: 0,
   set: { music: 0.5, fx: 0.7, mute: false, clock: 'normal', ready: false, motion: 'auto', fewer: false, contrast: false, read: false, spelling: false, learner: 'middle', diff: 'medium', lang: 'en', live: false, still: false, power: 'auto', quick: true },
-  best: {}, past: [], resume: null, lessons: [], ideas: {}, pace: {}, retired: [], review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', missions: { day: '', list: [], got: {}, swapped: false, done: [] }, decks: {}, ai: null, launches: 0, seen: [], claimed: 0,
+  best: {}, past: [], resume: null, lessons: [], ideas: {}, pace: {}, retired: [], review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', missions: { day: '', list: [], got: {}, swapped: false, done: [] }, decks: {}, ai: null, launches: 0, seen: [], claimed: 0, stars: {}, recall: { right: 0, tries: 0 }, recallDay: '',
 });
 const KEY = 'warpstudy.v1', plain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 /** Copies only values whose shape matches, so an old, broken or edited save can never crash the game. */
@@ -45,6 +49,10 @@ export function clean(x: unknown): Save {
   for (const k of Object.keys(base.eq) as (keyof Equip)[]) if (!s.owned.includes(`${k}:${s.eq[k]}`)) s.eq[k] = base.eq[k]; // the judges' switch only lasts a visit
   s.review = s.review.filter((r) => plain(r) && typeof r.topic === 'string' && typeof r.q === 'string' && Number.isFinite(r.due) && Number.isFinite(r.step));
   s.past = s.past.filter((r) => plain(r) && typeof r.id === 'string' && Array.isArray(r.runs) && Array.isArray(r.order) && r.runs.every((x) => plain(x) && Array.isArray(x.d) && plain(x.eq))).slice(0, 20);
+  const whole = (n: unknown, most: number) => (typeof n === 'number' && n > 0 ? Math.min(most, Math.floor(n)) : 0);
+  if (!plain(x) || !plain(x.stars)) s.stars = Object.fromEntries(Object.entries(s.ideas).filter(([k, i]) => plain(i) && Number.isFinite(i.last) && !s.decks[k.split('#')[0]]?.plain).map(([k, i]) => [k, { last: i.last } as Star])); // a save from before the sky: what you flew is there as outlines
+  s.stars = Object.fromEntries(Object.entries(s.stars).filter(([, r]) => plain(r) && Number.isFinite(r.last)).map(([k, r]) => [k, { last: r.last, step: whole(r.step, 3), days: whole(r.days, 9999), back: whole(r.back, 9999), lit: r.lit === true || r.bright === true, bright: r.bright === true, missed: r.missed === true, sure: r.sure === true, used: Array.isArray(r.used) ? r.used.filter((u) => typeof u === 'string').slice(-20) : [] }]));
+  s.recall.tries = whole(s.recall.tries, 1e6); s.recall.right = whole(s.recall.right, s.recall.tries);
   s.missions.list = s.missions.list.filter((m) => typeof m === 'string');
   if (s.ask !== true && s.ask !== false) s.ask = null;
   if (s.resume && (!plain(s.resume) || !Array.isArray(s.resume.order) || !Array.isArray(s.resume.events))) s.resume = null;
