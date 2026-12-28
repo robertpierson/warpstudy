@@ -1,0 +1,10 @@
+node_modules
+dist
+PROMPT.md
+goal-command.txt
+.env*
+.vercel
+tmp
+test-results
+playwright-report
+*.log

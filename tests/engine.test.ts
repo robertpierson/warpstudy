@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import { type Ev, type Player, type Race, canClue, fold, glide, inSecond, newPlayer, oneTry, scale, shown, step, wormOffered, distAt } from '../src/engine.ts';
+import { go, limit, newClock, ready, start, stop, tick, ticking, topUp, typical } from '../src/clock.ts';
+import { rng, shuffle } from '../src/rng.ts';
+const race = (n = 10, choices = 0, worm = false): Race => ({ slots: Array.from({ length: n }, (_, i) => ({ choices, worm: worm && i === 6 })) });
+const run = (r: Race, list: (Partial<Ev> & { t: Ev['t'] })[], p = newPlayer()) => list.reduce((s, e, i) => step(r, s, { p: 'a', q: s.q, s: i, ...e }), p);
+describe('engine', () => {
+  const r = race();
+  it('levels, clues, wrong guesses and the worked answer', () => {
+    expect(run(r, [{ t: 'right' }]).dist).toBe(100);
+    expect(run(r, [{ t: 'clue' }, { t: 'right' }]).dist).toBe(80);
+    expect(run(r, [{ t: 'clue' }, { t: 'wrong' }, { t: 'right' }]).dist).toBe(60);
+    expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }]).dist).toBe(30);
+    const p = run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'wrong' }]);
+    expect([p.dist, p.q]).toEqual([30, 1]);
+    const c = race(10, 4);
+    const w = run(c, [{ t: 'wrong', v: 2 }]);
+    expect([w.level, w.clues, w.crossed]).toEqual([2, 1, [2]]);
+    expect(run(c, [{ t: 'wrong', v: 2 }, { t: 'wrong', v: 2 }]).crossed).toEqual([2]);
+    expect(run(c, [{ t: 'wrong', v: 0 }, { t: 'wrong', v: 1 }, { t: 'wrong', v: 2 }]).dist).toBe(30);
+    expect(run(r, [{ t: 'timeout' }, { t: 'right' }]).dist).toBe(80);
+  });
+  it('call it', () => {
+    expect(run(r, [{ t: 'call' }, { t: 'right' }]).dist).toBe(120);
+    expect(run(r, [{ t: 'call' }, { t: 'wrong' }]).level).toBe(2);
+    expect(run(r, [{ t: 'call' }, { t: 'timeout' }, { t: 'right' }]).dist).toBe(80);
+    expect(run(r, [{ t: 'clue' }, { t: 'call' }]).calls).toBe(3);
+    expect(run(r, Array.from({ length: 4 }, () => [{ t: 'call' as const }, { t: 'right' as const }]).flat()).dist).toBe(460);
+  });
+  it('shield, scout, two clean answers, every second fix', () => {
+    const two = run(r, [{ t: 'right' }, { t: 'right' }]);
+    expect(two.offer).toBe(true);
+    const sh = step(r, two, { p: 'a', q: 2, s: 9, t: 'pick', pick: 'shield' });
+    const hit = step(r, sh, { p: 'a', q: 2, s: 10, t: 'wrong' });
+    expect([sh.shield, hit.shield, hit.level, hit.clues]).toEqual([true, false, 0, 1]);
+    const sc = step(r, two, { p: 'a', q: 2, s: 9, t: 'pick', pick: 'scout' });
+    const used = step(r, sc, { p: 'a', q: 2, s: 10, t: 'scout' });
+    expect([used.level, used.clues, used.scout]).toEqual([0, 1, false]);
+    expect(run(r, [{ t: 'wrong' }, { t: 'right' }, { t: 'wrong' }, { t: 'right' }]).scout).toBe(true);
+  });
+  it('wormhole on question 7', () => {
+    const w = race(10, 0, true), six = run(w, Array.from({ length: 6 }, () => ({ t: 'right' as const })));
+    expect(wormOffered(w, six)).toBe(true);
+    expect(step(w, six, { p: 'a', q: 6, s: 7, t: 'right' }).q).toBe(6);
+    const inn = step(w, six, { p: 'a', q: 6, s: 7, t: 'worm', v: 1 });
+    expect(step(w, inn, { p: 'a', q: 6, s: 8, t: 'right' }).dist).toBe(780);
+    expect(step(w, inn, { p: 'a', q: 6, s: 8, t: 'wrong' }).dist).toBe(630);
+    const late = step(w, inn, { p: 'a', q: 6, s: 8, t: 'timeout' });
+    expect([late.q, step(w, late, { p: 'a', q: 6, s: 9, t: 'timeout' }).dist]).toEqual([6, 630]);
+    expect(step(w, step(w, six, { p: 'a', q: 6, s: 7, t: 'worm', v: 0 }), { p: 'a', q: 6, s: 8, t: 'right' }).dist).toBe(700);
+  });
+  it('second look lifts to 80, and flags lift to 60 once', () => {
+    const list = [{ t: 'clue' }, { t: 'clue' }, { t: 'right' }, ...Array.from({ length: 9 }, () => ({ t: 'right' }))] as { t: Ev['t'] }[];
+    const p = run(r, list);
+    expect([inSecond(r, p), p.done, p.dist]).toEqual([true, false, 960]);
+    expect(run(r, [...list, { t: 'right' }]).dist).toBe(980);
+    expect(run(r, [...list, { t: 'wrong' }])).toMatchObject({ dist: 960, done: true });
+    const f = run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }, { t: 'flag' }, { t: 'flag' }]);
+    expect(f.dist).toBe(60);
+    expect(run(r, [{ t: 'right' }, ...Array.from({ length: 7 }, () => ({ t: 'right' as const })), { t: 'clue' }, { t: 'clue' }, { t: 'right' }, { t: 'right' }]).done).toBe(true);
+  });
+  it('tailwind uses the leader distance in the event', () => {
+    expect(run(r, [{ t: 'right', lead: 60 }]).dist).toBe(150);
+    expect(run(r, [{ t: 'right', lead: 59 }]).dist).toBe(100);
+    expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right', lead: 600 }]).dist).toBe(30);
+  });
+  it('short races reach as far, away ships glide at 60 at most', () => {
+    expect(shown(race(4), 400)).toBe(1000); expect(scale(race(5))).toBe(2); expect(scale(race(10))).toBe(1);
+    expect(glide(run(r, [{ t: 'right' }]), 3)).toBe(220);
+  });
+  it('20,000 random matches hold up', () => {
+    const rnd = rng('matches'), types: Ev['t'][] = ['right', 'right', 'wrong', 'clue', 'timeout', 'call', 'scout', 'flag', 'worm', 'pick'];
+    let bad = 0;
+    for (let m = 0; m < 20000; m++) {
+      const n = 4 + Math.floor(rnd() * 7), rc: Race = { slots: Array.from({ length: n }, (_, i) => ({ choices: rnd() < 0.4 ? 3 + Math.floor(rnd() * 2) : 0, worm: n === 10 && i === 6 })) };
+      const evs: Ev[] = []; let p: Player = newPlayer(), last = 0;
+      for (let s = 0; !p.done && s < 400; s++) {
+        const slot = rc.slots[p.q];
+        const e: Ev = { p: 'a', q: p.q, s, t: wormOffered(rc, p) ? 'worm' : types[Math.floor(rnd() * types.length)], v: Math.floor(rnd() * 4) % (slot?.choices || 4), lead: Math.floor(rnd() * 900), pick: rnd() < 0.5 ? 'shield' : 'scout' };
+        if (e.t === 'worm') e.v = rnd() < 0.5 ? 1 : 0; if (e.t === 'flag') delete e.v;
+        evs.push(e); p = step(rc, p, e);
+        if (p.dist < last) bad++; last = p.dist;
+        if (p.level > 3 || p.clues > 3) bad++;
+      }
+      if (!p.done || p.log.some((l) => l.score < 30) || p.log.length !== n || distAt(p, n) !== p.dist) bad++;
+      if (m % 4 === 0) {
+        const mixed = shuffle([...evs, ...evs.filter(() => rnd() < 0.3)], rnd);
+        if (JSON.stringify(fold(rc, mixed).a) !== JSON.stringify(p)) bad++;
+      }
+    }
+    expect(bad).toBe(0);
+  });
+});
+describe('clock', () => {
+  const q = { ask: 'A $50 game is 10% off, then another 10% off the new price. What do you pay?', kind: 'number' as const, level: 'medium' as const, steps: ['a', 'b'] };
+  it('matches the three worked examples', () => {
+    expect(limit({ ask: 'Which phase lines the chromosomes up in the middle of the cell?', choices: ['Prophase', 'Metaphase', 'Anaphase'], kind: 'choice', level: 'easy', steps: ['a'] }, 'middle')).toBe(35);
+    expect(limit(q, 'middle')).toBe(75);
+    expect(limit({ ask: 'Find the derivative of [[x^2*sin(x)]].', kind: 'expression', level: 'medium', steps: ['a', 'b'] }, 'college', true)).toBe(270);
+  });
+  it('keeps the AI number inside its limits and rounds up to 5', () => {
+    const t = typical(q, 'middle');
+    expect(limit({ ...q, seconds: 1 }, 'middle')).toBe(Math.ceil(t * 1.75 / 5) * 5);
+    expect(limit({ ...q, seconds: 9999 }, 'middle')).toBe(Math.ceil(t * 5 / 5) * 5);
+    expect(limit({ ...q, seconds: 62 }, 'middle')).toBe(65);
+    expect(limit({ ...q, seconds: NaN }, 'middle')).toBe(75);
+    expect(limit({ ...q, seconds: 9e9, steps: Array(9).fill('s') }, 'early', true)).toBe(480);
+  });
+  it('settings, pauses, one warning and top ups', () => {
+    expect([newClock(35, 'normal').total, newClock(35, '1.5').total, newClock(35, '2').total]).toEqual([35, 55, 70]);
+    let c = start(newClock(50, 'normal')), warns = 0;
+    for (let i = 0; i < 45; i++) { const r = tick(c, 1000); c = r.clock; if (r.event === 'warn') warns++; }
+    expect([c.left, warns]).toEqual([5, 1]);
+    expect(topUp(c).left).toBe(25); expect(topUp({ ...c, left: 40 }).left).toBe(40);
+    for (const why of ['feedback', 'pause', 'hidden', 'read', 'card']) { const s = stop(c, why); expect(tick(s, 9000).clock.left).toBe(5); expect(ticking(go(s, why))).toBe(true); }
+    expect(ticking(go(stop(stop(c, 'pause'), 'hidden'), 'pause'))).toBe(false);
+    expect(tick(c, 6000).event).toBe('timeout');
+    const off = start(newClock(50, 'off')); expect(tick(off, 1e9).event).toBeUndefined();
+    const w = start(newClock(50, 'normal', true)); expect(ticking(w)).toBe(false); expect(ticking(ready(w))).toBe(true);
+  });
+  it('a player who never answers still reaches the end', () => {
+    for (const choices of [0, 3, 4]) {
+      const rc = race(10, choices, true); let p = newPlayer(), n = 0;
+      while (!p.done && n++ < 200) p = step(rc, p, { p: 'a', q: p.q, s: n, t: wormOffered(rc, p) ? 'worm' : 'timeout', v: n % 2 });
+      expect(p.done).toBe(true); expect(p.dist).toBe(300);
+      expect(canClue(rc, p) || oneTry(rc, p)).toBe(false);
+    }
+  });
+});
