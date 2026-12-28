@@ -1,4 +1,4 @@
-import { folkPic, img, show, stage, looks } from '../app.ts';
+import { img, looks, show, stage, toolPic } from '../app.ts';
 import { APP_NAME } from '../app-name.ts';
 import { FOLK } from '../scene/cast.ts';
 import { S, keep } from '../save.ts';
@@ -11,7 +11,7 @@ import { settings } from './settings.ts';
 import { LEARNERS, type Learner } from '../tuning.ts';
 import { pilotLevel, topicMinutes, type Trip } from '../learn.ts';
 import { fx } from '../audio.ts';
-import { topicPic } from './pics.ts';
+import { placePic, topicPic } from './pics.ts';
 import { muteButton } from './pieces.ts';
 import type { Deck } from '../types.ts';
 
@@ -28,15 +28,17 @@ function pokeables(): HTMLElement[] {
   return out;
 }
 export function menu() {
-  const still = btn(S.set.still ? T('Wake the town') : T('Still the town'), () => { S.set.still = !S.set.still; keep(); still.replaceChildren(S.set.still ? T('Wake the town') : T('Still the town')); }, 'small ghost');
-  const go = (f?: () => void) => () => { fx('tap'); (f ?? soon)(); }, hots = h('div', { style: 'position:absolute;inset:0;pointer-events:none' });
+  const word = () => { still.replaceChildren(img(toolPic('pause'), 'pix', 22, 22), h('span', { class: 'tl' }, S.set.still ? T('Wake the town') : T('Still the town'))); still.setAttribute('aria-label', S.set.still ? T('Wake the town') : T('Still the town')); }, still: HTMLButtonElement = btn('', () => { S.set.still = !S.set.still; keep(); word(); }, 'small ghost'); word();
+  const go = (f?: () => void) => () => { fx('tap'); (f ?? soon)(); }, hots = h('div', { style: 'position:absolute;inset:0;pointer-events:none' }), next = TOPICS.find((t) => !S.lessons.includes(t.id));
+  const place_ = (pic: string, name: string, f?: () => void, extraBit?: Node | null) => btn([img(placePic(pic), 'pix', 52, 52), h('span', null, name), extraBit ?? null], go(f), 'place');
   const el = h('main', { class: 'menu' }, hots,
-    h('div', { class: 'col', style: 'gap:1rem;position:relative;z-index:2' }, h('h1', { class: 'logo' }, APP_NAME), h('p', { class: 'tagline' }, T('Learn it, then fly it to the edge of the universe.')),
-      S.races > 0 && h('div', { class: 'stats' }, h('span', { class: 'stat gold num' }, T('{n} coins', { n: S.coins })), h('span', { class: 'stat num' }, T('Pilot level {n}', { n: pilotLevel() }))),
-      S.resume && btn(T('Keep flying: {t}', { t: TOPICS.find((t) => t.id === S.resume!.topic)?.deck.title ?? S.resume.deck?.title ?? T('your race') }), go(resumeRace), 'big'),
-      h('nav', { class: 'keys', 'aria-label': T('Main menu') }, btn(T('Play'), go(play), 'main'), btn(T('Use my notes'), go(extra.notes)), btn(T('Friends'), go(extra.friends)), btn(T('Hangar'), go(extra.hangar)), btn([T('Season'), extra.badge?.()], go(extra.season)), btn(T('Settings'), go(settings)), btn(h('span', { lang: S.set.lang === 'es' ? 'en' : 'es' }, S.set.lang === 'es' ? 'English' : 'Español'), go(() => { S.set.lang = S.set.lang === 'es' ? 'en' : 'es'; keep(); looks(); menu(); })))),
-    h('div', { class: 'stillbtn row' }, still, muteButton()), bubbles);
-  bubbles.replaceChildren(); show('menu', el, { scene: 'town', tune: 'town', focus: '.keys .main', title: undefined });
+    h('div', { class: 'mhead' }, h('h1', { class: 'logo' }, h('img', { src: './logo.svg', alt: APP_NAME, width: '954', height: '100' })), h('p', { class: 'tagline' }, T('Learn it, then fly it to the edge of the universe.'))),
+    h('div', { class: 'mplay' }, S.resume && btn(T('Keep flying: {t}', { t: TOPICS.find((t) => t.id === S.resume!.topic)?.deck.title ?? S.resume.deck?.title ?? T('your race') }), go(resumeRace), 'big'),
+      btn(T('Play'), go(play), 'main'), next && h('p', { class: 'upnext' }, T('Up next: {t}', { t: next.deck.title }))),
+    h('nav', { class: 'dock', 'aria-label': T('Main menu') }, place_('notes', T('Use my notes'), extra.notes), place_('friends', T('Friends'), extra.friends), place_('hangar', T('Hangar'), extra.hangar), place_('season', T('Season'), extra.season, extra.badge?.()), place_('settings', T('Settings'), settings)),
+    h('div', { class: 'stillbtn row' }, S.races > 0 && h('div', { class: 'stats' }, h('span', { class: 'stat gold num' }, T('{n} coins', { n: S.coins })), h('span', { class: 'stat num' }, T('Pilot level {n}', { n: pilotLevel() }))),
+      btn(h('span', { lang: S.set.lang === 'es' ? 'en' : 'es' }, S.set.lang === 'es' ? 'English' : 'Español'), go(() => { S.set.lang = S.set.lang === 'es' ? 'en' : 'es'; keep(); looks(); menu(); }), 'small ghost'), still, muteButton()), bubbles);
+  bubbles.replaceChildren(); show('menu', el, { scene: 'town', tune: 'town', focus: '.mplay .main', title: undefined });
   const place = () => { const narrow = innerWidth <= 760; stage.setView({ x: 0, y: narrow ? innerHeight * 0.08 : 0, w: innerWidth, h: narrow ? innerHeight * 0.56 : innerHeight }); hots.replaceChildren(...pokeables()); }; place(); const on = () => { if (document.contains(el)) place(); else removeEventListener('resize', on); }; addEventListener('resize', on);
 }
 const soon = () => play(); extra.play = () => play();

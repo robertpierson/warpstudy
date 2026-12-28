@@ -1,0 +1,3 @@
+#!/bin/sh
+# Test pictures of story scenes: sh tools/stills3d.sh "face 0.8 3" "build 2 9" ...
+B="/c/Program Files/Blender Foundation/Blender 5.1/blender.exe"; for a in "$@"; do set -- $a; n=$1; shift; "$B" -b --factory-startup -P tools/story3d.py -- $n still "$@" 2>&1 | grep -E "Error|line [0-9]+, in|DONE" & done; wait

@@ -13,3 +13,5 @@ axe-core
 claude-code
 github-pages
 ffmpeg
+blender
+electron

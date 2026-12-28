@@ -16,7 +16,7 @@ Every right answer flies you farther. If you use a clue or guess wrong, you fly 
 
 There are nine ready topics, from adding past ten to derivatives. You can also paste your own notes, and the game builds a lesson and a race from them with no AI at all. Then send a friend a link, and they race your recorded ship on the same questions.
 
-It runs in a browser. There is no account, no ads and no tracking.
+It runs in a browser, or as a Windows app. There is no account, no ads and no tracking.
 
 ## How we teach (and why it works)
 
@@ -32,7 +32,7 @@ It runs in a browser. There is no account, no ads and no tracking.
 
 I designed the game and directed Claude Code, which wrote the code, the art, the music and the questions. I want to be open about that.
 
-It is plain TypeScript. The ships are real 3D shapes drawn very small in 32 colors and scaled up, so they look like pixel art but can still turn, bank and fold. All the words are normal HTML, so a keyboard or a screen reader can use them. Every sound is made from simple waves in the browser.
+It is plain TypeScript. The ships are real 3D shapes drawn very small in 32 colors and scaled up, so they look like pixel art but can still turn, bank and fold. All the words are normal HTML, so a keyboard or a screen reader can use them. Every sound is made from simple waves in the browser. The 3D story in the video was built by a script in Blender.
 
 An AI never decides if you are right. Code does. It reads "sixty-four" and "128/2" as 64, and it knows x(3x + 2) equals 3x² + 2x because it compares them at 18 points.
 
@@ -65,4 +65,4 @@ Real students have not tested it yet. That is the biggest thing missing.
 
 ## What's next
 
-Put it in front of a real class and measure it. The game has a test page for this already: six questions before a lesson and six different ones after the race. Have teachers check the ready topics. Then add more of them.
+Put it in front of a real class and measure it. The game already has a test page: six questions before a lesson, six different ones after. Have teachers check the ready topics. Then add more of them.

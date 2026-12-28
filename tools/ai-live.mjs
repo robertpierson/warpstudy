@@ -1,0 +1,8 @@
+// Real run of the "Connect" button with a real model. node tools/ai-live.mjs [page address] [notes file] [button]
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+const url = process.argv[2] ?? 'https://robertpierson.github.io/warpstudy/', notes = readFileSync(process.argv[3] ?? 'tests/notes/weather.txt', 'utf8'), name = process.argv[4] ?? 'Connect MoonlightC';
+const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1366, height: 768 } }); await c.grantPermissions(['local-network-access']).catch(() => c.grantPermissions(['loopback-network']).catch((e) => console.log('permission:', e.message.split('\n')[0])));
+const p = await c.newPage(); p.setDefaultTimeout(8000); const bad = []; p.on('pageerror', (e) => bad.push(e.message)); const t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(0) + 's', B = (n) => p.getByRole('button', { name: n }).first();
+await p.goto(new URL('play.html', url).href); await B('Settings').click(); await B(/Connect my AI|Change my AI|AI/).click(); await B(name).click(); await p.waitForTimeout(3000); console.log(at(), (await p.locator('.panel').last().innerText()).slice(0, 300)); await p.screenshot({ path: 'tmp/ai-1.png' });
+await B('Use this one').click(); await B(/^(Menu|Back)$/).click(); await B('Use my notes').click(); await p.locator('textarea').first().fill(notes); await p.screenshot({ path: 'tmp/ai-2.png' });
+await B('Make my lesson').click(); await p.waitForSelector('text=/questions are ready|did not|problem|Stopped/i', { timeout: 420000 }); console.log(at(), (await p.locator('main').innerText()).slice(0, 900)); await p.screenshot({ path: 'tmp/ai-3.png' }); console.log('page errors:', bad.join(' | ') || 'none'); await b.close();

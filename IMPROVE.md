@@ -112,3 +112,16 @@ Fun 8, looks 8, teaching 9, clarity 7, bugs 8.
 | Nothing is carried by sound alone | Kept. Right, wrong, clues, calls, passing and time warnings all have words |
 
 After: fun 8, looks 9, teaching 9, clarity 9, bugs 9.
+
+## Round 8: Shawn looked at it
+
+These are Shawn's own complaints, not mine.
+
+| What was wrong | What I did |
+|---|---|
+| The logo looked bad. My second try had stripes, shadows and speed lines and was still too much | Flat letters on one line. The A is a paper plane |
+| The menu looked bad: a stack of plain buttons over the town | One big Play button, and five places along the bottom with their own small pictures |
+| The site dropped you straight into the game | A front page where you can answer four real questions and fly before you press Play |
+| The video's story was flat | The story is now 3D, with the real game in the middle |
+| Playing meant using the browser | There is a Windows app too |
+| A connected AI showed its file path as its name | It says "The model loaded there" |

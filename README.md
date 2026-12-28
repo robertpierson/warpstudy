@@ -2,7 +2,7 @@
 
 Learn it, then fly it. WarpStudy turns a topic, or your own notes, into a short lesson and then a spaceship race. The less help you need, the farther your ship goes, all the way to the edge of the universe. Nobody gets knocked out, and speed never scores.
 
-It runs in a browser with no account, no ads and no tracking.
+It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**, or get the [Windows app](https://github.com/robertpierson/warpstudy/releases/latest).
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` makes a `dist` folder of plain files that works from any address or sub-folder. `npm test` checks the types, runs the unit tests, builds the game and plays it in a real browser.
+The front page is `index.html` and the game is `play.html`. `npm run build` makes a `dist` folder of plain files that works from any address or sub-folder. `node tools/desktop.mjs` packs that folder into one Windows program. `npm test` checks the types, runs the unit tests, builds the game and plays it in a real browser.
 
 ## How it works
 
@@ -24,13 +24,13 @@ npm run dev
 
 - **Play now** makes a race out of pasted notes with no AI. It only asks what the notes say, in their own words.
 - **Use any AI chat**: copy the request, paste it into the chat you already use, and bring the reply back.
-- **Connect my AI** talks to an AI on your own computer (Ollama, or any server that speaks the OpenAI style). Nothing leaves your computer.
+- **Connect my AI** talks to an AI on your own computer (MoonlightC, Ollama, or any server that speaks the OpenAI style). Nothing leaves your computer.
 
 Every question an AI writes has to pass checks in code: its line must be in the notes, its math must work out, its clues can't give the answer away, and its wrong choices must be wrong. A question that fails is tried once more and then dropped. The checks can't prove a question is right or well written, so there is a page to look every one over first.
 
 I ran this for real on December 28, 2026 with a local model (qwen3.5:9b through Ollama) and six kinds of notes: algebra, biology, economics, Python, a history outline and weather notes full of typos. 101 of 114 questions passed the checks (89%). The worst deck was algebra at 14 of 19, the best were Python and weather at 19 of 19. Each deck took about three minutes. Reading them by hand still turned up repeated situations and one "why" question that didn't fit its answer, which is why the look-over page is there. I also tried a small AI running inside the browser. It took almost five minutes a deck on a strong graphics card and only 12 of 19 questions passed, so it isn't in the game.
 
-The hidden page at `#maker` shows every check for your own notes.
+The hidden page at `play.html#maker` shows every check for your own notes.
 
 ## Racing a friend
 

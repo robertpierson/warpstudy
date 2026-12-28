@@ -6,7 +6,7 @@ import { S, keep } from '../save.ts';
 import { LEARNERS, type Learner } from '../tuning.ts';
 import { playNow, tidy } from '../playnow.ts';
 import { readDeck, WHY_TEXT, type Report } from '../check.ts';
-import { AiError, HOSTS, explain, fit, goodUrl, makeDeck, models, replace, request, whyWords, type AI, type Made } from '../ai.ts';
+import { AiError, HOSTS, explain, fit, goodUrl, makeDeck, models, nice, replace, request, whyWords, type AI, type Made } from '../ai.ts';
 import { ideaKey, ideaState } from '../learn.ts';
 import { TOPICS } from '../topics/index.ts';
 import { download, extraSettings, settings } from './settings.ts';
@@ -41,7 +41,7 @@ export function notes() {
     h('div', { class: 'panel col paper' }, box, h('div', { class: 'row' }, h('div', { class: 'grow' }, found), btn(T('Open a file'), () => file.click(), 'small ghost'), file, extraNotes.photo?.(put), btn(T('Clear'), () => { box.value = ''; look(); box.focus(); }, 'small ghost'))), out,
     h('div', { class: 'ways' },
       way('first', T('Play now'), T('No AI. I ask only what your notes say, in their own words.'), btn(T('Play now'), now, 'main big')),
-      way('', T('Make a real lesson'), ai ? T('{m} writes a lesson and questions on your own computer. It takes a few minutes, and code checks every question.', { m: ai.model }) : T('An AI on your own computer can write the lesson and questions. Free, and your notes stay with you.'), ai ? btn(T('Make my lesson'), () => { if (need()) making(ai, tidy(box.value), draft.level); }, 'big') : btn(T('Connect my AI'), connect, 'big')),
+      way('', T('Make a real lesson'), ai ? T('{m} writes a lesson and questions on your own computer. It takes a few minutes, and code checks every question.', { m: nice(ai.model) }) : T('An AI on your own computer can write the lesson and questions. Free, and your notes stay with you.'), ai ? btn(T('Make my lesson'), () => { if (need()) making(ai, tidy(box.value), draft.level); }, 'big') : btn(T('Connect my AI'), connect, 'big')),
       way('', T('Use any AI chat'), T('Copy a request, paste it in the AI chat you already use, then bring the reply back.'), btn(T('Copy and paste'), () => { draft.text = box.value; paste(); }, 'big'))),
     extraNotes.more?.(() => tidy(box.value), () => draft.level),
     h('label', { class: 'panel row' }, h('span', null, T('Who is the AI lesson for?')), level));
@@ -81,14 +81,14 @@ export function connect() {
     const url = goodUrl(raw.trim()); if (!url) return void fill(out, h('p', null, T('That address doesn\'t look right. It should start with http://localhost.'))); fill(out, h('p', { role: 'status' }, T('Looking for {n}...', { n: name })));
     try {
       const list = await models({ kind, url }, AbortSignal.timeout(20000)); if (!list.length) { const t = T('{n} answered, but it has no model I can use yet. Load one, like qwen3.5:9b, and try again.', { n: name }); fill(out, h('p', null, t)); return say(t); }
-      const pick = h('select', { 'aria-label': T('Model') }, list.map((m) => h('option', { value: m }, m))); fx('level'); say(T('{n} answered.', { n: name }));
-      fill(out, h('p', { class: 'mint' }, T('{n} answered.', { n: name })), h('label', null, T('Pick a model'), pick), h('div', { class: 'row' }, btn(T('Use this one'), () => { S.ai = { kind, url, model: pick.value }; keep(); toast(T('Connected to {m}.', { m: pick.value })); if (draft.text.trim()) notes(); else settings(); }, 'main'))); pick.focus();
+      const pick = h('select', { 'aria-label': T('Model') }, list.map((m) => h('option', { value: m }, nice(m)))); fx('level'); say(T('{n} answered.', { n: name }));
+      fill(out, h('p', { class: 'mint' }, T('{n} answered.', { n: name })), h('label', null, T('Pick a model'), pick), h('div', { class: 'row' }, btn(T('Use this one'), () => { S.ai = { kind, url, model: pick.value }; keep(); toast(T('Connected to {m}.', { m: nice(pick.value) })); if (draft.text.trim()) notes(); else settings(); }, 'main'))); pick.focus();
     } catch (e) { const er = e instanceof AiError ? e : new AiError('off', 'Nothing answered. Is the AI app open on this computer?'); fill(out, h('p', { class: 'qtext' }, T(er.message)), fixes(er.code, { kind, url }), h('p', { class: 'dim' }, T('You can still play now without an AI, or copy and paste with any AI chat.')), h('div', { class: 'row' }, btn(T('Copy and paste'), paste, 'small'), btn(T('Use my notes'), notes, 'small'))); say(T(er.message)); }
   };
   show('connect', h('main', { class: 'page', style: 'max-width:820px' }, top(T('Connect my AI'), settings, T('Back')),
     h('div', { class: 'panel col' }, h('p', null, T('This uses an AI app that is already on this computer. It writes lessons and questions and explains wrong guesses. It never decides if you are right.')), h('p', { class: 'dim' }, T('When you press a button, your browser may ask if this page can reach apps on your device. That is only for this.')),
       h('div', { class: 'row' }, btn(T('Connect MoonlightC'), () => go('openai', HOSTS.moonlight.url, 'MoonlightC'), 'main big'), btn(T('Connect Ollama'), () => go('ollama', HOSTS.ollama.url, 'Ollama'), 'big')), h('p', { class: 'small dim' }, T('MoonlightC answers while a local model is loaded in it.')),
-      h('details', null, h('summary', null, T('Another app on this computer')), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, own, btn(T('Connect'), () => go('openai', own.value, T('Your app')), '')))), h('div', { class: 'panel col', 'aria-live': 'polite' }, out.childNodes.length ? out : (fill(out, h('p', { class: 'dim' }, S.ai ? T('Connected now: {m}.', { m: S.ai.model }) : T('Nothing connected yet.')), S.ai && btn(T('Disconnect'), () => { S.ai = null; keep(); connect(); }, 'small ghost')), out))), { scene: 'town', title: T('Connect my AI') });
+      h('details', null, h('summary', null, T('Another app on this computer')), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, own, btn(T('Connect'), () => go('openai', own.value, T('Your app')), '')))), h('div', { class: 'panel col', 'aria-live': 'polite' }, out.childNodes.length ? out : (fill(out, h('p', { class: 'dim' }, S.ai ? T('Connected now: {m}.', { m: nice(S.ai.model) }) : T('Nothing connected yet.')), S.ai && btn(T('Disconnect'), () => { S.ai = null; keep(); connect(); }, 'small ghost')), out))), { scene: 'town', title: T('Connect my AI') });
 }
 export function paste(had: string[] = [], old?: Deck) {
   const text = old?.notesText ?? tidy(draft.text), req = request(text, draft.level, had), area = h('textarea', { rows: '4', readonly: true, 'aria-label': T('The request') }), reply = h('textarea', { rows: '6', 'aria-label': T('The AI\'s reply'), placeholder: T('Paste the whole reply here. Extra words around it are fine.') }), out = h('p', { role: 'status', class: 'gold' }); area.value = req;

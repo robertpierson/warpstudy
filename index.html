@@ -2,20 +2,82 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07061a">
-<meta name="description" content="Turn your notes into a real lesson, then race your spaceship to the edge of the universe.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob: http://localhost:* http://127.0.0.1:* https: wss:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="helper" content="">
+<meta name="description" content="WarpStudy turns your notes into a short lesson, then a spaceship race. Free, in your browser, with no account.">
+<meta property="og:title" content="WarpStudy">
+<meta property="og:description" content="Your notes, as a spaceship race. Learn it, then fly it to the edge of the universe.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robertpierson.github.io/warpstudy/">
+<meta property="og:image" content="https://robertpierson.github.io/warpstudy/site/race.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>WarpStudy</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon.png" type="image/png">
 <link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/site.css">
 </head>
-<body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<div id="app"><noscript>This game needs JavaScript turned on.</noscript></div>
-<div id="toasts" aria-hidden="true"></div>
+<body class="site">
+<div class="skybox"><canvas id="sky" aria-hidden="true"></canvas></div>
+<main>
+<section class="hero">
+  <div class="pitch">
+    <img class="biglogo" src="./logo.svg" alt="WarpStudy" width="954" height="100">
+    <h1>Your notes, as a spaceship&nbsp;race.</h1>
+    <p>A short lesson first. Then a race where every right answer flies you farther. Free, no account.</p>
+    <div class="go"><a class="btn main big" href="./play.html">Play in your browser</a><a class="btn ghost" href="#download">Get the Windows app</a></div>
+  </div>
+  <div class="flight" id="flight"></div>
+  <div class="panel try" id="try"><p class="ask">Four real questions from the game are here when JavaScript is on.</p></div>
+</section>
+
+<section class="film" id="film">
+  <h2>&ldquo;One more race.&rdquo;</h2>
+  <p>A two-minute film. The party is a cartoon. Every bit of the game in it is the real thing.</p>
+  <video controls preload="none" playsinline poster="./site/film.jpg" width="1280" height="720"><source src="./site/film.mp4" type="video/mp4"><track kind="captions" src="./site/film.vtt" srclang="en" label="English" default></video>
+</section>
+
+<section class="log">
+  <h2>One flight, start to finish</h2>
+  <article><i class="zone" data-zone="0"></i><div><h3>You guess before you're taught</h3><p>It starts with a question you'll probably miss. Then one idea in small cards, and every wrong choice tells you why it's wrong.</p></div><img src="./site/lesson.png" alt="A lesson card asks how many dollars the second cut takes off. The wrong choice is crossed out with its reason." width="1200" height="800" loading="lazy"></article>
+  <article><i class="zone" data-zone="1"></i><div><h3>Your page folds into a ship</h3><p>The sheet of notes you just learned creases itself into a paper plane, and the plane becomes your ship.</p></div><img src="./site/fold.gif" alt="A page of notes folds into a paper plane and then a spaceship." width="720" height="480" loading="lazy"></article>
+  <article><i class="zone" data-zone="4"></i><div><h3>Nobody crashes out</h3><p>Get one wrong and you get the reason and a clue, then another go. You fly less far, but you keep flying. Being fast never scores extra.</p></div><img src="./site/race.png" alt="The race. Your ship flies past a planet with a question below it." width="1200" height="800" loading="lazy"></article>
+  <article><i class="zone" data-zone="10"></i><div><h3>Then it checks that it stuck</h3><p>After the race the first idea comes back with new numbers. A flight with no clues at all reaches the edge of the universe.</p></div><img src="./site/results.png" alt="The results page shows the idea before and after the lesson, and how far the ship flew." width="1200" height="800" loading="lazy"></article>
+</section>
+
+<section class="topics">
+  <h2>Nine topics are ready to fly</h2>
+  <ul id="topics"></ul>
+</section>
+
+<section class="notes">
+  <div><h2>Or bring the notes for Friday's test</h2><p>Paste them, or take a photo of the page. Then pick who writes the lesson.</p></div>
+  <dl>
+    <div><dt>Nobody</dt><dd>The game makes the questions from your own words. No AI, nothing leaves your device.</dd></div>
+    <div><dt>The AI chat you already use</dt><dd>Copy a request, paste the reply back. The game checks it.</dd></div>
+    <div><dt>An AI on your own computer</dt><dd>Connect MoonlightC or Ollama, and your notes stay on your computer.</dd></div>
+  </dl>
+  <p class="small dim">An AI can be wrong. Code checks every question it writes against your notes and throws out the ones that fail, but a check can't prove a question is right. You can look each one over before you fly.</p>
+</section>
+
+<section class="friends">
+  <h2>Race a friend with a link</h2>
+  <p>The link holds the whole race, so there's no server and no sign-up. They open it whenever they want and fly against your recorded ship.</p>
+  <div id="ships" class="ships" aria-hidden="true"></div>
+</section>
+
+<section class="get" id="download">
+  <h2>Two ways to play</h2>
+  <div class="ways">
+    <div class="panel"><h3>In your browser</h3><p>Computers, tablets and phones. Nothing to install.</p><a class="btn main big" href="./play.html">Play now</a></div>
+    <div class="panel"><h3>On Windows</h3><p>The same game in its own window. It works without the internet, and it can talk to MoonlightC or Ollama on your computer without any setup.</p><a class="btn big" id="win" href="https://github.com/robertpierson/warpstudy/releases/latest">Download for Windows</a><p class="small dim">Windows will warn you that it doesn't know the publisher, because the app isn't signed. The code is public if you want to check it first.</p></div>
+  </div>
+</section>
+</main>
+<footer>
+  <p>Made for ConstructEd 2026. No ads, no tracking, nothing sold.</p>
+  <p><a href="https://github.com/robertpierson/warpstudy">Code</a> <a href="https://github.com/robertpierson/warpstudy/blob/main/QUESTIONS.md">Every question and answer</a> <a href="https://github.com/robertpierson/warpstudy/blob/main/CREDITS.md">Credits</a></p>
+</footer>
 <div id="live" class="sr" aria-live="polite" role="status"></div>
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/site.ts"></script>
 </body>
 </html>

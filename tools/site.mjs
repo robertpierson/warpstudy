@@ -1,0 +1,8 @@
+// Pictures of the front page at a few sizes, and one try at its four questions. node tools/site.mjs [address]
+import { chromium } from 'playwright'; import { TOPICS } from '../src/topics/index.ts';
+const base = process.argv[2] ?? 'http://127.0.0.1:5199/', b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+await Promise.all([['desk', 1366, 768], ['big', 1920, 1080], ['tab', 820, 1180], ['phone', 375, 812], ['small', 320, 640]].map(async ([n, w, h]) => {
+  const p = await b.newPage({ viewport: { width: w, height: h } }), errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); await p.goto(base); await p.waitForSelector('.try .choices'); await p.waitForTimeout(1500); await p.screenshot({ path: `tmp/site-${n}.png` });
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (n === 'desk') { for (const id of ['percent', 'photo', 'ww1', 'llm']) { const q = TOPICS.find((t) => t.id === id).deck.before; await p.locator('.choices .btn').getByText(q.answer, { exact: true }).click(); await p.waitForTimeout(1400); if (id === 'photo') await p.screenshot({ path: 'tmp/site-right.png' }); await p.locator('.try .main').click(); } await p.waitForTimeout(4500); await p.screenshot({ path: 'tmp/site-end.png' }); }
+  if (n !== 'big') { for (let y = 0; y < 9000; y += h) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(80); } await p.screenshot({ path: `tmp/site-${n}-full.png`, fullPage: true }); } console.log(n, 'too wide by', wide, errs.join(' | ')); }));
+await b.close();

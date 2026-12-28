@@ -1,5 +1,6 @@
 // One connector for every AI job. It writes lessons and questions; it never judges an answer or changes a score.
 import { checkQuestion, readDeck, readJson, shapeCard, shapeQuestion, WHY_TEXT, type Report, type Why } from './check.ts';
+import { T } from './i18n.ts';
 import { guessLang, sentences, SKIP } from './playnow.ts';
 import type { Card, Deck, QLevel, Question } from './types.ts';
 export type AI = { kind: 'ollama' | 'openai'; url: string; model: string };
@@ -18,6 +19,8 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
 }
 /** Models that are fine for students. Ones with their safety training stripped out are left out on purpose. */
 export const fit = (m: string) => !/abliterat|uncensor|heretic|unfiltered|embed|\bbge\b|whisper|135m|[-:]cloud\b/i.test(m);
+/** A model's short name. Some apps give the whole path of the file, or only a long code. */
+export const nice = (m: string) => { const n = m.split(/[\\/]/).pop()!.replace(/\.gguf$/i, ''); return /^sha256[-:]/.test(n) ? T('The model loaded there') : /[\\]|^[A-Za-z]:|^\/|\.gguf$/i.test(m) ? n : m; };
 export async function models(ai: Pick<AI, 'kind' | 'url'>, signal?: AbortSignal): Promise<string[]> {
   const r = await call(ai.url + (ai.kind === 'ollama' ? '/api/tags' : '/v1/models'), { signal }); if (r.status === 403) throw new AiError('blocked', 'The AI app is on, but it does not allow this page yet.'); if (!r.ok) throw new AiError('off', 'The AI app answered with an error.');
   const j = (await r.json().catch(() => ({}))) as { models?: { name?: string; remote_host?: string; remote_model?: string }[]; data?: { id?: string }[] }, list = (ai.kind === 'ollama' ? (j.models ?? []).filter((m) => !m.remote_host && !m.remote_model).map((m) => m.name) : (j.data ?? []).map((m) => m.id)).filter((s): s is string => typeof s === 'string').slice(0, 100).filter(fit);

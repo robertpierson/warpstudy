@@ -16,4 +16,12 @@ The lessons and questions were written by Claude Code (Anthropic) for this game.
 
 ## Packages used to build and test it
 
-vite, typescript, vitest, @playwright/test, @axe-core/playwright (MIT, Apache-2.0 and MPL-2.0). They are not part of the game that is served.
+vite, typescript, vitest, @playwright/test, @axe-core/playwright and electron-builder (MIT, Apache-2.0 and MPL-2.0). They are not part of the game that is served.
+
+## The Windows app
+
+The app is the same game inside [Electron](https://github.com/electron/electron) (MIT), which contains Chromium. Their full license texts are packed with it.
+
+## The video
+
+The story scenes were modelled and animated by code in [Blender](https://www.blender.org/) (`tools/story3d.py`). Every model in them was made for this film, and the ships are the game's own. The sound is the game's own.
