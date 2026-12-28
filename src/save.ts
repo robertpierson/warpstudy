@@ -9,7 +9,7 @@ export type PastRace = { id: string; topic: string; title: string; when: number;
 export type Resume = { topic: string; diff: Difficulty; learner: Learner; quick: boolean; clock: ClockSetting; seed: number; order: string[]; worm?: string; second?: string; events: unknown[]; when: number; before?: boolean; others?: Run[]; friends?: boolean; deck?: Deck };
 export type Save = {
   v: 1; ask: boolean | null; coins: number; xp: number; season: number; owned: string[]; eq: Equip; name: string; neighbors: number; races: number;
-  set: { music: number; fx: number; mute: boolean; clock: ClockSetting; ready: boolean; motion: 'auto' | 'less' | 'full'; fewer: boolean; contrast: boolean; read: boolean; spelling: boolean; learner: Learner; diff: Difficulty; lang: 'en' | 'es'; live: boolean; still: boolean; power: 'auto' | 'low' | 'high' };
+  set: { music: number; fx: number; mute: boolean; clock: ClockSetting; ready: boolean; motion: 'auto' | 'less' | 'full'; fewer: boolean; contrast: boolean; read: boolean; spelling: boolean; learner: Learner; diff: Difficulty; lang: 'en' | 'es'; live: boolean; still: boolean; power: 'auto' | 'low' | 'high'; quick: boolean };
   best: Record<string, { dist: number; run: Run }>; past: PastRace[]; resume: Resume | null; lessons: string[]; ideas: Record<string, Idea>; pace: Record<string, number>; retired: string[]; helped: Record<string, string>;
   review: Review[]; paid: Record<string, number>; paidDay: string; gifts: number; giftDay: string; missions: { day: string; list: string[]; got: Record<string, number>; swapped: boolean; done: string[] };
   decks: Record<string, Deck>; ai: { url: string; model: string; kind: 'ollama' | 'openai' } | null; launches: number; seen: string[]; claimed: number;
@@ -17,7 +17,7 @@ export type Save = {
 export const fresh = (): Save => ({
   v: 1, ask: null, coins: 0, xp: 0, season: 0, owned: ['ship:swift', 'skin:ember', 'trail:dust', 'beam:classic', 'launch:straight', 'victory:roll', 'banner:plain'],
   eq: { ship: 'swift', skin: 'ember', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' }, name: '', neighbors: 0, races: 0,
-  set: { music: 0.5, fx: 0.7, mute: false, clock: 'normal', ready: false, motion: 'auto', fewer: false, contrast: false, read: false, spelling: false, learner: 'middle', diff: 'medium', lang: 'en', live: false, still: false, power: 'auto' },
+  set: { music: 0.5, fx: 0.7, mute: false, clock: 'normal', ready: false, motion: 'auto', fewer: false, contrast: false, read: false, spelling: false, learner: 'middle', diff: 'medium', lang: 'en', live: false, still: false, power: 'auto', quick: true },
   best: {}, past: [], resume: null, lessons: [], ideas: {}, pace: {}, retired: [], helped: {}, review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', missions: { day: '', list: [], got: {}, swapped: false, done: [] }, decks: {}, ai: null, launches: 0, seen: [], claimed: 0,
 });
 const KEY = 'warpstudy.v1', plain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);

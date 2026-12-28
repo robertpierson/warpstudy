@@ -15,6 +15,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props | 
   add(el, kids); return el;
 }
 export function add(el: Node, kids: Kid[]) { for (const k of kids) if (Array.isArray(k)) add(el, k); else if (k instanceof Node) el.appendChild(k); else if (k !== null && k !== undefined && k !== false) el.appendChild(document.createTextNode(String(k))); }
+/** Swap what is inside. */
+export const fill = (el: Element, ...kids: Kid[]) => { el.replaceChildren(); add(el, kids); };
 export const btn = (label: Kid, onclick: () => void, cls = '', props: Props = {}) => h('button', { type: 'button', class: `btn ${cls}`, onclick, ...props }, label);
 const MML = 'http://www.w3.org/1998/Math/MathML';
 function mathEl([tag, kids]: M): Element { const e = document.createElementNS(MML, tag); for (const k of kids) e.append(typeof k === 'string' ? k : mathEl(k)); return e; }

@@ -52,6 +52,9 @@ export const ZONES = [
   { at: 1000, name: 'Edge of the universe', icon: '✨' },
 ] as const;
 export const zoneIndex = (d: number) => Math.min(10, Math.max(0, Math.floor(d / 100 + 1e-9)));
+const SAID = ['still near Earth', 'past the Moon', 'past Mars', 'past Jupiter', 'past Saturn', 'past Pluto', 'past the nearest star', 'at the edge of the galaxy', 'in the next galaxy', 'in the great dark', 'at the edge of the universe'];
+/** For sentences: "You're at 340, past Jupiter." */
+export const zoneSaid = (d: number) => SAID[zoneIndex(d)];
 export const zoneName = (d: number) => ZONES[zoneIndex(d)].name;
 export const MONEY = {
   perDistance: 0.1, newBest: 10, fixedTwo: 10, maxPaidPerDay: 2,

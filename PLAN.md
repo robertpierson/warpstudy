@@ -2,27 +2,27 @@
 Tick only after running it and seeing it work. Anything that needs Shawn goes in NEEDS-SHAWN.md. Clock: stop features 6:30 PM, final 8:30 PM Central, Dec 28 2026.
 
 ## Setup and rules
-- [ ] APP_NAME in one file, used everywhere (NAME.txt wins if present; none found)
+- [x] APP_NAME in one file, used everywhere (NAME.txt wins if present; none found)
 - [ ] DECISIONS.md, NEEDS-SHAWN.md, CREDITS.md, LEGAL-CHECK.md kept up to date
 - [ ] Static site, relative paths, no keys, no trackers, no outside fonts
 - [ ] Untrusted input: size and shape checks, textContent only, no innerHTML or eval
 - [ ] No WebGL gives a simple 2D sky and the game still plays
 
 ## Stage 1: engine, answers, renderer, first race
-- [ ] tuning.ts holds every number
-- [ ] Engine: levels 100/80/60/30, clue, wrong guess, choice down two, time-out, worked answer at 30
-- [ ] Call it, clean answers, Shield, Scout, Wormhole, Second look, Tailwind with leader distance in the event
-- [ ] Races under 10 scale by 10/n; coins use plain distance
-- [ ] Events merge by player and question; shuffled or repeated gives the same state
-- [ ] Clock: typical time, 1.75 to 5 times, round up to 5, max 480, 2.5x default; 35 s / 75 s / 270 s examples
-- [ ] Clock: top up to half, pauses, one-fifth notice, settings Normal/1.5x/2x/Off/Ready button
-- [ ] Answers: numbers with exact fractions, words with fair spelling help, formulas, choices
-- [ ] Expressions: parser, 18 points, every try-again rule, + C
-- [ ] Simulation table on the real engine; bad strategies lose to an honest weak player at least 70%
-- [ ] 20,000 random matches test
-- [ ] Pixel renderer: 32 colors, whole-number scale, 4 hard bands, outline, fold light, Bayer sky
-- [ ] 2 ships looking as good as pixel-look-test.png
-- [ ] Percent changes race in lanes with the map bar
+- [x] tuning.ts holds every number
+- [x] Engine: levels 100/80/60/30, clue, wrong guess, choice down two, time-out, worked answer at 30
+- [x] Call it, clean answers, Shield, Scout, Wormhole, Second look, Tailwind with leader distance in the event
+- [x] Races under 10 scale by 10/n; coins use plain distance
+- [x] Events merge by player and question; shuffled or repeated gives the same state
+- [x] Clock: typical time, 1.75 to 5 times, round up to 5, max 480, 2.5x default; 35 s / 75 s / 270 s examples
+- [x] Clock: top up to half, pauses, one-fifth notice, settings Normal/1.5x/2x/Off/Ready button
+- [x] Answers: numbers with exact fractions, words with fair spelling help, formulas, choices
+- [x] Expressions: parser, 18 points, every try-again rule, + C
+- [x] Simulation table on the real engine; bad strategies lose to an honest weak player at least 70%
+- [x] 20,000 random matches test
+- [x] Pixel renderer: 32 colors, whole-number scale, 4 hard bands, outline, fold light, Bayer sky
+- [x] 2 ships looking as good as pixel-look-test.png
+- [x] Percent changes race in lanes with the map bar
 
 ## Stage 2: menu, lesson, launch, zones, sound, results
 - [ ] Menu first: Play, Use my notes, Friends, Hangar, Season, Settings; nothing starts alone

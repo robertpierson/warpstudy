@@ -12,7 +12,7 @@ export type Ev = {
 export type Log = {
   score: number; base: number; clues: number; wrong: number; timeouts: number;
   called: boolean; callHit: boolean; tail: boolean; worm: boolean; clean: boolean; first: boolean;
-  power: ('shield' | 'scout')[]; flagged: boolean; second?: boolean;
+  power: ('shield' | 'scout')[]; flagged: boolean; right: boolean; second?: boolean;
 };
 export type Player = {
   q: number;            // slot now being played
@@ -67,7 +67,7 @@ function finish(race: Race, p: Player, base: number, right: boolean, lead: numbe
   if (cleanRow >= T.cleanForReward) { cleanRow = 0; offer = !p.shield || !p.scout; }
   const log = [...p.log, {
     score, base, clues: p.clues, wrong: p.wrong, timeouts: p.timeouts, called: p.called, callHit, tail, worm: p.worm, clean,
-    first: right && !p.wrong && !p.timeouts && !p.clues, power: p.power, flagged: false,
+    first: right && !p.wrong && !p.timeouts && !p.clues, power: p.power, flagged: false, right,
   }];
   const q = p.q + 1;
   const next: Player = {

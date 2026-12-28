@@ -49,7 +49,7 @@ export class Stage {
   pokeShip() { this.shipPoke = now(); fx('roll'); }
   startLaunch(lines: string[], quick: boolean, done: () => void) {
     this.setMode('launch'); const v = this.view, p = this.town.pad;
-    this.launch = new Launch(this.px, S.eq, lines, { x: p.x, y: p.y + v.h * 0.06 }, { x: v.x + v.w * 0.5, y: v.y + v.h * 0.46, size: Math.min(v.w * 0.78, v.h * 0.66) }, (f: Fx) => fx(f));
+    this.launch = new Launch(this.px, S.eq, lines, { x: p.x, y: p.y + v.h * 0.06 }, { x: v.x + v.w * 0.5, y: v.y + v.h * 0.49, size: Math.min(v.w * 0.78, v.h * 0.6) }, (f: Fx) => fx(f));
     this.stills = this.calm; this.launchT = this.stills ? 0 : quick ? 2.3 : 0; this.launchRate = quick ? (LAUNCH_LEN - 2.3) / 1.5 : 1; this.launchDone = done;
   }
   skipLaunch() { if (this.mode === 'launch') { const d = this.launchDone; this.launchDone = undefined; d?.(); } }
@@ -63,6 +63,15 @@ export class Stage {
   surge(id: string, dist: number, power: number, called = false) { const l = this.lane(id); if (!l) return; l.dist = dist; if (id === this.me) { l.push = power; this.stretch = power >= 0.95 && !this.calm ? 1.2 : 0; if (called && !this.calm) { l.roll = 1; fx('roll'); } fx('surge', power); } }
   wobble(id: string) { const l = this.lane(id); if (l) l.wob = 1; }
   fireBeams() { this.beamT = 0; }
+  midF = 0.44; private tun = 0; private gustT = 0; private gustY = 0;
+  /** The Wormhole: rings rush past for under a second. */
+  tunnel() { if (!this.calm) this.tun = 0.95; }
+  gust(id: string) { const l = this.lane(id); if (l && !this.calm) { this.gustT = 0.6; this.gustY = l.y + l.h / 2; } }
+  private rush(dt: number, t: number) {
+    const { px } = this, v = this.view, me = this.lane(this.me)!;
+    if (this.tun > 0) { this.tun = Math.max(0, this.tun - dt); const cx = v.x + v.w * 0.7, cy = me.view.pose.y, cols = [C.violet, C.cyan, C.pink, C.indigo]; for (let i = 0; i < 9; i++) { const f = ((t * 1.6 + i / 9) % 1) ** 2, rx = 4 + f * v.w * 0.75, ry = 3 + f * v.h * 0.75, n = Math.round(14 + rx * 0.9); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + i + t * 2; px.back.rect(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 1 + f * 4, 1 + f * 3, cols[i % 4]); } } }
+    if (this.gustT > 0) { this.gustT = Math.max(0, this.gustT - dt); for (let i = 0; i < 12; i++) { const x = v.x + v.w * (1 - (((1 - this.gustT / 0.6) * 1.6 + i * 0.09) % 1.3)), y = this.gustY + Math.sin(i * 2.3) * 15; for (let k = 0; k < 16; k++) px.front.px(x + k, y + Math.sin(k / 3 + i) * 2, i % 2 ? C.white : C.ice); } }
+  }
   openEdge() { this.edgeOn = true; this.edge = 0; }
   spark(x: number, y: number, n: number, cols: number[], v = 40, g = 0, life = 0.8, s = 1) { if (this.calm) return; if (this.low) n = Math.ceil(n / 2); for (let i = 0; i < n && this.bits.length < 700; i++) { const a = this.rnd() * 6.283, q = v * (0.3 + this.rnd() * 0.7); this.bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, g, life: life * (0.5 + this.rnd() * 0.5), age: 0, c: cols[i % cols.length], s }); } }
   private arriveFx(z: number) {
@@ -112,14 +121,14 @@ export class Stage {
     // sky
     const z = zoneIndex(this.focusDist); if (z !== this.zone) { px.zoneA = this.zone; px.zoneB = z; this.zone = z; this.zoneT = 0; this.arriveFx(z); this.onZone?.(z); if (foc === me) fx('zone'); }
     this.zoneT += dt; const zt = calm ? 1 : ease(this.zoneT / 1.1); px.mix = px.zoneA === px.zoneB ? 0 : zt; const dir = px.zoneB >= px.zoneA ? 1 : -1; px.bodyOff = [-dir * zt * 1.3, dir * (1 - zt) * 1.3]; px.bodyFx = calm ? 0 : Math.max(0, 1 - this.zoneT / 2.2); if (zt >= 1) { px.zoneA = px.zoneB; px.mix = 0; px.bodyOff = [0, 0]; }
-    if (this.edgeOn) this.drawEdge(dt, me); if (!calm && !this.low) ambient(px.back, v, t, 'space', z);
+    this.rush(dt, t); if (this.edgeOn) this.drawEdge(dt, me); if (!calm && !this.low) ambient(px.back, v, t, 'space', z);
     if (this.stretch > 0) for (let i = 0; i < 46; i++) { const y = v.y + ((i * 61) % 100) / 100 * v.h, x = v.x + v.w - (((t * (240 + (i % 5) * 90) + i * 83) % (v.w + 80))), len = 14 + (i % 4) * 16; px.back.rect(x, y, len * Math.min(1, this.stretch * 1.4), 1, i % 4 === 0 ? C.white : i % 3 ? C.violet : C.ice); }
     // lanes
-    let y = v.y; const spots: Spot[] = [], mid = v.x + v.w * 0.44;
+    let y = v.y; const spots: Spot[] = [], mid = v.x + v.w * this.midF;
     for (const l of this.lanes) {
       if (l.hidden) { l.view.shown = false; spots.push({ id: l.id, x: 0, y: 0, h: 0, side: 0, gap: 0, dist: l.dd, hidden: true }); continue; }
       const h = l === me ? unit * 2 : unit; l.h = h; l.y += (y - l.y) * (l.y === 0 || calm ? 1 : Math.min(1, dt * 6)); if (y > v.y + 1) for (let x = v.x; x < v.x + v.w; x += 6) px.back.rect(x, y, 3, 1, C.dusk); y += h;
-      const rel = (l.dd - this.focusDist) * ppu, size = l === me ? Math.min(h * 1.5, v.w * 0.42) : Math.min(h * 1.65, v.w * 0.27), lead = l === me ? Math.min(v.w * 0.09, this.speed * 0.12) : 0, pad = size * 0.55; let x = mid + rel + lead, side: Spot['side'] = 0; if (x > v.x + v.w + pad * 0.4) side = 1; else if (x < v.x - pad * 0.1) side = -1;
+      const rel = (l.dd - this.focusDist) * ppu, size = l === me ? Math.min(h * (tall.length > 1 ? 1.4 : 1.16), v.w * 0.46) : Math.min(h * 1.65, v.w * 0.27), lead = l === me ? Math.min(v.w * 0.09, this.speed * 0.12) : 0, pad = size * 0.55; let x = mid + rel + lead, side: Spot['side'] = 0; if (x > v.x + v.w + pad * 0.4) side = 1; else if (x < v.x - pad * 0.1) side = -1;
       const cy = Math.round(l.y + h * 0.54 + (calm ? 0 : Math.sin(t * 1.6 + l.y) * 1.3)), sw = calm ? 0 : sway(l.eq.ship, t); l.view.shown = side === 0;
       l.view.pose = { x, y: cy + (l.wob > 0 && !calm ? Math.sin(l.wob * 22) * l.wob * 3 : 0), size, roll: 0.8 + sw + (l.roll > 0 ? ease(1 - l.roll) * Math.PI * 2 : 0) + (l.wob > 0 && !calm ? Math.sin(l.wob * 16) * 0.25 * l.wob : 0), yaw: 0.5, pitch: Math.min(0.12, this.speed * 0.0006) } satisfies Pose;
       if (l.view.shown) { l.view.update(t, px.H, px.still); const tr = trailById(l.eq.trail), len = size * (0.5 + (l === me ? Math.min(1.1, this.speed * 0.012) : 0.1)); if (l.kind !== 'best') for (const [i, j] of l.view.jets.entries()) tr.draw(px.back, j.x, j.y, len, calm ? 1 : t, Math.max(2, Math.round(size / 19)), tr.c, i + 1); if (this.beamT >= 0) { l.beam = Math.min(1, this.beamT / 0.9); drawBeam(px.front, l.eq.beam, x + size * 0.56, cy, l.beam * Math.min(1, l.dd / 1000) * (v.x + v.w - x), Math.max(1, Math.round((size / 16) * (l.dd >= 1000 ? 1.8 : 0.5 + l.dd / 1200))), t, tr.c); } }

@@ -19,3 +19,4 @@ export function shuffle<A>(list: readonly A[], r: Rng): A[] {
   return a;
 }
 export const pick = <A>(list: readonly A[], r: Rng): A => list[Math.floor(r() * list.length)];
+export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;

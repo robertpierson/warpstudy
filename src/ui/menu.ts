@@ -1,0 +1,47 @@
+import { folkPic, img, show, stage } from '../app.ts';
+import { APP_NAME } from '../app-name.ts';
+import { FOLK } from '../scene/cast.ts';
+import { S, keep } from '../save.ts';
+import { btn, h, say } from './dom.ts';
+import { T } from '../i18n.ts';
+import { TOPICS, type Topic } from '../topics/index.ts';
+import { lesson } from './lesson.ts';
+import { lobby, resumeRace } from './lobby.ts';
+import { settings } from './settings.ts';
+import { pilotLevel, topicMinutes, type Trip } from '../learn.ts';
+import { fx } from '../audio.ts';
+import { topicPic } from './pics.ts';
+import type { Deck } from '../types.ts';
+
+export const tripFor = (id: string, title: string, deck: Deck): Trip => ({ topic: id, title, deck, quick: S.set.quick, runs: [], friends: false });
+/** A topic you have not studied opens on its lesson. After that it opens on the launch pad. */
+export function openTopic(id: string, title: string, deck: Deck) { const t = tripFor(id, title, deck); if (S.lessons.includes(id)) lobby(t); else lesson(t); }
+export const extra: { notes?: () => void; friends?: () => void; hangar?: () => void; season?: () => void; badge?: () => Node | null; seasonNote?: () => string } = {};
+const bubbles = h('div', { style: 'position:absolute;inset:0;pointer-events:none;overflow:hidden' });
+function pokeables(): HTMLElement[] {
+  const k = stage.px.k, out: HTMLElement[] = [], bubble = (x: number, y: number, t: string) => { const b = h('div', { class: 'bubble' }, t); b.style.left = `${Math.min(innerWidth - 100, Math.max(100, x))}px`; b.style.top = `${y}px`; bubbles.append(b); setTimeout(() => b.remove(), 1700); say(t); };
+  const hot = (x: number, y: number, w: number, hh: number, label: string, go: () => void) => h('button', { type: 'button', class: 'hot', 'aria-label': label, style: `left:${x}px;top:${y}px;width:${w}px;height:${hh}px`, onclick: go });
+  const p = stage.town.pad, sz = p.size * k; out.push(hot(p.x * k - sz * 0.42, p.y * k - sz * 0.26, sz * 0.84, sz * 0.5, T('Your ship. Poke it.'), () => { stage.pokeShip(); bubble(p.x * k, p.y * k - sz * 0.3, T('Vroom! Ready when you are.')); }));
+  for (let i = 0; i < Math.min(12, S.neighbors); i++) { const s = stage.town.spots[i]; if (!s) continue; const x = (s.x + 6) * k, y = (s.y - 6) * k; out.push(hot(x - 24, y - 26, 48, 48, T('{who}, a cartoon neighbor. Poke them.', { who: T(FOLK[i].name) }), () => { stage.pokeFolk(i); bubble(x, y - 24, T(FOLK[i].say)); })); }
+  return out;
+}
+export function menu() {
+  const still = btn(S.set.still ? T('Wake the town') : T('Still the town'), () => { S.set.still = !S.set.still; keep(); still.replaceChildren(S.set.still ? T('Wake the town') : T('Still the town')); }, 'small ghost');
+  const go = (f?: () => void) => () => { fx('tap'); (f ?? soon)(); }, hots = h('div', { style: 'position:absolute;inset:0;pointer-events:none' });
+  const el = h('main', { class: 'menu' }, hots,
+    h('div', { class: 'col', style: 'gap:1rem;position:relative;z-index:2' }, h('h1', { class: 'logo' }, APP_NAME), h('p', { class: 'tagline' }, T('Learn it, then fly it to the edge of the universe.')),
+      S.races > 0 && h('div', { class: 'stats' }, h('span', { class: 'stat gold num' }, T('{n} coins', { n: S.coins })), h('span', { class: 'stat num' }, T('Pilot level {n}', { n: pilotLevel() }))),
+      S.resume && btn(T('Keep flying: {t}', { t: TOPICS.find((t) => t.id === S.resume!.topic)?.deck.title ?? S.resume.deck?.title ?? T('your race') }), go(resumeRace), 'big'),
+      h('nav', { class: 'keys', 'aria-label': T('Main menu') }, btn(T('Play'), go(play), 'main'), btn(T('Use my notes'), go(extra.notes)), btn(T('Friends'), go(extra.friends)), btn(T('Hangar'), go(extra.hangar)), btn([T('Season'), extra.badge?.()], go(extra.season)), btn(T('Settings'), go(settings)))),
+    h('div', { class: 'stillbtn row' }, still), bubbles);
+  bubbles.replaceChildren(); show('menu', el, { scene: 'town', tune: 'town', focus: '.keys .main', title: undefined });
+  const place = () => { const narrow = innerWidth <= 760; stage.setView({ x: 0, y: narrow ? innerHeight * 0.08 : 0, w: innerWidth, h: narrow ? innerHeight * 0.56 : innerHeight }); hots.replaceChildren(...pokeables()); }; place(); const on = () => { if (document.contains(el)) place(); else removeEventListener('resize', on); }; addEventListener('resize', on);
+}
+const soon = () => play();
+export function play() {
+  const tile = (t: Topic, i: number) => btn([h('span', { class: 'row', style: 'justify-content:space-between;width:100%' }, img(topicPic(t.id), 'pix', 64, 48), i === 0 && !S.lessons.includes(t.id) ? h('span', { class: 'tag gold' }, T('Start here')) : S.lessons.includes(t.id) ? h('span', { class: 'tag mint' }, T('Learned')) : h('span', { class: 'tag' }, T(t.about))), h('h2', null, t.deck.title), h('span', null, t.blurb), h('span', { class: 'small dim' }, T('About {n} minutes with the lesson', { n: Math.round(topicMinutes(t.deck, true)) }))], () => { fx('tap'); openTopic(t.id, t.deck.title, t.deck); }, `topic ${i === 0 ? 'first' : ''}`);
+  const mine = Object.entries(S.decks);
+  show('play', h('main', { class: 'page' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, T('Pick a topic'))), h('div', { class: 'cards' }, TOPICS.map(tile)),
+    mine.length > 0 && h('section', { class: 'col' }, h('h2', null, T('From your notes')), h('div', { class: 'cards' }, mine.map(([id, d]) => btn([h('h3', null, d.title), h('span', { class: 'small dim' }, d.plain ? T('Straight from your notes') : T('Made with an AI, can be wrong'))], () => openTopic(id, d.title, d), 'topic')))),
+    h('div', { class: 'panel row' }, img(folkPic(1, 3), 'pix', 42, 42), h('p', { class: 'grow' }, T('Got a test coming up? Paste your notes and fly those instead.')), btn(T('Use my notes'), extra.notes ?? play, ''))), { scene: 'town', tune: 'town', title: T('Pick a topic') });
+}

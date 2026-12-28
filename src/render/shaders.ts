@@ -119,6 +119,7 @@ void main(){
     idx=c;
   } else alpha=0.0;
   vec4 bk=texelFetch(tBack,sc,0); int bi=int(bk.r*255.0+0.5); if(bi<32){ idx=bi; alpha=1.0; }
+  if(uDim>b&&uMode==0) idx=idx==0?0:1;
   vec4 s=S(ip); ivec2 N[4]=ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1)); bool ship=false;
   if(s.a>0.75){ ship=true; col=s.rgb; float z0=Z(ip); vec4 n0=texelFetch(tNrm,ip,0); float far=0.0,fold=0.0;
     for(int i=0;i<4;i++){ ivec2 q=ip+N[i]; if(S(q).a>0.75){ if(z0-Z(q)>uEdge) far=1.0; vec2 dn=texelFetch(tNrm,q,0).rg-n0.rg; if(i==3&&length(dn)>0.13&&n0.g>texelFetch(tNrm,q,0).g) fold=1.0; } }
@@ -127,6 +128,5 @@ void main(){
     if(near){ idx=0; alpha=1.0; } else if(s.a>0.25){ if(!gh||S(ip+N[0]).a<0.25||S(ip+N[1]).a<0.25||S(ip+N[2]).a<0.25||S(ip+N[3]).a<0.25){ idx=13; alpha=1.0; } else { float z0=Z(ip); bool e=false; for(int i=0;i<4;i++) if(z0-Z(ip+N[i])>uEdge) e=true; if(e){ idx=15; alpha=1.0; } else if(((sc.x+sc.y)&1)==0){ idx=3; alpha=1.0; } } } }
   vec4 fr=texelFetch(tFront,sc,0); int fi=int(fr.r*255.0+0.5); if(fi<32){ idx=fi; ship=false; alpha=1.0; }
   if(ship){ float best=9.0; int k=0; for(int i=0;i<32;i++){ vec3 d=uPal[i]-col; float e=dot(d,d); if(e<best){ best=e; k=i; } } idx=k; alpha=1.0; }
-  if(uDim>b&&uMode==0) idx=idx==0?0:1;
   o=alpha<0.5?vec4(0.0):vec4(uPal[max(idx,0)],1.0);
 }`;

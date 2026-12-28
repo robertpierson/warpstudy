@@ -1,0 +1,16 @@
+// A small pixel picture for each ready topic.
+import { Layer } from '../render/layer.ts';
+import { layerUrl } from '../render/pixel.ts';
+import { C } from '../render/palette.ts';
+const made = new Map<string, string>();
+const DRAW: Record<string, (l: Layer) => void> = {
+  percent: (l) => { l.poly([[4, 8], [22, 4], [29, 12], [22, 20], [4, 17]], C.gold); l.poly([[4, 8], [22, 4], [23, 5], [5, 10]], C.butter); l.disc(25, 12, 1.5, C.ink); for (const [x, y] of [[9, 9], [16, 14]]) { l.disc(x, y + 0.5, 2, C.crimson); l.px(x, y, C.gold); } for (let i = 0; i < 7; i++) l.px(9 + i, 15 - i, C.crimson); },
+  cells: (l) => { l.disc(11, 12, 8, C.sea); l.disc(21, 12, 8, C.sea); l.disc(11, 12, 6, C.mint); l.disc(21, 12, 6, C.mint); l.disc(10, 12, 3, C.purple); l.disc(22, 12, 3, C.purple); for (const x of [9, 21]) { l.line(x, 10, x + 2, 14, C.rose); l.line(x + 2, 10, x, 14, C.rose); } },
+  ww1: (l) => { l.poly([[3, 6], [15, 4], [28, 7], [29, 19], [16, 20], [4, 18]], C.tan); l.poly([[3, 6], [13, 4], [12, 12], [4, 13]], C.steel); l.poly([[13, 4], [22, 5], [21, 11], [12, 12]], C.brick); l.poly([[21, 6], [28, 7], [29, 19], [20, 18]], C.teal); l.line(9, 9, 18, 15, C.ink); l.line(18, 15, 25, 11, C.ink); for (const [x, y] of [[9, 9], [18, 15], [25, 11]]) { l.disc(x, y, 2, C.red); l.px(x, y, C.butter); } },
+  deriv: (l) => { l.rect(4, 2, 1, 19, C.silver); l.rect(3, 20, 27, 1, C.silver); for (let i = 0; i < 48; i++) { const x = i / 2, y = 19 - (x * x) / 34; l.rect(5 + x, y, 1, 2, C.cyan); } l.line(9, 21, 29, 4, C.gold); l.disc(20, 12, 2, C.red); },
+  fractions: (l) => { l.disc(16, 12, 10, C.orange); l.disc(16, 12, 8, C.butter); for (let i = 0; i < 6; i++) l.line(16, 12, 16 + Math.cos((i * Math.PI) / 3) * 10, 12 + Math.sin((i * Math.PI) / 3) * 10, C.red); l.poly([[16, 12], [27, 8], [27, 3], [21, 1]], C.night); for (const [x, y] of [[11, 8], [12, 16], [20, 17], [8, 13]]) l.disc(x, y, 1, C.crimson); },
+  photo: (l) => { l.disc(26, 5, 4, C.gold); l.disc(26, 5, 3, C.butter); l.poly([[4, 19], [6, 8], [16, 5], [21, 12], [16, 19]], C.sea); l.poly([[4, 19], [6, 8], [16, 5], [12, 12]], C.mint); l.line(4, 20, 17, 8, C.teal); for (const [x, y] of [[21, 9], [19, 7], [22, 12]]) l.px(x, y, C.butter); },
+  supply: (l) => { l.rect(4, 2, 1, 19, C.silver); l.rect(3, 20, 26, 1, C.silver); for (const d of [0, 1]) { l.line(7, 4 + d, 26, 18 + d, C.pink); l.line(7, 18 + d, 26, 4 + d, C.cyan); } l.disc(16, 11.5, 3, C.gold); l.disc(16, 11.5, 1, C.white); },
+  llm: (l) => { l.rect(3, 4, 21, 11, C.violet); l.rect(4, 5, 19, 9, C.mist); l.poly([[7, 15], [12, 15], [7, 19]], C.violet); for (const [x, w] of [[6, 4], [11, 5], [17, 3]]) l.rect(x, 8, w, 3, C.indigo); l.rect(21, 8, 9, 9, C.gold); l.rect(22, 9, 7, 7, C.butter); l.rect(24, 11, 1, 1, C.ink); l.rect(25, 10, 2, 1, C.ink); l.rect(27, 11, 1, 1, C.ink); l.rect(25, 13, 1, 1, C.ink); l.rect(26, 12, 1, 1, C.ink); l.rect(25, 15, 1, 1, C.ink); },
+};
+export function topicPic(id: string) { let u = made.get(id); if (!u) { const l = new Layer(32, 24); (DRAW[id] ?? ((x: Layer) => { x.poly([[7, 2], [21, 2], [26, 7], [26, 22], [7, 22]], C.cream); x.poly([[21, 2], [26, 7], [21, 7]], C.tan); for (let i = 0; i < 5; i++) x.rect(10, 8 + i * 3, 13 - (i % 3) * 3, 1, C.dusk); }))(l); made.set(id, (u = layerUrl(l))); } return u; }
