@@ -37,6 +37,7 @@ const W: Row[] = [
   [mito, '???', 'again'], [mito, '<b>mitosis</b>', 'wrong'],
 ];
 const poly = Q('expression', '3x^2 + 2x', { ask: 'Find the derivative of [[x^3 + x^2]].', check: { how: 'derivative', of: 'x^3+x^2' } });
+const prod = Q('expression', 'e^(3x) + 3x*e^(3x)'), both = Q('expression', '2x*e^(3x) + 3x^2*e^(3x)');
 const root = Q('expression', 'x^(1/2)'), inv = Q('expression', '1/(2x)'), e2 = Q('expression', 'e^(2x)'), frc = Q('expression', '(x+1)/(x-1)'), lnA = Q('expression', 'ln|x|'), sinx = Q('expression', '2sin(x)cos(x)');
 const anti = Q('expression', 'x^3 + C', { ask: 'Find the antiderivative of [[3x^2]].', check: { how: 'antiderivative', of: '3x^2' } }), ex = Q('expression', 'e^x', { ask: 'Find the derivative of [[e^x]].', check: { how: 'derivative', of: 'e^x' } });
 const simp = Q('expression', '5x', { ask: 'Write [[2x + 3x]] as one term.' }), two = Q('expression', '2x*y + y^2'), sq = Q('expression', 'sqrt(2)*x');
@@ -46,7 +47,8 @@ const E: Row[] = [
   ...['x^3 + x^2', 'x2', '3x2+2x', 'y = 3x^2+2x', '3t^2+2t', '3x^2 + 2x + C', '3x^2+', '(3x^2', '3x^2+2x)', '3x^2 $ 2x', '3 3x', '3.01x^2+2.01x', '()', 'x'.repeat(201), '('.repeat(41) + 'x' + ')'.repeat(41)].map((s): Row => [poly, s, 'again']),
   [root, 'sqrt(x)', 'right'], [root, '√x', 'right'], [root, '√(x)', 'right'], [root, 'x^0.5', 'right'], [root, 'x^1/2', 'again', 'brackets'], [root, 'x/2', 'wrong'], [root, 'sqrt x', 'again'],
   [inv, '1/(2x)', 'right'], [inv, '1/2x', 'again', 'brackets'], [inv, '0.5/x', 'right'], [inv, 'x/2', 'wrong'], [inv, '(1/2)x', 'wrong'], [inv, 'x^-1/2', 'right'], [inv, '1/2/x', 'right'],
-  [e2, 'e^(2x)', 'right'], [e2, 'exp(2x)', 'right'], [e2, 'e^2x', 'again', 'brackets'], [e2, '(e^x)^2', 'right'], [e2, 'e^x', 'wrong'], [e2, '2.718^(2x)', 'again'],
+  [e2, 'e^(2x)', 'right'], [e2, 'exp(2x)', 'right'], [e2, 'e^2x', 'again', 'brackets'], [prod, 'e^3x+3xe^3x', 'again', 'brackets'], [prod, '3xe^3x + e^3x', 'again', 'brackets'], [prod, 'e^3*x+3x*e^3*x', 'again', 'brackets'], [prod, 'e^3x+xe^3x', 'wrong'], [prod, "f'(x)=e^(3x)+3xe^(3x)", 'again', 'equals'], [both, '2xe^3x+3x^2e^3x', 'again', 'brackets'], [both, '2xe^(3x)+3x^2e^(3x)', 'right'],
+  [e2, '(e^x)^2', 'right'], [e2, 'e^x', 'wrong'], [e2, '2.718^(2x)', 'again'],
   [frc, '(x+1)/(x-1)', 'right'], [frc, 'x+1/x-1', 'again', 'brackets'], [frc, '1+2/(x-1)', 'right'], [frc, '(x-1)/(x+1)', 'wrong'],
   [lnA, 'ln|x|', 'right'], [lnA, 'ln(x)', 'again', 'some places'], [lnA, 'ln(abs(x))', 'right'], [lnA, 'log(x)', 'wrong'], [lnA, 'ln x', 'again'], [lnA, 'ln(x^2)/2', 'right'],
   [sinx, 'sin(2x)', 'right'], [sinx, 'sin x', 'again'], [sinx, '2sin(x)', 'wrong'], [sinx, '2 sin(x) cos(x)', 'right'], [sinx, 'sin^2(x)', 'again'],

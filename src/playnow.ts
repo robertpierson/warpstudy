@@ -23,7 +23,7 @@ const VERB = /^(is|are|was|were|has|have|had|means?|makes?|turns?|happens?|cause
 /** Notes typed as one long breath. Cuts at "and", "but", "so" or "then" when a new fact starts there, so every piece is still word for word. */
 export function runOn(s: string): string[] {
   if (words(s).length <= 28) return [s]; const out: string[] = []; let from = 0;
-  for (const m of s.matchAll(/(?:,\s*|\s)(?:and then|and|but|so|then|y|pero)\s+/gi)) { const rest = words(s.slice(m.index! + m[0].length)).slice(0, 5); if (words(s.slice(from, m.index)).length < 4 || rest.length < 5 || !(rest.slice(1).some((w) => VERB.test(w)) || /^(the|an?|when|if|el|la|los|las|cuando)$/i.test(rest[0]))) continue; out.push(s.slice(from, m.index).trim()); from = m.index! + m[0].length; }
+  for (const m of s.matchAll(/(?:,\s*|\s)(?:and then|and|but|so|then|y|pero)\s+/gi)) { const next = m.index! + m[0].length, rest = words(s.slice(next, next + 200)).slice(0, 5); if (words(s.slice(from, Math.min(m.index!, from + 200))).length < 4 || rest.length < 5 || !(rest.slice(1).some((w) => VERB.test(w)) || /^(the|an?|when|if|el|la|los|las|cuando)$/i.test(rest[0]))) continue; out.push(s.slice(from, m.index).trim()); from = m.index! + m[0].length; }
   return [...out, s.slice(from).trim()];
 }
 type Fact = { line: string; head: string; prev: string; kind: 'line' | 'pair' | 'math'; a?: string; b?: string };

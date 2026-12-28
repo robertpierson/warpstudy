@@ -19,6 +19,7 @@ export function tokens(src: string): Tok[] {
   if (src.length > MAX_LEN) throw new MathError('That is longer than 200 characters. Try a shorter form.');
   const s = src.normalize('NFC').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3')
     .replace(/π/g, ' pi ').replace(/\*\*/g, '^').replace(/[[{]/g, '(').replace(/[\]}]/g, ')');
+  if (s.includes('=')) throw new MathError('Type only the answer, with no equals sign.');
   const out: Tok[] = [];
   let i = 0, depth = 0;
   while (i < s.length) {
@@ -59,7 +60,6 @@ export function tokens(src: string): Tok[] {
     if (c === '(') { if (++depth > MAX_DEPTH) throw new MathError('That has too many brackets inside brackets.'); out.push({ k: '(', v: c }); i++; continue; }
     if (c === ')') { if (--depth < 0) throw new MathError('There is an extra closing bracket.'); out.push({ k: ')', v: c }); i++; continue; }
     if (c === '|') { out.push({ k: '|', v: c }); i++; continue; }
-    if (c === '=') throw new MathError('Type only the answer, with no equals sign.');
     throw new MathError(`I can't read "${c}" here.`);
   }
   if (depth > 0) throw new MathError('A bracket is still open. Close it with ).');
@@ -168,6 +168,16 @@ export const equalNodes = (a: Node, b: Node, names = [...vars(a), ...vars(b)].fi
 export type Verdict = { v: 'right' | 'wrong' | 'again'; say?: string };
 const again = (say: string): Verdict => ({ v: 'again', say });
 
+/** e^3x + 3xe^3x: every power like ^3x wrapped at once. x^2e^3x keeps its 2, because the e has a power of its own. */
+function wrapPowers(tk: Tok[]): Tok[] {
+  const out: Tok[] = [];
+  for (let i = 0; i < tk.length; i++) {
+    out.push(tk[i]); if (tk[i].k !== 'op' || tk[i].v !== '^') continue;
+    const n = tk[i + 1]?.v === '-' ? 2 : 1, times = tk[i + n + 1]?.v === '*' ? 1 : 0, end = i + n + 1 + times;
+    if (tk[i + n]?.k === 'num' && tk[end]?.k === 'var' && tk[end + 1]?.v !== '^') { out.push({ k: '(', v: '(' }, ...tk.slice(i + 1, end + 1), { k: ')', v: ')' }); i = end; }
+  }
+  return out;
+}
 /** Every way one more pair of brackets around a power, a top or a bottom could change the reading. */
 function* bracketed(tk: Tok[]): Generator<Tok[]> {
   const L: Tok = { k: '(', v: '(' }, R: Tok = { k: ')', v: ')' };
@@ -207,7 +217,7 @@ export function checkExpression(input: string, answers: string[], opts: { ask?: 
   for (const a of asked) try { if (text(tokens(a.replace(/^.*=/, ''))) === text(tk) && !(isRight && opts.isDerivative)) return again("That's the question itself. What comes next?"); } catch { /* same */ }
   if (!equalNodes(loose, tight)) return again('Add brackets, so I can tell what is on the bottom. Like 1/(2x) or (1/2)x.');
   if (isRight) return { v: 'right' };
-  for (const alt of bracketed(tk)) {
+  for (const alt of [wrapPowers(tk), ...bracketed(tk)]) {
     let n: Node; try { n = parseTokens(alt); } catch { continue; }
     if (goals.some((g) => judge(n, g, names, extra, plusC).v === 'right')) return again('Add brackets around the whole power, top or bottom.');
   }

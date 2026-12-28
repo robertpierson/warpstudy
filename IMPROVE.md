@@ -79,3 +79,21 @@ Fun 8, looks 9, teaching 6, clarity 7, bugs 7.
 After: fun 8, looks 9, teaching 8, clarity 9, bugs 9. These lessons are still only the student's own lines. A real lesson needs an AI, and the page says so.
 
 I also let a script try to break it: about 2,000 random clicks, junk answers, half links, broken saves, reloads and window sizes over five fixed seeds. Nothing crashed, no screen came up empty, and no typed code ran. One thing did turn up in the zoom test: the planet name kept fading behind the pause menu. It is cleared now.
+
+## Round 6: a calculus student
+
+I did the Derivatives lesson and hard races on a laptop and a phone, typing the way students do, and tried 36 spellings of right answers.
+
+Fun 8, looks 9, teaching 8, clarity 7, bugs 6.
+
+| The worst things | What I did |
+|---|---|
+| "e^3x + 3xe^3x" was marked wrong and cost a level. Only one pair of missing brackets was ever tried ([picture](shots/improve/6a-brackets.png)) | It asks for brackets, and costs nothing |
+| After a right answer the page never showed the answer ([picture](shots/improve/6b-answer.png)) | It does for typed math |
+| In the hill picture the bottom was flat too, so "at the bottom" was not really wrong | The hill climbs from its first step |
+| Typing f'(x)= got "I can't read "'" here" | It says to type only the answer |
+| The eight math keys took two rows on a phone and pushed the clue button down | They fit on one row |
+
+A security review of my last commit also found that a huge junk line could make the notes page slow. Each cut now looks at a small window, and a test times it.
+
+After: fun 8, looks 9, teaching 9, clarity 9, bugs 9. "sin x" without brackets still gets a free "try again", as the plan for this game asks.
