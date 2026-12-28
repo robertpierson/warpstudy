@@ -29,3 +29,11 @@ Fun 8, looks 9, teaching 8, clarity 7, bugs 7.
 | Short names on the map had slid off their ship, from a fix I made in stage 8 | The name only moves as far as it needs to |
 
 After: fun 8, looks 9, teaching 9, clarity 9, bugs 9.
+
+## Round 3: a 7-year-old (played, nothing fixed yet)
+
+| The worst things | Idea |
+|---|---|
+| No ready topic is for early grades | A ninth topic, "Make a ten", with adding and taking away through ten |
+| "Read it to me" is small in the race at the early level | A big button next to the question |
+| The level is only in Settings, where a child won't look | Show it on the topic page |
