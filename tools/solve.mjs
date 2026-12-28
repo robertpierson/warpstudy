@@ -1,7 +1,7 @@
 // Finds the question on screen in the decks, so test drives can answer it.
 import { TOPICS } from '../src/topics/index.ts';
 import { spoken } from './spoken.mjs';
-const all = TOPICS.flatMap((t) => [t.deck.before, t.deck.after, ...t.deck.questions]);
+const all = TOPICS.flatMap((t) => [t.deck.before, t.deck.after, ...t.deck.questions, ...t.deck.lesson.cards.map((c) => c.newWorld)]);
 export const lookup = (text) => all.find((q) => spoken(q.ask) === text.replace(/\s+/g, ' ').trim());
 export async function askOnPage(p) { const t = await p.evaluate(() => { const e = document.querySelector('.qtext, .ask'); if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll('math').forEach((m) => m.remove()); return c.textContent; }); return lookup(t); }
 /** Gets past "What went wrong?" when it is open. */

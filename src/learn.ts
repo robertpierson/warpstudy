@@ -44,10 +44,10 @@ export function mission(on: string, n = 1) {
 }
 export type Understood = { card: number; state: 'knew' | 'fixed' | 'shaky'; why: string; n: number; m: number };
 /** What this race showed about each idea, and nothing more. Knew: right with no miss and at most one small clue. Fixed: needed help, then got new facts right alone. Everything else is still shaky. The last question, when it was asked, counts as one more new question on its idea. */
-export function understood(ctl: RaceCtl, end?: { card: number; right: boolean }): Understood[] {
+export function understood(ctl: RaceCtl, end?: { card: number; right: boolean; fresh?: boolean }): Understood[] {
   const by = new Map<number, Player['log']>(); ctl.me.log.forEach((l, i) => { if (!l.flagged) { const c = ideaOf(ctl.s.deck, ctl.questionAt(i)); by.set(c, [...(by.get(c) ?? []), l]); } });
   return [...by].map(([card, ls]) => {
-    const missed = (l: Player['log'][number]) => !l.right || !!l.wrong || !!l.timeouts || !!l.ex || l.clues > 1, n = ls.filter((l) => l.first).length, m = ls.length, last = ls.findLastIndex(missed), miss = ls[last], asked = end?.card === card ? end.right : undefined;
+    const missed = (l: Player['log'][number]) => !l.right || !!l.wrong || !!l.timeouts || !!l.ex || l.clues > 1, n = ls.filter((l) => l.first).length, m = ls.length, last = ls.findLastIndex(missed), miss = ls[last], asked = end?.card === card && (end.right || !end.fresh) ? end.right : undefined; // a miss in a new place takes nothing away from what this race showed
     if (asked === false) return { card, state: 'shaky' as const, n, m, why: 'You missed the last question on it. Now try a new one.' };
     const lap = ls.find((l) => l.lap !== undefined)?.lap; if (lap === false) return { card, state: 'shaky' as const, n, m, why: 'It came back with new facts, and it needs one more go.' };
     if (last < 0 && n) return { card, state: 'knew' as const, n, m, why: n < m ? 'Right every time, with one small clue.' : m === 1 ? 'Right on the first try.' : 'Right on the first try, {n} of {m}.' };
@@ -62,7 +62,7 @@ export function practice(ctl: RaceCtl, card: number): Question[] {
   const seen = new Set([...ctl.s.order, ...ctl.me.lap.map((i) => ctl.fixes[i]!)].map((q) => q.id)), all = ctl.s.deck.questions.filter((q) => ideaOf(ctl.s.deck, q) === card && q.level !== 'wormhole' && !S.retired.includes(`${ctl.s.topic}/${q.id}`)), fresh = all.filter((q) => !seen.has(q.id)), got = new Set<string>();
   return [...fresh.filter((q) => !seen.has(q.twinOf ?? '')), ...fresh, ...all].filter((q) => { const k = q.twinOf ?? q.id; if (got.has(k)) return false; got.add(k); return true; }).slice(0, 3);
 }
-export type Trip = { said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
+export type Trip = { fresh?: boolean; said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
 export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string } };
 const words = (n: number) => (n === 1 ? 'one' : String(n));
 export const bestKey = (t: Trip | { topic: string }, n: number) => `${t.topic}|${n}`;

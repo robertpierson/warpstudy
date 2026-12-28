@@ -3,7 +3,7 @@ import { TOPICS } from '../../src/topics/index.ts';
 import { parse, toWords } from '../../src/expr.ts';
 import type { Question } from '../../src/types.ts';
 export const spoken = (s: string) => s.replace(/\[\[(.+?)\]\]/g, (_, m: string) => { try { return m.split('=').map((x) => (/^([a-z]'?\([a-z]\)|[a-z]'|d[a-z]\/d[a-z])$/i.test(x.trim()) ? x.trim() : toWords(parse(x)))).join(' equals '); } catch { return m; } }).replace(/\s+/g, ' ').trim();
-const all = TOPICS.flatMap((t) => [t.deck.before, t.deck.after, ...t.deck.questions]);
+const all = TOPICS.flatMap((t) => [t.deck.before, t.deck.after, ...t.deck.questions, ...t.deck.lesson.cards.map((c) => c.newWorld!)]);
 export const words = (p: Page, sel: string, n = 0) => p.locator(sel).nth(n).evaluate((e) => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('math').forEach((m) => m.remove()); return (c.textContent ?? '').replace(/\s+/g, ' ').trim(); });
 export async function current(p: Page, extra: Question[] = []): Promise<Question> { const t = await words(p, '.qtext, .ask'); const q = [...extra, ...all].find((x) => spoken(x.ask) === t); if (!q) throw new Error('not a known question: ' + t); return q; }
 /** Goes through an open example, one step per press, and back to the question. */

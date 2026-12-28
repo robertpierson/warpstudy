@@ -44,4 +44,6 @@
 - Fix-it lap: one try, no clues, half of the lost distance back, biggest loss first. The Wormhole and flagged questions don't come back. An idea with no other question about it is left out instead of repeating the same facts.
 - Runs get one more number for the lap. Old links and codes have none, and still open.
 - Tailwind now starts 80 behind, not 60. With the lap added, 60 let a clearly better player win only 78% of the time and missing on purpose win 18%. At 80 it is 88% and 8%.
-- "One last thing" is skipped when the lap already asked about that idea.
+- "One last thing" now asks a new world question: the idea of the first guess, somewhere it never appeared. It is asked even when the lap covered that idea, because its facts are new. A deck without one keeps its plain "after" question, which is still skipped when it would repeat.
+- A miss on a new world question never turns "Knew it" into "Still shaky". It shows "Not in a new place yet" with the rule.
+- Changes to the new world questions I was given: the bridge question got a third choice (the driver), because every question here has at least three. The phone question says "3% of a full battery", so nobody takes 3% of what is left. The potted plant stands in sunlight. The miners question asks about tomorrow. The coins question says a penny is 1 cent.

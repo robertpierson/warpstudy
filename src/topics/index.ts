@@ -9,6 +9,7 @@ import { supply } from './supply.ts';
 import { llm } from './llm.ts';
 import { ten } from './ten.ts';
 import { EXAMPLES } from './examples.ts';
+import { ALIKE, newWorlds } from './newworld.ts';
 export type Topic = { id: string; icon: string; blurb: string; deck: Deck; about: string };
 export const TOPICS: Topic[] = [
   { id: 'percent', icon: '%', deck: percent, blurb: 'Why 20% off twice is not 40% off.', about: 'Math' },
@@ -21,5 +22,5 @@ export const TOPICS: Topic[] = [
   { id: 'llm', icon: '~', deck: llm, blurb: 'How a chatbot writes, and why it can be wrong.', about: 'Computers' },
   { id: 'ten', icon: '+', deck: ten, blurb: 'Fill the box of ten. Then count the rest.', about: 'Early grades' },
 ];
-for (const t of TOPICS) t.deck.examples = EXAMPLES[t.id];
+for (const { id, deck } of TOPICS) { deck.examples = EXAMPLES[id]; deck.alike = ALIKE[id]; newWorlds(id, deck.notesText!).forEach((n, i) => Object.assign(deck.lesson.cards[i], { newWorld: n.q, same: n.same })); }
 export const topicById = (id: string) => TOPICS.find((t) => t.id === id);
