@@ -1905,13 +1905,328 @@ Answer: 700. 4500 + 2200 = 6700, and 6700 - 6000 = 700 tokens fall out at the st
 
 Answer: 28. In 100 tries, 40 start with "hot", and 70% of 40 is 28.
 
+## Make a ten
+
+54 questions.
+
+**tb** (before) You have 8 grapes. You get 5 more. How many now?
+  - 12
+  - 13
+  - 15
+
+Answer: 13. 8 and 2 make 10. Then 3 more makes 13.
+
+**ta** (after) 9 ducks swim. 5 more come. How many now?
+  - 13
+  - 15
+  - 14
+
+Answer: 14. 9 and 1 make 10. Then 4 more makes 14.
+
+**t1** (easy) An egg box has 10 spaces. 7 eggs are in it. How many more fit?
+  - 2
+  - 3
+  - 4
+  - 7
+
+Answer: 3. 7 and 3 make 10.
+
+**t2** (easy) Which two numbers make 10?
+  - 6 and 3
+  - 8 and 2
+  - 7 and 4
+  - 5 and 4
+
+Answer: 8 and 2. 8 fills eight spaces and 2 fills the last two.
+
+**t3** (easy) 10 and 4 more. What number is that?
+  - 104
+  - 41
+  - 14
+  - 4
+
+Answer: 14. One ten and 4 more is 14.
+
+**t4** (easy) Sam has a bag of 10 blocks and 7 more blocks. How many blocks?
+  - 17
+  - 107
+  - 71
+  - 7
+
+Answer: 17. One ten and 7 more is 17.
+
+**t5** (easy) 6 and how many more make 10?
+
+Answer: 4. 6 and 4 make 10.
+
+**t6** (easy) What is 10 + 9?
+
+Answer: 19. One ten and 9 more is 19.
+
+**t7** (easy) What goes in the gap? 1 + ? = 10
+
+Answer: 9. 1 and 9 make 10.
+
+**t8** (easy) What is one ten and 2 more?
+
+Answer: 12. One ten and 2 more is 12.
+
+**t9** (medium) Mia has 8 shells. She finds 5 more. How many now?
+  - 12
+  - 13
+  - 15
+  - 10
+
+Answer: 13. 8 and 2 make 10. 3 more makes 13.
+
+**t10** (medium) Which is the same as 8 + 6?
+  - 10 and 6 more
+  - 10 and 2 more
+  - 10 and 4 more
+
+Answer: 10 and 4 more. Give 2 to the 8 to make ten. 4 of the 6 are left.
+
+**t11** (medium) 12 birds sit in a tree. 5 fly away. How many are left?
+  - 7
+  - 8
+  - 13
+  - 10
+
+Answer: 7. 12 take away 2 is 10. Take 3 more and 7 are left.
+
+**t12** (medium) What is 7 + 6?
+  - 12
+  - 16
+  - 13
+  - 10
+
+Answer: 13. 7 and 3 make 10. 3 more makes 13.
+
+**t13** (medium) 9 kids play. 6 more come. How many kids play now?
+
+Answer: 15. 9 and 1 make 10. 5 more makes 15.
+
+**t14** (medium) What is 15 - 7?
+
+Answer: 8. 15 take away 5 is 10. Take 2 more and 8 are left.
+
+**t15** (medium) What goes in the gap? 9 + ? = 13
+
+Answer: 4. 1 gets you to ten and 3 more gets you to 13. 1 and 3 make 4.
+
+**t16** (medium) You have 13 grapes. You eat 4. How many are left?
+
+Answer: 9. 13 take away 3 is 10. Take 1 more and 9 are left.
+
+**t17** (hard) What is 7 + 5 + 3?
+  - 10
+  - 15
+  - 12
+  - 14
+
+Answer: 15. 7 and 3 make 10, and 5 more is 15.
+
+**t18** (hard) Ben says 9 + 4 = 14. What went wrong?
+  - He made 10, then added all 4
+  - He forgot the 4
+  - Nothing. 14 is right
+
+Answer: He made 10, then added all 4. 1 of the 4 fills the ten, so only 3 are left. That makes 13.
+
+**t19** (hard) 8 + 6 = 14. So what is 14 - 6?
+  - 20
+  - 6
+  - 8
+  - 9
+
+Answer: 8. Putting 6 on and taking 6 off brings you back to 8.
+
+**t20** (hard) Which is the same as 14 - 6?
+  - 10 take away 6
+  - 10 take away 2
+  - 10 take away 4
+
+Answer: 10 take away 2. 14 take away 4 is 10. Then 2 of the 6 are still to go.
+
+**t21** (hard) Tia has 8 stickers. She needs 14. How many more does she need?
+
+Answer: 6. 2 gets you to ten and 4 more gets you to 14. 2 and 4 make 6.
+
+**t22** (hard) You see 6 cats, 8 dogs and 4 cows. How many animals in all?
+
+Answer: 18. 6 and 4 make 10, and 8 more is 18.
+
+**t23** (hard) 16 balloons are up. 9 of them pop. How many are left?
+
+Answer: 7. 16 take away 6 is 10. Take 3 more and 7 are left.
+
+**t24** (hard) There were 7 fish. Now there are 12. How many fish came?
+
+Answer: 5. 3 gets you to ten and 2 more gets you to 12. 3 and 2 make 5.
+
+**t25** (wormhole) 9 birds sit on a roof. 6 more come. Then 7 fly away. How many are left?
+
+Answer: 8. 9 and 6 make 15. Take 7 away and 8 are left.
+
+**t26** (wormhole) You have 15 beads. You use 8. Then you find 6 more. How many do you have now?
+
+Answer: 13. 15 take away 8 is 7. 6 more makes 13.
+
+**t1t** (easy, twin of t1) A toy shelf has 10 spaces. 8 toys are on it. How many more fit?
+  - 1
+  - 3
+  - 2
+  - 8
+
+Answer: 2. 8 and 2 make 10.
+
+**t2t** (easy, twin of t2) Find the pair that makes 10.
+  - 7 and 2
+  - 8 and 3
+  - 6 and 4
+  - 5 and 6
+
+Answer: 6 and 4. 6 fills six spaces and 4 fills the rest.
+
+**t3t** (easy, twin of t3) 10 and 6 more. What number is that?
+  - 106
+  - 16
+  - 61
+  - 6
+
+Answer: 16. One ten and 6 more is 16.
+
+**t4t** (easy, twin of t4) Ana has a box of 10 pens and 3 more pens. How many pens?
+  - 103
+  - 31
+  - 13
+  - 3
+
+Answer: 13. One ten and 3 more is 13.
+
+**t5t** (easy, twin of t5) 3 and how many more make 10?
+
+Answer: 7. 3 and 7 make 10.
+
+**t6t** (easy, twin of t6) What is 10 + 8?
+
+Answer: 18. One ten and 8 more is 18.
+
+**t7t** (easy, twin of t7) What goes in the gap? 2 + ? = 10
+
+Answer: 8. 2 and 8 make 10.
+
+**t8t** (easy, twin of t8) What is one ten and 5 more?
+
+Answer: 15. One ten and 5 more is 15.
+
+**t9t** (medium, twin of t9) Leo has 7 cars. He gets 4 more. How many now?
+  - 11
+  - 10
+  - 14
+
+Answer: 11. 7 and 3 make 10. 1 more makes 11.
+
+**t10t** (medium, twin of t10) Which is the same as 9 + 7?
+  - 10 and 6 more
+  - 10 and 7 more
+  - 10 and 1 more
+
+Answer: 10 and 6 more. Give 1 to the 9 to make ten. 6 of the 7 are left.
+
+**t11t** (medium, twin of t11) 11 frogs sit on a log. 3 hop off. How many are left?
+  - 9
+  - 8
+  - 12
+  - 10
+
+Answer: 8. 11 take away 1 is 10. Take 2 more and 8 are left.
+
+**t12t** (medium, twin of t12) What is 8 + 4?
+  - 11
+  - 12
+  - 14
+  - 10
+
+Answer: 12. 8 and 2 make 10. 2 more makes 12.
+
+**t13t** (medium, twin of t13) 9 ants walk. 8 more join. How many ants walk now?
+
+Answer: 17. 9 and 1 make 10. 7 more makes 17.
+
+**t14t** (medium, twin of t14) What is 14 - 8?
+
+Answer: 6. 14 take away 4 is 10. Take 4 more and 6 are left.
+
+**t15t** (medium, twin of t15) What goes in the gap? 8 + ? = 11
+
+Answer: 3. 2 gets you to ten and 1 more gets you to 11. 2 and 1 make 3.
+
+**t16t** (medium, twin of t16) You have 12 nuts. A bird takes 3. How many are left?
+
+Answer: 9. 12 take away 2 is 10. Take 1 more and 9 are left.
+
+**t17t** (hard, twin of t17) What is 8 + 6 + 2?
+  - 10
+  - 14
+  - 16
+  - 15
+
+Answer: 16. 8 and 2 make 10, and 6 more is 16.
+
+**t18t** (hard, twin of t18) Kim says 8 + 5 = 15. What went wrong?
+  - She forgot the 5
+  - Nothing. 15 is right
+  - She made 10, then added all 5
+
+Answer: She made 10, then added all 5. 2 of the 5 fill the ten, so only 3 are left. That makes 13.
+
+**t19t** (hard, twin of t19) 9 + 7 = 16. So what is 16 - 7?
+  - 9
+  - 23
+  - 7
+  - 10
+
+Answer: 9. Putting 7 on and taking 7 off brings you back to 9.
+
+**t20t** (hard, twin of t20) Which is the same as 13 - 7?
+  - 10 take away 7
+  - 10 take away 3
+  - 10 take away 4
+
+Answer: 10 take away 4. 13 take away 3 is 10. Then 4 of the 7 are still to go.
+
+**t21t** (hard, twin of t21) Max has 9 points. He needs 17. How many more does he need?
+
+Answer: 8. 1 gets you to ten and 7 more gets you to 17. 1 and 7 make 8.
+
+**t22t** (hard, twin of t22) You see 9 ducks, 7 goats and 1 horse. How many animals in all?
+
+Answer: 17. 9 and 1 make 10, and 7 more is 17.
+
+**t23t** (hard, twin of t23) 15 cups are on a table. 9 fall off. How many are still there?
+
+Answer: 6. 15 take away 5 is 10. Take 4 more and 6 are left.
+
+**t24t** (hard, twin of t24) There were 6 kids. Now there are 13. How many kids came?
+
+Answer: 7. 4 gets you to ten and 3 more gets you to 13. 4 and 3 make 7.
+
+**t25t** (wormhole, twin of t25) 8 kids are on a bus. 7 more get on. Then 9 get off. How many are left?
+
+Answer: 6. 8 and 7 make 15. Take 9 away and 6 are left.
+
+**t26t** (wormhole, twin of t26) You have 14 coins. You spend 6. Then you find 5 more. How many do you have now?
+
+Answer: 13. 14 take away 6 is 8. 5 more makes 13.
+
 
 ---
 
 # How these were checked
 
 1. The game's own code works out every math answer: sums with exact fractions, slopes by small steps.
-2. All 170 questions in the first four topics were solved a second time from scratch by a separate Claude helper that saw only the notes and the questions. All 170 answers matched. It also flagged nine questions for wording, and those were rewritten. For the four later topics (fractions, photosynthesis, supply and demand, language models) the same was done again: 192 of 192 answers matched. It flagged one question with two fair answers and several with loose wording, and those were rewritten.
+2. All 170 questions in the first four topics were solved a second time from scratch by a separate Claude helper that saw only the notes and the questions. All 170 answers matched. It also flagged nine questions for wording, and those were rewritten. For the four later topics (fractions, photosynthesis, supply and demand, language models) the same was done again: 192 of 192 answers matched. It flagged one question with two fair answers and several with loose wording, and those were rewritten. The ninth topic, Make a ten, was checked the same way: 54 of 54 matched, and five were reworded to be easier to read.
 3. The facts were compared with the pages below, which were opened and read on December 28, 2026.
 
 No teacher or student has checked them yet. If you find a mistake, please open an issue on GitHub.

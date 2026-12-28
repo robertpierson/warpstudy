@@ -8,6 +8,7 @@ import { TOPICS, type Topic } from '../topics/index.ts';
 import { lesson } from './lesson.ts';
 import { lobby, resumeRace } from './lobby.ts';
 import { settings } from './settings.ts';
+import { LEARNERS, type Learner } from '../tuning.ts';
 import { pilotLevel, topicMinutes, type Trip } from '../learn.ts';
 import { fx } from '../audio.ts';
 import { topicPic } from './pics.ts';
@@ -40,7 +41,8 @@ export function menu() {
 const soon = () => play(); extra.play = () => play();
 export function play() {
   const tile = (t: Topic, i: number) => btn([h('span', { class: 'row', style: 'justify-content:space-between;width:100%' }, img(topicPic(t.id), 'pix', 64, 48), i === 0 && !S.lessons.includes(t.id) ? h('span', { class: 'tag gold' }, T('Start here')) : S.lessons.includes(t.id) ? h('span', { class: 'tag mint' }, T('Learned')) : h('span', { class: 'tag' }, T(t.about))), h('h2', null, t.deck.title), h('span', null, t.blurb), h('span', { class: 'small dim' }, T('About {n} minutes with the lesson', { n: Math.round(topicMinutes(t.deck, true)) }))], () => { fx('tap'); openTopic(t.id, t.deck.title, t.deck); }, `topic ${i === 0 ? 'first' : ''}`);
-  const mine = Object.entries(S.decks);
-  show('play', h('main', { class: 'page' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, T('Pick a topic'))), h('div', { class: 'cards' }, TOPICS.map(tile), btn([img(topicPic('notes'), 'pix', 64, 48), h('h2', null, T('Use my notes')), h('span', null, T('Got a test coming up? Paste your notes and fly those instead.'))], () => (extra.notes ?? play)(), 'topic own')),
+  const pickLevel = h('select', { onchange: () => { S.set.learner = pickLevel.value as Learner; keep(); play(); document.querySelector<HTMLElement>('.pickl select')?.focus(); } }, LEARNERS.map((l) => h('option', { value: l.id, selected: l.id === S.set.learner }, T(l.name)))) as HTMLSelectElement;
+  const mine = Object.entries(S.decks), early = S.set.learner === 'early', list = early ? [...TOPICS].sort((a, b) => Number(b.deck.level === 'early') - Number(a.deck.level === 'early')) : TOPICS;
+  show('play', h('main', { class: 'page' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, T('Pick a topic')), h('label', { class: 'pickl' }, T('My level'), pickLevel)), h('div', { class: 'cards' }, list.map(tile), btn([img(topicPic('notes'), 'pix', 64, 48), h('h2', null, T('Use my notes')), h('span', null, T('Got a test coming up? Paste your notes and fly those instead.'))], () => (extra.notes ?? play)(), 'topic own')),
     mine.length > 0 && h('section', { class: 'col' }, h('h2', { class: 'onsky' }, T('From your notes')), h('div', { class: 'cards' }, mine.map(([id, d]) => h('div', { class: 'mine' }, btn([img(topicPic('notes'), 'pix', 64, 48), h('h3', null, d.title), h('span', { class: 'small dim' }, d.plain ? T('Straight from your notes') : T('Made with an AI, can be wrong'))], () => openTopic(id, d.title, d), 'topic'), extra.deck && btn(T('Look it over'), () => extra.deck!(id), 'small ghost')))))), { scene: 'town', tune: 'town', title: T('Pick a topic') });
 }

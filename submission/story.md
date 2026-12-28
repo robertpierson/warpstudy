@@ -14,7 +14,7 @@ You start with a guess, before you know anything. Then come one big idea and thr
 
 Every right answer flies you farther. If you use a clue or guess wrong, you fly less for that question, but you never stop and you are never knocked out. A perfect race reaches the edge of the universe. Then the first idea comes back with new facts, so you can see if it stuck.
 
-There are eight ready topics, from fractions to derivatives. You can also paste your own notes, and the game builds a lesson and a race from them with no AI at all. Then send a friend a link, and they race your recorded ship on the same questions.
+There are nine ready topics, from adding past ten to derivatives. You can also paste your own notes, and the game builds a lesson and a race from them with no AI at all. Then send a friend a link, and they race your recorded ship on the same questions.
 
 It runs in a browser. There is no account, no ads and no tracking.
 
@@ -57,8 +57,8 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 ## How we tested it
 
 - Every math answer is worked out again by the game's own code.
-- A separate AI helper solved all 362 questions in the ready topics without seeing the answers. All 362 matched. It flagged some for loose wording, and one had two fair answers. Those were rewritten.
-- 337 automatic tests cover the rules, the clock and the answer checker. More tests play the real game in a browser, including one full race with only the keyboard.
+- A separate AI helper solved all 416 questions in the ready topics without seeing the answers. All 416 matched. It flagged some for loose wording, and one had two fair answers. Those were rewritten.
+- 343 automatic tests cover the rules, the clock and the answer checker. More tests play the real game in a browser, including one full race with only the keyboard.
 - In the simulation, a clearly better player wins 81% of races and a slightly better one wins 62%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.

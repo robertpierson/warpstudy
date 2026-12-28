@@ -7,6 +7,7 @@ import { fractions } from './fractions.ts';
 import { photo } from './photo.ts';
 import { supply } from './supply.ts';
 import { llm } from './llm.ts';
+import { ten } from './ten.ts';
 export type Topic = { id: string; icon: string; blurb: string; deck: Deck; about: string };
 export const TOPICS: Topic[] = [
   { id: 'percent', icon: '%', deck: percent, blurb: 'Why 20% off twice is not 40% off.', about: 'Math' },
@@ -17,5 +18,6 @@ export const TOPICS: Topic[] = [
   { id: 'photo', icon: 'Y', deck: photo, blurb: 'A tree is built mostly out of air.', about: 'Biology' },
   { id: 'supply', icon: '$', deck: supply, blurb: 'Why a late frost makes peaches cost more.', about: 'Economics' },
   { id: 'llm', icon: '~', deck: llm, blurb: 'How a chatbot writes, and why it can be wrong.', about: 'Computers' },
+  { id: 'ten', icon: '+', deck: ten, blurb: 'Fill the box of ten. Then count the rest.', about: 'Early grades' },
 ];
 export const topicById = (id: string) => TOPICS.find((t) => t.id === id);

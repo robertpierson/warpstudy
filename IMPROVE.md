@@ -30,10 +30,18 @@ Fun 8, looks 9, teaching 8, clarity 7, bugs 7.
 
 After: fun 8, looks 9, teaching 9, clarity 9, bugs 9.
 
-## Round 3: a 7-year-old (played, nothing fixed yet)
+## Round 3: a 7-year-old
 
-| The worst things | Idea |
+Fun 8, looks 9, teaching 6, clarity 6, bugs 8.
+
+| The worst things | What I did |
 |---|---|
-| No ready topic is for early grades | A ninth topic, "Make a ten", with adding and taking away through ten |
-| "Read it to me" is small in the race at the early level | A big button next to the question |
-| The level is only in Settings, where a child won't look | Show it on the topic page |
+| No ready topic was for early grades, so the first lesson was percents | A ninth topic, "Make a ten", with egg boxes: 52 race questions and 5 lesson cards ([picture](shots/improve/3c-lesson.png)) |
+| The level was only in Settings and far down the launch pad | It is at the top of the topic page, and Early grades puts "Make a ten" first ([picture](shots/improve/3a-level.png)) |
+| "Read it to me" was a small button in a corner | At the early level it is big and sits under every question ([picture](shots/improve/3b-race.png)) |
+| On a phone, four one-digit answers took four full rows and went off the screen | Short answers sit side by side |
+| "+200" landed on top of the zone's name on a phone | It appears above it |
+
+A separate helper solved the 54 new questions without seeing the answers. All 54 matched. It said five were worded too hard for a 7-year-old, and I rewrote them.
+
+After: fun 8, looks 9, teaching 9, clarity 9, bugs 9.

@@ -1,5 +1,5 @@
 // Learn it, then fly: a guess first, the big idea, a few cards, then the lobby. No clock anywhere.
-import { show, stage } from '../app.ts';
+import { img, show, stage, toolPic } from '../app.ts';
 import { btn, fill, h, readAloud, rich, say, spoken } from './dom.ts';
 import { answerBox } from './ask.ts';
 import { figure } from './figs.ts';
@@ -25,7 +25,7 @@ export function lesson(trip: Trip) {
   const dots = h('div', { class: 'steps', 'aria-hidden': 'true' }), slot = h('div', { class: 'panel flip' }), count = h('span', { class: 'dim small' });
   const root = h('main', { class: 'lesson' }, h('div', { class: 'row', style: 'width:min(100%,668px);justify-content:space-between' }, btn(T('Menu'), menu, 'ghost small'), h('span', { class: 'tag' }, deck.title), btn(T('Skip to the race'), () => lobby(trip), 'ghost small')), slot, h('div', { style: 'width:min(100%,652px)' }, dots));
   const next = () => { at++; draw(); }, nextBtn = (t = T('Next')) => btn(t, next, 'main big', { 'data-next': '' });
-  const readBtn = (text: string) => (S.set.read || S.set.learner === 'early') && btn(T('Read it to me'), () => readAloud(text), 'small ghost');
+  const readBtn = (text: string) => (S.set.read || S.set.learner === 'early') && btn([img(toolPic('read'), 'pix', 24, 24), T('Read it to me')], () => readAloud(text), S.set.learner === 'early' ? 'readbig' : 'small ghost');
   pages.push(() => { const el = h('div', { class: 'col' }, h('h1', { class: 'cyan', style: 'font-size:1.05rem' }, T('Take a guess first. No score.')), quizOnce(deck.before, (ok) => { trip.before = ok; fx(ok ? 'right' : 'soft'); if (ok) flash(slot.getBoundingClientRect()); el.replaceChildren(h('h2', { tabindex: '-1' }, ok ? T('Yes!') : T('Good guess. Here\'s the twist.')), h('p', { class: 'say' }, ...rich(deck.before.why)), nextBtn(T('Show me why'))); say(`${ok ? T('Yes!') : ''} ${spoken(deck.before.why)}`); el.querySelector<HTMLElement>('[data-next]')!.focus(); }), readBtn(deck.before.ask)); return el; });
   pages.push(() => h('div', { class: 'col' }, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('The big idea')), h('p', { class: 'ask' }, ...rich(L.bigIdea)), h('p', { class: 'say dim' }, ...rich(L.comparison)), nextBtn(), readBtn(L.bigIdea + ' ' + L.comparison)));
   L.cards.forEach((c, i) => pages.push(() => cardPage(c, i)));

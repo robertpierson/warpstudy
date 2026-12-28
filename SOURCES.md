@@ -4,7 +4,7 @@
 # How these were checked
 
 1. The game's own code works out every math answer: sums with exact fractions, slopes by small steps.
-2. All 170 questions in the first four topics were solved a second time from scratch by a separate Claude helper that saw only the notes and the questions. All 170 answers matched. It also flagged nine questions for wording, and those were rewritten. For the four later topics (fractions, photosynthesis, supply and demand, language models) the same was done again: 192 of 192 answers matched. It flagged one question with two fair answers and several with loose wording, and those were rewritten.
+2. All 170 questions in the first four topics were solved a second time from scratch by a separate Claude helper that saw only the notes and the questions. All 170 answers matched. It also flagged nine questions for wording, and those were rewritten. For the four later topics (fractions, photosynthesis, supply and demand, language models) the same was done again: 192 of 192 answers matched. It flagged one question with two fair answers and several with loose wording, and those were rewritten. The ninth topic, Make a ten, was checked the same way: 54 of 54 matched, and five were reworded to be easier to read.
 3. The facts were compared with the pages below, which were opened and read on December 28, 2026.
 
 No teacher or student has checked them yet. If you find a mistake, please open an issue on GitHub.

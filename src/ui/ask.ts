@@ -8,7 +8,7 @@ const KEYS: [string, string, string, number][] = [['x²', '^2', 'squared', 0], [
 export function answerBox(q: Pick<Question, 'kind' | 'choices' | 'answer' | 'ask'>, perm: number[], onType: (s: string) => void, onPick: (i: number) => void): Box {
   if (q.kind === 'choice') {
     const bs = perm.map((i) => btn(h('span', null, ...rich(q.choices![i])), () => { if (bs[perm.indexOf(i)].getAttribute('aria-disabled') !== 'true') onPick(i); }));
-    return { el: h('div', { class: 'choices', role: 'group', 'aria-label': T('Choices') }, bs), focus: () => bs.find((b) => !b.classList.contains('gone'))?.focus(), clear: () => {}, lock: (on) => bs.forEach((b) => b.setAttribute('aria-disabled', String(on || b.classList.contains('gone')))),
+    return { el: h('div', { class: q.choices!.every((c) => c.length < 8) ? 'choices short' : 'choices', role: 'group', 'aria-label': T('Choices') }, bs), focus: () => bs.find((b) => !b.classList.contains('gone'))?.focus(), clear: () => {}, lock: (on) => bs.forEach((b) => b.setAttribute('aria-disabled', String(on || b.classList.contains('gone')))),
       cross: (gone, right) => perm.forEach((i, k) => { const g = gone.includes(i); bs[k].classList.toggle('gone', g); bs[k].classList.toggle('yes', i === right); if (g) { bs[k].setAttribute('aria-disabled', 'true'); if (!bs[k].querySelector('.sr')) bs[k].append(h('span', { class: 'sr' }, ', ' + T('crossed out'))); } }) };
   }
   const isMath = q.kind === 'expression', num = q.kind === 'number' && !/[/-]/.test(q.answer);

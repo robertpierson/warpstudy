@@ -25,6 +25,10 @@ const gear = (l: Layer, x: number, y: number, r: number, turn: number, c: number
 const slice = (l: Layer, x: number, y: number, r: number, from: number, to: number, c: number) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const a = (Math.atan2(j, i) / (Math.PI * 2) + 1.25) % 1; if (i * i + j * j <= r * r && a >= from && a < to) l.px(x + i, y + j, c); } };
 const pizza = (l: Layer, x: number, y: number, r: number, n: number, have: number) => { l.disc(x, y, r, C.dusk); slice(l, x, y, r, 0, have / n, C.orange); slice(l, x, y, r - 2, 0, have / n, C.butter); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 - Math.PI / 2; l.line(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, C.ink); } };
 const person = (l: Layer, x: number, y: number, c: number) => { l.disc(x, y, 1.6, C.tan); l.rect(x - 2, y + 2, 4, 4, c); };
+/** A box with ten spots. n eggs are in it, then more green ones. */
+const egg = (l: Layer, x: number, y: number, c: number = C.cream) => { l.disc(x, y, 3.4, c); l.rect(x - 1, y - 2, 1, 1, C.white); };
+const eggs = (l: Layer, n: number, more = 0, gone = 0) => { l.rect(10, 7, 66, 28, C.steel); box(l, 10, 7, 66, 28, C.silver); for (let i = 0; i < 10; i++) { const x = 17 + (i % 5) * 13, y = 14 + Math.floor(i / 5) * 14; l.disc(x, y, 4.6, C.night); if (i < n + more && i < 10 - gone) egg(l, x, y, i < n ? C.cream : C.mint); } };
+const loose = (l: Layer, n: number, c: number = C.cream) => { for (let i = 0; i < n; i++) egg(l, 88 + (i % 3) * 10, 14 + Math.floor(i / 3) * 14, c); };
 const word = (l: Layer, x: number, w: number, c: number) => { l.rect(x, 14, w, 16, c); l.rect(x, 14, w, 1, C.white); };
 const cross = (l: Layer, k: number) => { l.rect(40, 3, 1, 37, C.silver); l.rect(40, 40, 74, 1, C.silver); l.line(46, 38, 92, 6, C.cyan); l.line(46, 6, 92, 38, C.pink); if (k) { const s = 18 * k; l.line(46 + s, 6, 92 + s, 38, C.gold); l.disc(69, 22, 1.5, C.silver); l.disc(69 + s / 2, 22 - s * 0.35, 3, C.white); } else l.disc(69, 22, 3, C.white); };
 
@@ -75,6 +79,13 @@ const FIGS: Record<string, Fig[]> = {
     (l, k, say) => { say(24, 12, '80 bikes', 'r'); say(24, 32, '30 want', 'r'); gold(l, 28, 6, 80, 12); blue(l, 28, 26, 30, 12); if (k) { cut(l, 58, 26, 50 * k, 12); say(83, 32, '50 left over', 'b'); arrow(l, 126, 12, 126, 12 + 14 * k, C.mint); say(126, 34, 'price', 'm'); } else say(126, 20, '$300', 'g'); },
     (l, k, say) => { cross(l, k); say(36, 6, 'price', 'r'); say(118, 40, 'sold', 'l'); if (k) say(118, 22, 'more buyers', 'l g'); },
     (l, k, say) => { say(36, 11, 'butter', 'r'); say(36, 32, 'margarine', 'r'); gold(l, 42, 5, mix(60, 26, k), 13); blue(l, 42, 26, mix(30, 66, k), 13); if (k) { say(72, 12, 'costs more', 'l'); say(75, 33, 'instead'); } else say(108, 12, 'price up', 'l g'); },
+  ],
+  ten: [
+    (l, k, say) => { eggs(l, 7, k ? 3 : 0); if (k) say(84, 21, '3 more', 'l m'); else say(84, 21, '7 in the box', 'l'); },
+    (l, k, say) => { eggs(l, 8, k ? 2 : 0); loose(l, k ? 3 : 5, C.mint); if (k) say(43, 41, '10'); say(98, 41, k ? 'and 3' : '5 more'); },
+    (l, k, say) => { eggs(l, 10); loose(l, 4, k ? C.mint : C.cream); if (k) box(l, 8, 5, 70, 32, C.gold); say(43, 41, '10'); say(98, 41, '4'); say(124, 21, k ? '14' : '?', k ? 'l m' : 'l'); },
+    (l, k, say) => { eggs(l, 10, 0, k ? 2 : 0); if (k < 0.5) loose(l, 3); if (k) { say(84, 14, 'first 3', 'l'); say(84, 28, 'then 2', 'l'); say(43, 41, '8 left', 'm'); } else { say(43, 41, '10'); say(98, 41, '3'); } },
+    (l, k, say) => { gold(l, 12, 4, 72, 13); green(l, 84, 4, 45, 13); say(48, 11, '8', 'd'); say(106, 11, '5', 'd'); gold(l, 12, 24, 72, 13); if (k) { cut(l, 84, 24, 45, 13); say(106, 31, 'take 5', 'b'); say(48, 31, '8', 'd'); } else { green(l, 84, 24, 45, 13); say(106, 31, 'take 5', 'd'); say(48, 31, '?', 'd'); } },
   ],
   llm: [
     (l, k, say) => { word(l, 4, 36, C.violet); word(l, 43, 36, C.violet); word(l, 82, 28, C.violet); say(22, 22, 'Twinkle'); say(61, 22, 'twinkle'); say(96, 22, 'little'); if (k) { word(l, 113, 32 * k, C.gold); say(129, 22, 'star', 'd'); } else { box(l, 113, 14, 32, 16, C.cyan); say(129, 22, '?'); } },
