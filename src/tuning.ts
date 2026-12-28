@@ -35,7 +35,7 @@ export const LEARNERS: { id: Learner; name: string; questions: number }[] = [
 ];
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export const DIFFICULTY: Record<Difficulty, { name: string; mix: [number, number, number]; coins: number; nearMiss: number }> = {
-  easy: { name: 'Easy', mix: [0.7, 0.3, 0], coins: 1, nearMiss: 2 },
+  easy: { name: 'Gentle', mix: [0.7, 0.3, 0], coins: 1, nearMiss: 2 },
   medium: { name: 'Medium', mix: [0.2, 0.5, 0.3], coins: 1.5, nearMiss: 1 },
   hard: { name: 'Hard', mix: [0, 0.3, 0.7], coins: 2, nearMiss: 0 },
 };

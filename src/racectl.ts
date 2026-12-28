@@ -27,7 +27,7 @@ export function pickQuestions(deck: Deck, o: { diff: Difficulty; learner: Learne
   const worms = deck.questions.filter((q) => ok(q) && q.level === 'wormhole' && q.kind !== 'choice');
   // questions made from the same line of notes stay at least 3 apart when they can
   const order = [...head]; while (rest.length) { const i = deck.plain ? rest.findIndex((q) => !order.slice(-2).some((o) => o.source === q.source)) : 0; order.push(...rest.splice(Math.max(0, i), 1)); }
-  return { order, worm: n === T.fullRace && worms.length ? worms[Math.floor(r() * worms.length)] : undefined, note: short ? `This set is short on ${o.diff} questions, so the nearest ones fill in.` : undefined };
+  return { order, worm: n === T.fullRace && worms.length ? worms[Math.floor(r() * worms.length)] : undefined, note: short ? `This set is short on ${DIFFICULTY[o.diff].name.toLowerCase()} questions, so the nearest ones fill in.` : undefined };
 }
 export const twinOf = (deck: Deck, q: Question): Question => deck.questions.find((x) => x.twinOf === q.id) ?? q;
 

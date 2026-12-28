@@ -13,10 +13,10 @@ Open the Devpost page for ConstructEd 2026, press "Enter a submission", and fill
 
 ## Sentences to check, because only you know if they are true
 
-- "I run a nonprofit that teaches AI literacy, so I see both sides of this."
+- "I run a nonprofit that teaches AI literacy."
 - "I wanted something where the AI does the preparing and the student does the thinking."
 - "I designed the game and directed Claude Code, which wrote the code, the art, the music and the questions."
-- "I am also proud that taking every clue, clicking at random and doing nothing all lose to an honest weak player in the simulation, every time." (The numbers are real. The feeling is yours to confirm.)
+- "I am also proud that taking every clue, opening every example, clicking at random and doing nothing all lose to an honest weak player in the simulation, every time." (The numbers are real. The feeling is yours to confirm.)
 
 ## Worth doing if you have 30 minutes
 

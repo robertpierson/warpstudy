@@ -2,7 +2,7 @@ TITLE
 WarpStudy: your notes become a lesson, then a spaceship race
 
 DESCRIPTION
-WarpStudy turns a topic, or your own notes, into a short lesson and then a race to the edge of the universe. You guess first, learn one idea in a few small cards, then fly it. The less help you need, the farther your ship goes. A wrong guess turns into a clue, and nobody is ever knocked out.
+WarpStudy turns a topic, or your own notes, into a short lesson and then a race to the edge of the universe. You guess first, learn one idea in a few small cards, then fly it. The less help you need, the farther your ship goes. A wrong guess turns into a clue, then a bigger one, then a solved example. What you missed comes back once so you can fix it, and nobody is ever knocked out.
 
 It runs in a browser, or as a Windows app. No account, no ads, no tracking.
 

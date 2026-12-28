@@ -125,3 +125,20 @@ These are Shawn's own complaints, not mine.
 | The video's story was flat | The story is now 3D, with the real game in the middle |
 | Playing meant using the browser | There is a Windows app too |
 | A connected AI showed its file path as its name | It says "The model loaded there" |
+
+## Round 9: understanding, not scores
+
+Shawn's five changes, then the problems I found while testing them.
+
+| What was wrong | What I did |
+|---|---|
+| Some second and third clues only said the first one again | Every clue now adds a step |
+| Three clues and a miss ended in the answer | A solved example, then the same question once more |
+| Results opened with distance | They open with ideas: Knew it, Fixed it, Still shaky |
+| With the lap added, missing on purpose won 18% in the simulation | The tailwind starts later. It wins 8% now |
+| Five "same idea, new facts" questions were filed under a different idea | The lap only takes a question on the same idea, and one was rewritten |
+| When a Shield covered the miss, the lap said "wins back 0" and then "+0" | It says you lost no distance and this one is just for you |
+| The lowest level was called Easy, which stings when you miss | It is called Gentle |
+| After a pause, the keyboard lost its place inside an example | It goes back to the heading |
+
+Then random players flew 37 races through the real screens at three sizes. No crash, no dead end, nothing off the edge of the screen.
