@@ -1,0 +1,41 @@
+# WarpStudy
+
+Learn it, then fly it. WarpStudy turns a topic, or your own notes, into a short lesson and then a spaceship race. The less help you need, the farther your ship goes, all the way to the edge of the universe. Nobody gets knocked out, and speed never scores.
+
+It runs in a browser with no account, no ads and no tracking.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+`npm run build` makes a `dist` folder of plain files that works from any address or sub-folder. `npm test` checks the types, runs the unit tests, builds the game and plays it in a real browser.
+
+## How it works
+
+- **Lesson first.** A guess before the lesson, one big idea, 3 to 5 small cards, then the race. The same idea comes back after the race with new facts, so you can see if it stuck.
+- **A wrong guess turns into a clue.** You drop one level and keep going. Every answer ends with one line on why it is right.
+- **Everyone gets the same questions.** Your ship flies 100, 80, 60 or 30 for each one, depending on how much help you used.
+- **Code checks the answers, never an AI.** Numbers use exact fractions. Math like `x(3x + 2)` is compared with `3x^2 + 2x` at 18 points.
+
+The rules are pure functions in `src/engine.ts`, and every number is in `src/tuning.ts`. The scene is three.js drawn very small and scaled up, with all words in normal HTML on top.
+
+## What the answer checker can't do
+
+It checks that two expressions are equal, not that one is simplified. Proofs, graphs, matrices, vectors, inequalities, intervals, lists of solutions, series, piecewise and complex answers are asked as choices instead.
+
+## Who made it
+
+A college senior designed WarpStudy and directed Claude Code, which wrote the code, the art, the lessons and the questions. Lessons made with AI can be wrong. Every question and its answer is in [QUESTIONS.md](QUESTIONS.md), with sources and how they were checked. If you find a mistake, please [open an issue](https://github.com/robertpierson/warpstudy/issues).
+
+## What was not tested
+
+- Real students. Nobody has used this in a class yet.
+- Real phones. Phone sizes were tested in a desktop browser.
+- A real screen reader. Keyboard play, labels and spoken messages were tested by code.
+
+[SIMULATION.md](SIMULATION.md) has the balance numbers. They come from computer players with guessed skill, not from people.
+
+MIT license. See [CREDITS.md](CREDITS.md) and [LEGAL-CHECK.md](LEGAL-CHECK.md).

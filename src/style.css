@@ -110,3 +110,4 @@ details summary{cursor:pointer;font-weight:750;min-height:48px;display:flex;alig
 .zone[data-z="10"]{transform:translateX(-86%);align-items:flex-end}.map .track{right:52px}
 @media (max-width:760px){.menu>.col{position:static!important}.tl{display:none}.zone.now:not(.next) span{display:none}.map .track{right:42px}.menu .stats{margin-bottom:-.4rem}}
 .race.over .bartop,.race.over .nextz,.race.over .sign{display:none}
+.after{align-items:center;gap:.8rem 1.2rem}.after .note{padding:.5rem .8rem}
