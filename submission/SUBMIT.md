@@ -7,7 +7,7 @@ Open the Devpost page for ConstructEd 2026, press "Enter a submission", and fill
 3. **Thumbnail:** upload `gallery/cover.png`
 4. **About the project:** paste all of `story.md`
 5. **Built with:** paste the tags from `built-with.txt`, one at a time
-6. **Try it out links:** paste the first two links from `links.txt`
+6. **Try it out links:** paste the first three links from `links.txt`
 7. **Image gallery:** upload `gallery/cover.png`, then `1-` to `8-` in order, then `fold.gif`. Captions are in `gallery/captions.txt`
 8. **Video demo link:** upload `video/demo.mp4` to YouTube first, then paste its link
 
@@ -16,7 +16,14 @@ Open the Devpost page for ConstructEd 2026, press "Enter a submission", and fill
 - "I run a nonprofit that teaches AI literacy."
 - "I wanted something where the AI does the preparing and the student does the thinking."
 - "I designed the game and directed Claude Code, which wrote the code, the art, the music and the questions."
-- "I am also proud that taking every clue, opening every example, clicking at random and doing nothing all lose to an honest weak player in the simulation, every time." (The numbers are real. The feeling is yours to confirm.)
+- "The launch. The page that folds into the ship has the real words of your lesson on it." (It is under "Accomplishments that we're proud of".)
+- The class test under "What's next". Only keep it if you mean to do it.
+
+## The link that shows the best part fast
+
+https://robertpierson.github.io/warpstudy/play.html#tomorrow
+
+It pretends it is tomorrow, so a judge can light a star with one right answer. Nothing is saved. The star in the video and in gallery picture 8 comes from this preview.
 
 ## Worth doing if you have 30 minutes
 

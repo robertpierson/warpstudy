@@ -2,14 +2,14 @@ TITLE
 WarpStudy: your notes become a lesson, then a spaceship race
 
 DESCRIPTION
-WarpStudy turns a topic, or your own notes, into a short lesson and then a race to the edge of the universe. You guess first, learn one idea in a few small cards, then fly it. The less help you need, the farther your ship goes. A wrong guess turns into a clue, then a bigger one, then a solved example. What you missed comes back once so you can fix it, and nobody is ever knocked out.
+WarpStudy turns a topic, or your own notes, into a short lesson and then a race to the edge of the universe. You guess first, learn one idea in a few small cards, then fly it. The less help you need, the farther your ship goes. A wrong guess turns into a clue, then a bigger one, then a solved example. What you missed comes back once so you can fix it, and nobody is ever knocked out. On another day your ideas come back, and each one you still know lights a star.
 
 It runs in a browser, or as a Windows app. No account, no ads, no tracking.
 
 Play it: https://robertpierson.github.io/warpstudy/
 Code: https://github.com/robertpierson/warpstudy
 
-Made for ConstructEd 2026. I designed it and directed Claude Code, which wrote the code, the art, the music and the questions. All gameplay in the video is the real game. The story scenes are a cartoon made in Blender: the crowd is a joke, not real users.
+Made for ConstructEd 2026. I designed it and directed Claude Code, which wrote the code, the art, the music and the questions. All gameplay in the video is the real game. The star that lights up is from the game's preview, which pretends it is tomorrow: https://robertpierson.github.io/warpstudy/play.html#tomorrow The story scenes are a cartoon made in Blender: the crowd is a joke, not real users.
 
 SETTINGS
 Audience: not "made for kids" unless you decide it is. Upload captions.srt as English subtitles. Use thumbnail.png.

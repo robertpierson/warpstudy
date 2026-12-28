@@ -2,7 +2,7 @@
 
 Learn it, then fly it. WarpStudy turns a topic, or your own notes, into a short lesson and then a spaceship race. The less help you need, the farther your ship goes, all the way to the edge of the universe. Nobody gets knocked out, and speed never scores.
 
-It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**, or get the [Windows app](https://github.com/robertpierson/warpstudy/releases/latest).
+It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**, or get the [Windows app](https://github.com/robertpierson/warpstudy/releases/latest). To see a star light up right away, open [the preview that pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
 
 ## Run it
 
@@ -20,6 +20,11 @@ The front page is `index.html` and the game is `play.html`. `npm run build` make
 - **Still stuck? You get an example.** The line in the notes that explains it, then a similar problem solved one step per tap, then your own question again. The clock waits.
 - **"What went wrong?"** After a known mistake you pick from three reasons, twice a race at most. It costs nothing.
 - **The fix-it lap.** Each idea you missed comes back once with new facts, three at most. Getting it right wins back half of what you lost on it.
+- **New world questions.** The last question puts an idea somewhere it never appeared. There is one for each of the 43 lesson cards.
+- **Still know it?** Ideas come back after 1, 3, 7 and 14 days. A right first answer on a later day lights that idea's star. A lit star never goes out, and there is no streak.
+- **Look-alikes.** Each ready lesson ends on two things that are easy to mix up, side by side. No score.
+- **Ask someone who got it.** In a friend race, if a friend got a question you missed, your results name them and copy a message for you. The game sends nothing.
+- **Call your flight.** Before launch you can guess how many you'll get with no clue. It pays nothing.
 - **Results are about ideas first.** Knew it, Fixed it or Still shaky, with one tap to practice a shaky one. Distance and coins come after.
 - **Everyone gets the same questions.** Your ship flies 100, 80, 60 or 40 for each one, depending on how much help you used. It flies 30 when you get it after an example, and 20 when you are shown the answer.
 - **Code checks the answers, never an AI.** Numbers use exact fractions. Math like `x(3x + 2)` is compared with `3x^2 + 2x` at 18 points.

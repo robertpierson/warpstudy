@@ -27,77 +27,93 @@ This is WarpStudy. Nothing starts until you choose.
 You guess first. Getting it wrong is part of it.
 
 8
-00:00:37,167 --> 00:00:42,167
+00:00:36,167 --> 00:00:41,167
 Then one idea, in small cards. Wrong choices explain themselves.
 
 9
-00:00:46,933 --> 00:00:52,933
+00:00:44,933 --> 00:00:50,933
 Your page of notes becomes your ship.
 
 10
-00:00:53,267 --> 00:00:57,667
+00:00:51,267 --> 00:00:55,667
 Same questions for everyone. Right answers fly you farther.
 
 11
-00:00:59,300 --> 00:01:01,750
+00:00:55,900 --> 00:00:58,017
 Guess wrong...
 
 12
-00:01:01,800 --> 00:01:06,400
-...and you get the reason and a clue. You never crash out.
+00:00:58,067 --> 00:01:02,867
+...and it asks you what went wrong. Any pick is free.
 
 13
-00:01:09,433 --> 00:01:14,433
-Sure about it? Call it, and pass your own best run.
+00:01:03,933 --> 00:01:07,333
+Then a clue. You never crash out.
 
 14
-00:01:19,167 --> 00:01:25,167
+00:01:12,833 --> 00:01:17,833
 A perfect flight reaches the edge of the universe.
 
 15
-00:01:28,467 --> 00:01:32,067
-Then the first idea comes back, with new numbers.
+00:01:18,067 --> 00:01:22,117
+What you missed comes back once, with new numbers.
 
 16
-00:01:33,300 --> 00:01:37,300
-Before: not yet. After: got it.
+00:01:22,167 --> 00:01:24,567
+Fixed it.
 
 17
-00:01:38,700 --> 00:01:43,100
-One bored guy at the party tried it.
+00:01:24,700 --> 00:01:29,300
+Then the same idea, somewhere it has never been.
 
 18
-00:01:44,900 --> 00:01:46,800
-huss, huss, huss.
+00:01:30,333 --> 00:01:34,533
+Fixing a mistake gets the biggest cheer in the game.
 
 19
-00:01:47,100 --> 00:01:48,700
-Then the DJ.
+00:01:34,767 --> 00:01:38,483
+It comes back on another day. (This is the preview.)
 
 20
-00:01:49,200 --> 00:01:50,400
-(the music stops)
+00:01:38,533 --> 00:01:42,033
+Still know it? That lights a star.
 
 21
-00:01:50,700 --> 00:01:53,200
-Then the pizza guy.
+00:01:43,333 --> 00:01:47,733
+One bored guy at the party tried it.
 
 22
-00:01:54,200 --> 00:01:59,000
-Then the whole town. (Okay, that part is a cartoon.)
+00:01:49,533 --> 00:01:51,433
+huss, huss, huss.
 
 23
-00:02:00,400 --> 00:02:01,300
-(knock, knock)
+00:01:51,733 --> 00:01:53,333
+Then the DJ.
 
 24
-00:02:01,400 --> 00:02:02,900
-"You coming out?"
+00:01:53,833 --> 00:01:55,033
+(the music stops)
 
 25
-00:02:03,000 --> 00:02:05,600
-"One more race."
+00:01:55,333 --> 00:01:57,833
+Then the pizza guy.
 
 26
-00:02:06,200 --> 00:02:10,800
+00:01:58,833 --> 00:02:03,633
+Then the whole crew. (Okay, that part is a cartoon.)
+
+27
+00:02:05,033 --> 00:02:05,933
+(knock, knock)
+
+28
+00:02:06,033 --> 00:02:07,533
+"You coming out?"
+
+29
+00:02:07,633 --> 00:02:10,233
+"One more race."
+
+30
+00:02:10,833 --> 00:02:15,433
 WarpStudy. Free, and it runs in your browser.

@@ -143,3 +143,13 @@ Shawn's five changes, then the problems I found while testing them.
 | After a pause, the keyboard lost its place inside an example | It goes back to the heading |
 
 Then random players flew 37 races through the real screens at three sizes. No crash, no dead end, nothing off the edge of the screen.
+
+## Round 10: Shawn's add-on, and the town
+
+| What was wrong | What I did |
+|---|---|
+| The town and its characters got in the way | A plain space dock. The ship is the star, and people are one astronaut shape in different colors |
+| Nothing asked if you still knew an idea later | "Still know it?" on a later day, with a star for each idea |
+| The last question was often close to one you had just seen | A new world question, about something that never appeared |
+| A friend's run only told you who won | It also tells you who to ask about the question you missed |
+| The fractions star picture was hard to read | A pie with one piece out |

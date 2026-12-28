@@ -51,3 +51,16 @@ Every question has a solved example with other facts, opened after the third clu
 - Chromosome numbers for yeast (32), cats (38) and potatoes (48): [Wikipedia, List of organisms by chromosome count](https://en.wikipedia.org/wiki/List_of_organisms_by_chromosome_count)
 - Sea stars can grow a lost arm back: [NOAA, Are starfish really fish?](https://oceanservice.noaa.gov/facts/starfish.html)
 - Everyday stories, prices and made-up countries are ours.
+
+## How it teaches
+
+These pages were opened and read on December 28, 2026. They are about the methods. None of them tested this game.
+
+- Quizzing yourself (0.37), spreading practice out (0.20) and mixing topics (0.40) helped in a review of 53 school studies with 7,303 students. The gains are modest. Quizzing was clearest for facts, and there was no clear gain for concepts or for using ideas in new places: [The Economy of Meaning, October 2026](https://theeconomyofmeaning.com/2026/10/31/do-retrieval-practice-spaced-practice-and-interleaving-work-in-real-classrooms/). This is a summary of the paper. I did not read the paper itself.
+- Quizzing with different examples led to 68% right on new questions, against 53% with the same example, in lab studies with college students: [The Learning Scientists, September 2026](https://www.learningscientists.org/blog/2026/9/17), about a 2017 study by Butler and others.
+- Mixed math practice led to 61% against 38% on a surprise test a month later, in 54 seventh grade classes: [Rohrer and Hartwig](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-spaced-and-interleaved-mathematics-practice-rohrer-hartwig.pdf)
+- Mistakes people were sure about are more likely to be fixed by feedback, but some come back after a week. That is why a missed "Call it" returns first: [Duke Today, 2012](https://today.duke.edu/2012/02/hypercorrection)
+- Many Duolingo students said they practiced "just to keep the tree gold": [Settles and Meeder, 2016](https://aclanthology.org/P16-1174.pdf). That is why stars never fade.
+- Growth mindset programs had a small overall effect (0.05) across 63 studies with 97,672 students, and it was not significant after correcting for bias: [Macnamara and Burgoyne, preprint](https://artscimedia.case.edu/wp-content/uploads/sites/141/2022/11/15112145/Macnamara-Burgoyne-2022-Preprint.pdf). Other researchers disagree with that review. The game has no such messages.
+
+The 43 new world questions and the 9 look-alike pairs use the facts listed above, or numbers we made up. A local model (qwen3.5:9b) solved the 43 without seeing our answers. It matched on 42. On the other one it said a plant takes in carbon dioxide through its roots, which is wrong.

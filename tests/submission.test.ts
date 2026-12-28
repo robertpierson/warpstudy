@@ -12,7 +12,7 @@ test('every file is there and fits', () => {
 });
 test('the story has its headings, its length and no em dashes', () => {
   const s = text('story.md'); expect(words(s)).toBeGreaterThanOrEqual(700); expect(words(s)).toBeLessThanOrEqual(1000); expect(s).not.toMatch(/[—–]/);
-  expect([...s.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual(['Inspiration', 'What it does', 'How we teach (and why it works)', 'How we built it', 'Challenges we ran into', "Accomplishments that we're proud of", 'What we learned', 'How we tested it', "What's next"]);
+  expect([...s.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual(['Inspiration', 'What it does', 'How we teach (and why it works)', 'What we left out on purpose', 'How we built it', 'Challenges we ran into', "Accomplishments that we're proud of", 'What we learned', 'How we tested it', "What's next"]);
 });
 test('the video plays to the end with sound', () => {
   const v = probe(D + 'video/demo.mp4'), pic = v.streams.find((s: { codec_type: string }) => s.codec_type === 'video'); expect(Number(v.format.duration)).toBeGreaterThan(100); expect(Number(v.format.duration)).toBeLessThan(140);

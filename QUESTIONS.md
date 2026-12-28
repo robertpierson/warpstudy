@@ -4,7 +4,7 @@ Every question and answer in the ready topics. Claude Code wrote them. See the e
 
 ## Percent changes
 
-48 questions.
+53 questions.
 
 **pb** (before) A $100 jacket is 20% off. Then the store takes 20% off again. What do you think you pay?
   - $60
@@ -247,9 +247,29 @@ Answer: 297. Each change multiplies the price you have now: 0.75, then 0.9, then
 
 Answer: 150. You kept 0.5 and then 0.8, which is 0.4 of the start, and $60 / 0.4 = $150.
 
+**percent-new0** (new world) 500 people watch a live video. 10% leave. Then 20% of the people still watching leave. How many are left?
+
+Answer: 360. 500 becomes 450, and 20% of 450 is 90, so 360 are left.
+
+**percent-new1** (new world) A recipe makes 40 pancakes. You want 15% more. What one number do you multiply 40 by?
+
+Answer: 1.15. Keep the whole 1, then add 0.15 for the extra 15%.
+
+**percent-new2** (new world) A club has 200 members. It grows 50% this year, then shrinks 50% next year. How many members are left?
+
+Answer: 150. 200 grows to 300, and losing half of 300 leaves 150.
+
+**percent-new3** (new world) A plant was 20 cm tall. Now it is 26 cm tall. What percent did it grow?
+
+Answer: 30. It grew 6 cm, and 6 out of 20 is 30%.
+
+**percent-new4** (new world) A pond lost 30% of its water. Now it holds 140 gallons. How many gallons did it hold before?
+
+Answer: 200. 140 is 70% of the old amount, and 140 / 0.7 = 200.
+
 ## How cells divide
 
-48 questions.
+53 questions.
 
 **cb** (before) A skin cell has 46 chromosomes. It splits into two cells. How many does each new cell get?
   - 23
@@ -496,9 +516,44 @@ Answer: 28. Four cells with 7 each make 28. It matches, because 14 were copied t
 
 Answer: 60. Copying gives 120 chromatids, and half go to each end, which is 60.
 
+**cells-new0** (new world) A lizard grows back its tail by mitosis. How much of the lizard's DNA is in each new tail cell?
+  - All of it
+  - Only the tail part
+  - Half of it
+
+Answer: All of it. A cell copies its whole DNA before it divides, so each new cell gets the full set.
+
+**cells-new1** (new world) Four photos of one dividing cell got mixed up. A: two new nuclei. B: chromosomes lined up in the middle. C: halves moving apart. D: chromosomes just coiled up. Which order is right?
+  - B, D, C, A
+  - D, C, B, A
+  - D, B, C, A
+
+Answer: D, B, C, A. Pack (D), line up (B), pull apart (C), rebuild (A).
+
+**cells-new2** (new world) A body cell with 10 chromosomes divides by mitosis. By mistake, both halves of one chromosome go to the same end. How many does each new cell get?
+  - 10 and 10
+  - 11 and 9
+  - 12 and 8
+
+Answer: 11 and 9. One side gets one extra and the other is missing one: 11 and 9.
+
+**cells-new3** (new world) One potato plant grows from a piece of another potato, by mitosis only. A carrot plant grows from a seed made by an egg and a sperm from two different plants. Which one has the same DNA as one parent?
+  - The carrot plant
+  - Both of them
+  - The potato plant
+
+Answer: The potato plant. Mitosis makes matching cells, so a plant grown from a piece matches its parent.
+
+**cells-new4** (new world) A chemical breaks a cell's checkpoints. Its DNA is still fine today. Why is that dangerous?
+  - The cell can no longer copy its DNA
+  - If the DNA gets damaged later, nothing stops the cell from dividing
+  - The cell turns into an egg cell
+
+Answer: If the DNA gets damaged later, nothing stops the cell from dividing. Checkpoints stop a cell with damaged DNA. Without them, damage gets passed on.
+
 ## Why World War One started
 
-48 questions.
+52 questions.
 
 **wb** (before) Ana and Ben promise to back each other up. So do Cal and Dee. Ana and Cal start arguing. How many people could end up in the argument?
   - 2
@@ -759,9 +814,34 @@ Answer: Germany. Austria-Hungary fought Serbia, Russia helped Serbia, and German
 
 Answer: 12. The promises run round the whole ring, so all 11 join, plus the stranger.
 
+**ww1-new0** (new world) Ten towns sign a promise: attack one, and all ten fight back. An army attacks one town. How many towns is it now fighting?
+
+Answer: 10. The attacked town and its 9 allies all fight, so that is 10.
+
+**ww1-new1** (new world) A bridge has been rusting for 20 years. One heavy truck drives over it, and it falls. What is the long-term cause?
+  - The truck
+  - The rust
+  - The driver
+
+Answer: The rust. The rust weakened it for 20 years. The truck was only the last push.
+
+**ww1-new2** (new world) The bus is late, so Zoe misses class. She misses class, so she has no notes. She has no notes, so she fails the quiz. Which one fix stops the whole chain?
+  - Give Zoe the notes
+  - Let her retake the quiz
+  - Get the bus there on time
+
+Answer: Get the bus there on time. The late bus started it all, so fixing that stops every later step.
+
+**ww1-new3** (new world) Two rival gangs of pirates keep buying more cannons because the other one did. Which force from 1914 is this most like?
+  - Militarism
+  - Nationalism
+  - Imperialism
+
+Answer: Militarism. Building more weapons because a rival does is militarism.
+
 ## Derivatives
 
-26 questions.
+30 questions.
 
 **db** (before) You want the slope of `x^2 * x^3`. Someone takes both slopes and multiplies them: `2x * 3x^2`. Is that right?
   - Yes, slopes multiply
@@ -896,9 +976,28 @@ Answer: 24. The chain rule gives `2(x^2 - 1) * 2x`, and at x = 2 that is 2 times
 
 Answer: `cos(x^2)`. `x^2` is inside the cosine, and nothing else is multiplied by it.
 
+**deriv-new0** (new world) A graph shows how much water is in a tank over time. At noon, the graph is flat. What is happening to the water at noon?
+  - The tank is empty
+  - The amount is not changing at that moment
+  - It is filling the fastest
+
+Answer: The amount is not changing at that moment. Flat means the slope is 0, so the water is not going up or down right then.
+
+**deriv-new1** (new world) A ball has rolled `t^3` meters after t seconds. Speed is the slope of distance. How fast is it going at t = 2, in meters per second?
+
+Answer: 12. The slope of `t^3` is `3t^2`, and at t = 2 that is 3 x 4 = 12.
+
+**deriv-new2** (new world) A stand sells 100 cups a day at $3 each. Right now, cups sold grow by 10 a day and the price grows by $0.10 a day. How fast is the money per day growing right now, in dollars?
+
+Answer: 40. 10 more cups at $3 is $30, and $0.10 more on 100 cups is $10. Together that is $40.
+
+**deriv-new3** (new world) Each game you play uses 3% of a full phone battery. You play 4 games an hour. How many percent of a full battery do you use each hour?
+
+Answer: 12. 3% for each game times 4 games an hour is 12% an hour.
+
 ## Fractions
 
-48 questions.
+53 questions.
 
 **fb** (before) You eat 1/2 of a pizza. Later you eat 1/4 of the same pizza. How much did you eat in all?
   - 2/6
@@ -1139,9 +1238,32 @@ Answer: 35. One part is 14 / 2 = 7, and 5 parts make 35.
 
 Answer: 10. 60 - 20 = 40, then 3/4 of 40 is 30, so 10 are left.
 
+**fractions-new0** (new world) A song has 4 equal parts. You have heard 3. What fraction of the song is left?
+
+Answer: 1/4. 4 - 3 = 1 part is left out of 4.
+
+**fractions-new1** (new world) Ana rests after every 1/8 of a lap. Ben rests after every 1/5 of the same lap. Who runs farther before resting?
+  - Ana
+  - They run the same
+  - Ben
+
+Answer: Ben. 1/5 of a lap is longer than 1/8 of a lap, so Ben runs farther.
+
+**fractions-new2** (new world) An hour is 60 minutes. Fill in the missing top number: 1/4 = ?/60
+
+Answer: 15. 4 x 15 = 60, so the top is 1 x 15 = 15.
+
+**fractions-new3** (new world) In a song, one note lasts 1/2 of a bar. The next lasts 1/8 of a bar. How much of the bar is that in all? Give a fraction.
+
+Answer: 5/8. 1/2 is 4/8, and 4/8 + 1/8 = 5/8.
+
+**fractions-new4** (new world) Ads take up 2/5 of a 30-minute show. How many minutes are ads?
+
+Answer: 12. 30 / 5 = 6, and 2 x 6 = 12.
+
 ## Photosynthesis
 
-48 questions.
+53 questions.
 
 **yb** (before) A tiny seed grows into a huge tree. Where did most of the wood come from?
   - The soil
@@ -1399,9 +1521,41 @@ Answer: 5. 30 runs out first, and 30 / 6 = 5.
 
 Answer: 96. Each glucose goes with 12 gas molecules, carbon dioxide in and oxygen out, and 8 x 12 = 96.
 
+**photo-new0** (new world) You wrap a pot in plastic so no air reaches the soil. The leaves are in open air and sunlight, and the roots still have water for the day. Can the leaves make sugar that day?
+  - No, the food comes from the soil
+  - No, carbon dioxide comes in through the roots
+  - Yes, carbon dioxide comes in through the leaves
+
+Answer: Yes, carbon dioxide comes in through the leaves. The leaf still has light, water and open stomata, so it can make sugar.
+
+**photo-new1** (new world) A shirt looks red in white light. What does its dye do?
+  - It takes in most colors and bounces red back
+  - It takes in red and bounces the rest
+  - It makes its own red light
+
+Answer: It takes in most colors and bounces red back. You see the color that bounces back, and here that is red.
+
+**photo-new2** (new world) The lights go out on a leaf. For a few seconds it keeps building sugar. How?
+  - It makes its own light
+  - It uses energy it stored while the light was on
+  - It pulls sugar up from the soil
+
+Answer: It uses energy it stored while the light was on. Stage 1 stored energy in ATP and NADPH, and stage 2 can use it until it runs out.
+
+**photo-new3** (new world) Lettuce can grow with its roots in water and no soil. Apart from the water in it, what is most of the lettuce built from?
+  - Minerals in the water
+  - Carbon dioxide from the air
+  - The seed
+
+Answer: Carbon dioxide from the air. The plant turns carbon dioxide into sugar and builds itself from that.
+
+**photo-new4** (new world) One bike needs 2 wheels and 1 frame. You have 14 wheels and 5 frames. How many bikes can you finish?
+
+Answer: 5. There are only 5 frames, so you can finish 5 bikes.
+
 ## Supply and demand
 
-48 questions.
+53 questions.
 
 **eb** (before) Bad weather ruins half of this year's oranges. What happens to the price, and to how many are sold?
   - The price goes up, and more are sold
@@ -1649,9 +1803,41 @@ Answer: 960. Only 120 get sold, and 120 x $8 = $960.
 
 Answer: 3. The price goes from $4 to $7, a rise of $3.
 
+**supply-new0** (new world) In a game, each rock you mine pays 10 coins. Tomorrow it pays 30. What do the miners do tomorrow?
+  - Mine more rocks
+  - Mine fewer rocks
+  - Nothing changes
+
+Answer: Mine more rocks. Sellers offer more when the price goes up.
+
+**supply-new1** (new world) Babysitting: at $10 an hour, 50 families want a sitter and 20 sitters are free. At $15, 35 want one and 35 are free. At $20, 15 want one and 50 are free. What hourly price does it settle at, in dollars?
+
+Answer: 15. At $15, 35 families and 35 sitters match, so nobody pushes the price.
+
+**supply-new2** (new world) A concert is free. It has 500 seats, and 3,000 people want one. What is this?
+  - A surplus of 2,500
+  - A shortage of 2,500
+  - A shortage of 3,000
+
+Answer: A shortage of 2,500. 3,000 want a seat and 500 get one, so 2,500 are left without.
+
+**supply-new3** (new world) A new machine lets every farm pick apples twice as fast for the same cost. What happens to apples?
+  - The price rises and more are sold
+  - The price falls and fewer are sold
+  - The price falls and more are sold
+
+Answer: The price falls and more are sold. Supply went up, so the price falls and people buy more.
+
+**supply-new4** (new world) A city makes every bus ride free. What happens to demand for parking spots downtown?
+  - It goes up
+  - It goes down
+  - It stays the same
+
+Answer: It goes down. Free buses pull some people out of their cars, so fewer want to park.
+
 ## How AI language models work
 
-48 questions.
+53 questions.
 
 **mb** (before) An AI chatbot tells you a fact and sounds completely sure. What does that tell you?
   - It must have looked it up
@@ -1905,9 +2091,41 @@ Answer: 700. 4500 + 2200 = 6700, and 6700 - 6000 = 700 tokens fall out at the st
 
 Answer: 28. In 100 tries, 40 start with "hot", and 70% of 40 is 28.
 
+**llm-new0** (new world) You type "thank" and your phone suggests "you". What is it doing?
+  - Guessing the next word from patterns
+  - Reading your mind
+  - Looking up who you are talking to
+
+Answer: Guessing the next word from patterns. It has seen that "you" often comes after "thank", so it suggests that.
+
+**llm-new1** (new world) A spinner lands on red 70% of the time, blue 20%, and green the rest. It lands on green. Is it broken?
+  - Yes, it should land on red
+  - Yes, green had no chance
+  - No, green had a 10% chance
+
+Answer: No, green had a 10% chance. 70% + 20% is 90%, so green gets the other 10%, and that can happen.
+
+**llm-new2** (new world) You practice free throws. You shoot, see where the ball goes, then change your aim a little. Which part is like changing a model's parameters?
+  - Taking the shot
+  - Changing your aim a little
+  - Seeing where the ball goes
+
+Answer: Changing your aim a little. Parameters are changed a little after each miss, the same as your aim.
+
+**llm-new3** (new world) A whiteboard fits 12 lines. When it is full, you erase the oldest line to add a new one. You write 15 lines. How many of your first lines are gone?
+
+Answer: 3. 15 - 12 = 3 lines did not fit, so the 3 oldest are gone.
+
+**llm-new4** (new world) A friend who never saw the movie tells you how it ends and sounds very sure. What is the smart move?
+  - Check before you repeat it
+  - Believe it
+  - Decide it must be false
+
+Answer: Check before you repeat it. Someone can sound sure and be wrong, so look before you pass it on.
+
 ## Make a ten
 
-54 questions.
+59 questions.
 
 **tb** (before) You have 8 grapes. You get 5 more. How many now?
   - 12
@@ -2220,6 +2438,26 @@ Answer: 6. 8 and 7 make 15. Take 9 away and 6 are left.
 
 Answer: 13. 14 take away 6 is 8. 5 more makes 13.
 
+**ten-new0** (new world) You have 3 points. You win at 10. How many more do you need?
+
+Answer: 7. 3 and 7 make 10.
+
+**ten-new1** (new world) You are on step 8. You go up 7 steps. What step are you on?
+
+Answer: 15. 8 and 2 is 10, and 5 more is 15.
+
+**ten-new2** (new world) You have 1 dime and 6 pennies. A dime is 10 cents. A penny is 1 cent. How many cents is that?
+
+Answer: 16. 10 cents and 6 cents is 16 cents.
+
+**ten-new3** (new world) You are on page 14. You turn back 6 pages. What page are you on?
+
+Answer: 8. 14 back 4 is 10, and back 2 more is 8.
+
+**ten-new4** (new world) Lee gives you 4 cards. Now you have 11. You give the 4 back. How many do you have?
+
+Answer: 7. 11 take away 4 is 7. That is what you had at the start.
+
 
 ---
 
@@ -2273,3 +2511,16 @@ Every question has a solved example with other facts, opened after the third clu
 - Chromosome numbers for yeast (32), cats (38) and potatoes (48): [Wikipedia, List of organisms by chromosome count](https://en.wikipedia.org/wiki/List_of_organisms_by_chromosome_count)
 - Sea stars can grow a lost arm back: [NOAA, Are starfish really fish?](https://oceanservice.noaa.gov/facts/starfish.html)
 - Everyday stories, prices and made-up countries are ours.
+
+## How it teaches
+
+These pages were opened and read on December 28, 2026. They are about the methods. None of them tested this game.
+
+- Quizzing yourself (0.37), spreading practice out (0.20) and mixing topics (0.40) helped in a review of 53 school studies with 7,303 students. The gains are modest. Quizzing was clearest for facts, and there was no clear gain for concepts or for using ideas in new places: [The Economy of Meaning, October 2026](https://theeconomyofmeaning.com/2026/10/31/do-retrieval-practice-spaced-practice-and-interleaving-work-in-real-classrooms/). This is a summary of the paper. I did not read the paper itself.
+- Quizzing with different examples led to 68% right on new questions, against 53% with the same example, in lab studies with college students: [The Learning Scientists, September 2026](https://www.learningscientists.org/blog/2026/9/17), about a 2017 study by Butler and others.
+- Mixed math practice led to 61% against 38% on a surprise test a month later, in 54 seventh grade classes: [Rohrer and Hartwig](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-spaced-and-interleaved-mathematics-practice-rohrer-hartwig.pdf)
+- Mistakes people were sure about are more likely to be fixed by feedback, but some come back after a week. That is why a missed "Call it" returns first: [Duke Today, 2012](https://today.duke.edu/2012/02/hypercorrection)
+- Many Duolingo students said they practiced "just to keep the tree gold": [Settles and Meeder, 2016](https://aclanthology.org/P16-1174.pdf). That is why stars never fade.
+- Growth mindset programs had a small overall effect (0.05) across 63 studies with 97,672 students, and it was not significant after correcting for bias: [Macnamara and Burgoyne, preprint](https://artscimedia.case.edu/wp-content/uploads/sites/141/2022/11/15112145/Macnamara-Burgoyne-2022-Preprint.pdf). Other researchers disagree with that review. The game has no such messages.
+
+The 43 new world questions and the 9 look-alike pairs use the facts listed above, or numbers we made up. A local model (qwen3.5:9b) solved the 43 without seeing our answers. It matched on 42. On the other one it said a plant takes in carbon dioxide through its roots, which is wrong.
