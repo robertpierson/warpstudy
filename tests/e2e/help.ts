@@ -1,0 +1,30 @@
+import { expect, type Page } from '@playwright/test';
+import { TOPICS } from '../../src/topics/index.ts';
+import { parse, toWords } from '../../src/expr.ts';
+import type { Question } from '../../src/types.ts';
+export const spoken = (s: string) => s.replace(/\[\[(.+?)\]\]/g, (_, m: string) => { try { return m.split('=').map((x) => (/^([a-z]'?\([a-z]\)|[a-z]'|d[a-z]\/d[a-z])$/i.test(x.trim()) ? x.trim() : toWords(parse(x)))).join(' equals '); } catch { return m; } }).replace(/\s+/g, ' ').trim();
+const all = TOPICS.flatMap((t) => [t.deck.before, t.deck.after, ...t.deck.questions]);
+export const words = (p: Page, sel: string, n = 0) => p.locator(sel).nth(n).evaluate((e) => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('math').forEach((m) => m.remove()); return (c.textContent ?? '').replace(/\s+/g, ' ').trim(); });
+export async function current(p: Page, extra: Question[] = []): Promise<Question> { const t = await words(p, '.qtext, .ask'); const q = [...extra, ...all].find((x) => spoken(x.ask) === t); if (!q) throw new Error('not a known question: ' + t); return q; }
+/** Answers what is on screen. keys: use only the keyboard. */
+export async function answer(p: Page, how: 'right' | 'wrong' = 'right', keys = false, extra: Question[] = []) {
+  const q = await current(p, extra);
+  if (q.kind === 'choice') {
+    const want = spoken(how === 'right' ? q.choices!.find((c) => c === q.answer || q.accept.includes(c))! : q.choices!.find((c) => c !== q.answer && !q.accept.includes(c))!), bs = p.locator('.choices .btn'), n = await bs.count();
+    for (let i = 0; i < n; i++) if ((await words(p, '.choices .btn', i)).replace(/, crossed out$/, '') === want) { if (keys) { await tabTo(p, `.choices .btn:nth-child(${i + 1})`); await p.keyboard.press('Enter'); } else await bs.nth(i).click(); return q; }
+    throw new Error('choice not on screen: ' + want);
+  }
+  const text = how === 'right' ? q.answer : String(987654 + bad++); if (keys) { await tabTo(p, '#answer'); await p.keyboard.type(text); await p.keyboard.press('Enter'); } else { await p.fill('#answer', text); await p.getByRole('button', { name: 'Check', exact: true }).click(); } return q;
+}
+let bad = 0;
+export async function tabTo(p: Page, sel: string) { for (let i = 0; i < 60; i++) { if (await p.evaluate((s) => document.activeElement?.matches(s) ?? false, sel)) return; await p.keyboard.press('Tab'); } throw new Error('could not reach by Tab: ' + sel); }
+export const save = (o: object = {}) => JSON.stringify({ v: 1, ask: true, races: 2, launches: 3, neighbors: 2, lessons: TOPICS.map((t) => t.id), set: { mute: true }, ...o });
+export async function open(p: Page, o?: object, hash = '') { if (o) await p.addInitScript((s) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, save(o)); const errs: string[] = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('./' + hash); return errs; }
+export async function toRace(p: Page, topic = 0) { await p.getByRole('button', { name: 'Play', exact: true }).click(); await p.locator('.topic').nth(topic).click(); await p.getByRole('button', { name: 'Launch', exact: true }).click(); await expect(p.locator('.race')).toBeVisible(); }
+export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Question[] = []) {
+  for (let i = 0; i < 14; i++) {
+    if (await p.locator('.race.over, .lesson, .results').count()) break; const worm = p.getByRole('button', { name: /^Normal question/ }); if (await worm.count()) await worm.click();
+    if (plan[i] === 'wrong') { for (let k = 0; k < 5 && !(await p.locator('[data-next]').count()); k++) await answer(p, 'wrong', false, extra).catch(() => answer(p, 'right', false, extra)); } else await answer(p, 'right', false, extra);
+    await p.locator('[data-next]').click();
+  }
+}

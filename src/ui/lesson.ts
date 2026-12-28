@@ -33,7 +33,7 @@ export function lesson(trip: Trip) {
   function cardPage(c: Card, i: number) {
     const el = h('div', { class: 'col' }), perm = shuffle([...c.choices.keys()], rng(c.ask + i)), fb = h('p', { class: 'fb' }), gone: number[] = [];
     const box = answerBox({ kind: 'choice', choices: c.choices, answer: c.right, ask: c.ask }, perm, () => {}, (k) => {
-      if (c.choices[k] !== c.right) { gone.push(k); box.cross(gone); fb.replaceChildren(...(rich(c.wrongWhy?.[c.choices.filter((x) => x !== c.right).indexOf(c.choices[k])] ?? T('Not quite. Look at the example again.')) as Node[])); fx('soft'); say(spoken(fb.textContent ?? '')); return; }
+      if (c.choices[k] !== c.right) { gone.push(k); box.cross(gone); fb.replaceChildren(...(rich(c.wrongWhy?.[k] ?? T('Not quite. Look at the example again.')) as Node[])); fx('soft'); say(spoken(fb.textContent ?? '')); return; }
       fx('right'); flash(slot.getBoundingClientRect()); slot.classList.remove('flip'); void slot.offsetWidth; slot.classList.add('flip');
       fill(el, h('h2', { style: 'font-size:1.15rem', class: 'mint', tabindex: '-1' }, T('Right.'), ' ', h('span', { style: 'color:#fff' }, ...rich(c.why))), h('div', { class: 'rule' }, ...rich(c.rule)), c.whyTrue && h('p', { class: 'say' }, ...rich(c.whyTrue)), h('p', { class: 'dim' }, T('It\'s called'), ' ', h('b', { class: 'gold' }, ...rich(c.name)), '.'), nextBtn());
       say(`${T('Right.')} ${spoken(c.why)} ${spoken(c.rule)} ${spoken(c.whyTrue ?? '')} ${T('It\'s called')} ${spoken(c.name)}.`); el.querySelector<HTMLElement>('[data-next]')!.focus();

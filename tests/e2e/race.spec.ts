@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { answer, current, flyAll, open, spoken, tabTo, toRace, words } from './help.ts';
+
+test('nothing starts before a choice, and a lesson opens in two taps', async ({ page }) => {
+  const errs = await open(page); await page.waitForTimeout(1500); await expect(page.locator('.menu')).toBeVisible(); expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await expect(page.getByText('Save your ships and progress on this device?')).toBeVisible(); const a = await page.getByRole('button', { name: 'Save my progress' }).boundingBox(), b = await page.getByRole('button', { name: 'Don\'t save' }).boundingBox(); expect(Math.abs(a!.width - b!.width)).toBeLessThan(3); expect(a!.height).toBe(b!.height);
+  await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await expect(page.locator('.lesson .ask')).toContainText('$100 jacket'); expect(errs).toEqual([]);
+});
+test('do not save stores only that answer', async ({ page }) => {
+  await open(page); await page.getByRole('button', { name: 'Don\'t save' }).click(); await toLobby(page); await page.waitForTimeout(400); expect(await page.evaluate(() => Object.values(localStorage))).toEqual(['{"ask":false}']);
+});
+const toLobby = async (page: import('@playwright/test').Page) => { await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'Skip to the race' }).click(); await expect(page.getByRole('button', { name: 'Launch', exact: true })).toBeVisible(); };
+test('the whole lesson works, and a wrong choice explains itself', async ({ page }) => {
+  await open(page); await page.getByRole('button', { name: 'Don\'t save' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await answer(page, 'wrong'); await expect(page.locator('.lesson')).toContainText('$64');
+  for (let i = 0; i < 24; i++) { if (await page.getByRole('button', { name: 'To the launch pad' }).count()) break; const nx = page.locator('[data-next], .btn.main.big').first(); if (await nx.count()) { await nx.click(); continue; } const cs = page.locator('.choices .btn:not(.gone)'); await cs.first().click(); }
+  await page.getByRole('button', { name: 'To the launch pad' }).click(); await expect(page.getByRole('button', { name: 'Launch', exact: true })).toBeVisible();
+});
+test('a full race by keyboard only, on mute, clock off, reduced motion', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1366, height: 768 } }), p = await ctx.newPage(); const errs = await open(p, { set: { mute: true, clock: 'off', quick: true } });
+  await tabTo(p, '.keys .main'); await p.keyboard.press('Enter'); await tabTo(p, '.topic'); await p.keyboard.press('Enter'); await tabTo(p, '.btn.main.big'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); await p.keyboard.press('Space'); await expect(p.locator('.race')).toBeVisible();
+  await expect(p.locator('.qhead')).toContainText('Clock off'); await expect.poll(() => p.evaluate(() => document.activeElement?.className)).toContain('qtext');
+  for (let i = 0; i < 5; i++) { await answer(p, 'right', true); await expect(p.locator('[data-next]')).toBeVisible(); await expect(p.locator('#live')).toContainText(/Right/); const pick = p.getByRole('button', { name: /^Shield/ }); if (await pick.count()) { await pick.focus(); await p.keyboard.press('Enter'); } await tabTo(p, '[data-next]'); await p.keyboard.press('Enter'); }
+  await expect(p.locator('.lesson .ask')).toBeVisible({ timeout: 15000 }); await answer(p, 'right', true); await p.keyboard.press('Enter'); await expect(p.locator('.results')).toBeVisible(); await expect(p.locator('.results .hero')).toContainText('1000'); expect(await p.evaluate(() => document.querySelector('.results .btn')?.textContent)).toBe('Fly again'); expect(errs).toEqual([]); await ctx.close();
+});
+test('wrong guesses give clues, the worked answer comes at the end, and missed questions are listed', async ({ page }) => {
+  const errs = await open(page, {}); await toRace(page); const q = await current(page); const html = await page.content(); for (const a of [q.why, ...q.steps]) expect(html).not.toContain(a); if (q.kind !== 'choice') expect(await words(page, '.q')).not.toContain(` ${spoken(q.answer)} `);
+  await answer(page, 'wrong'); await expect(page.locator('.clue').first()).toBeVisible(); await flyAll(page, ['wrong', 'right', 'right', 'right', 'right']); await expect(page.locator('.lesson .ask')).toBeVisible({ timeout: 15000 }); await answer(page, 'wrong'); await page.getByRole('button', { name: 'See the results' }).click(); await expect(page.getByText('What you missed')).toBeVisible(); await expect(page.getByRole('button', { name: 'Fly these again' })).toBeVisible(); await expect(page.getByText('After: not yet')).toBeVisible(); expect(errs).toEqual([]);
+});
+test('pause hides the question, and a race can be left and picked up again', async ({ page }) => {
+  const errs = await open(page, {}); await toRace(page); await answer(page); const ask = await page.locator('.q').innerText(); expect(ask).toContain('Next question'); await page.locator('[data-next]').click(); const second = await current(page); await page.keyboard.press('Escape'); await expect(page.locator('.pauseveil')).toBeVisible(); await page.getByRole('button', { name: 'Save and leave' }).click(); await page.reload(); await page.getByRole('button', { name: /^Keep flying/ }).click(); await expect(page.locator('.race')).toBeVisible(); expect((await current(page)).id).toBe(second.id); await expect(page.locator('.qhead')).toContainText('Question 2 of 5'); expect(errs).toEqual([]);
+});
+test('the map bar shows each ship and opens a card by keyboard', async ({ page }) => {
+  const eq = { ship: 'manta', skin: 'lagoon', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' };
+  await open(page, { best: { 'percent|5': { dist: 300, run: { name: 'You', eq, d: [60, 120, 180, 240, 300] } } } }); await toRace(page); await answer(page); const minis = page.locator('.mini'); await expect(minis).toHaveCount(2); const pics = await minis.locator('img').evaluateAll((x) => x.map((i) => (i as HTMLImageElement).src)); expect(new Set(pics).size).toBe(2);
+  await minis.nth(1).focus(); await page.keyboard.press('Enter'); await expect(page.getByRole('dialog')).toContainText('120'); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+test('no serious accessibility problem on the main screens', async ({ page }) => {
+  await open(page, {}); const bad: string[] = [], look = async (n: string) => { await page.waitForTimeout(500); const r = await new AxeBuilder({ page }).analyze(); for (const v of r.violations) if (['serious', 'critical'].includes(v.impact ?? '')) bad.push(`${n}: ${v.id} ${v.nodes[0].target} ${v.nodes[0].failureSummary?.slice(0, 160)}`); };
+  await look('menu'); await page.getByRole('button', { name: 'Settings' }).click(); await look('settings'); await page.getByRole('button', { name: 'Menu' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await look('play'); await page.locator('.topic').first().click(); await look('lobby'); await page.getByRole('button', { name: 'See the lesson again' }).click(); await look('lesson'); await page.getByRole('button', { name: 'Skip to the race' }).click(); await page.getByRole('button', { name: 'Launch', exact: true }).click(); await expect(page.locator('.race')).toBeVisible(); await look('race'); await answer(page); await look('reveal'); await page.locator('[data-next]').click(); await flyAll(page); await expect(page.locator('.lesson .ask')).toBeVisible({ timeout: 15000 }); await answer(page); await page.getByRole('button', { name: 'See the results' }).click(); await look('results'); expect(bad).toEqual([]);
+});
+test('no sideways scroll at 360 px, and buttons are big enough', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } }), p = await ctx.newPage(); await open(p, {}); const bad: string[] = [], look = async (n: string) => { const r = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, small: [...document.querySelectorAll('button')].filter((b) => { const x = b.getBoundingClientRect(); return x.width > 0 && !b.classList.contains('mini') && (x.width < 47.5 || x.height < 47.5); }).map((b) => b.textContent) })); if (r.w > 360) bad.push(n + ' wide ' + r.w); if (r.small.length) bad.push(n + ' small ' + r.small); };
+  await look('menu'); await p.getByRole('button', { name: 'Settings' }).click(); await look('settings'); await p.getByRole('button', { name: 'Menu' }).click(); await toRace(p); await look('race'); await answer(p); await look('reveal'); expect(bad).toEqual([]); await ctx.close();
+});
+test('it still plays without WebGL', async ({ page }) => { const errs = await open(page, {}); await page.goto('./?flat'); await toRace(page); await answer(page); await expect(page.locator('[data-next]')).toBeVisible(); expect(errs).toEqual([]); });
