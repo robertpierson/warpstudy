@@ -117,7 +117,7 @@ details summary{cursor:pointer;font-weight:750;min-height:48px;display:flex;alig
 .q{align-items:flex-start}.q .in>*{flex:none}.answer input{flex:1 1 9rem;min-width:0}
 .zone{font-size:.76rem;width:92px}
 .pads summary{color:var(--dim)}
-body:not(:has(.menu,.results)) .savebar{display:none}
+body:not(:has(.menu,.results)) .savebar{display:none}body:has(.savebar) .menu{padding-bottom:88px}body:has(.savebar) .results{padding-bottom:150px}
 @media (max-width:760px){.fig span{font-size:.7rem}.lane{max-width:calc(100vw - 200px);overflow:hidden;text-overflow:ellipsis}.race.over .lane{max-width:none}.shop .top{gap:.45rem}.shop .top h1{min-width:0}.savebar{padding:.5rem 12px;font-size:.92rem}.savebar .btn{min-width:0;flex:1;padding:.3rem .5rem}.savebar .row{width:100%;flex-wrap:nowrap}body:has(.savebar) .menu{padding-bottom:128px}.lesson .tag{display:none}.zone{font-size:.7rem;width:70px}.bartop .btn{padding:.2rem .55rem;font-size:.85rem}}
 .zone[data-z="10"]{transform:translateX(-86%);align-items:flex-end}.map .track{right:52px}
 @media (max-width:760px){.tl{display:none}.zone.now:not(.next) span{display:none}.map .track{right:42px}}

@@ -65,7 +65,7 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 ## How we tested it
 
 - AI models solved 459 ready questions without seeing our answers. All but one matched, and there the model was wrong. Loose wording was rewritten, and a few questions have changed since.
-- 469 automatic tests cover the rules. Another 63 play the real game in a browser.
+- 469 automatic tests cover the rules. Another 64 play the real game in a browser.
 - In a simulation, a clearly better player wins 88% of races, and missing on purpose wins 8%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.
