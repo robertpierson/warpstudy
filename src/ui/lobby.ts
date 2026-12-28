@@ -4,7 +4,7 @@ import { T } from '../i18n.ts';
 import { S, keep } from '../save.ts';
 import { DIFFICULTY, LEARNERS, type Difficulty, type Learner } from '../tuning.ts';
 import { RaceCtl, pickQuestions, twinOf, type Runner, type Setup } from '../racectl.ts';
-import { bestKey, helpfulFirst, raceMinutes, wants, type Trip } from '../learn.ts';
+import { bestKey, raceMinutes, wants, type Trip } from '../learn.ts';
 import { randomSeed } from '../rng.ts';
 import { topicById } from '../topics/index.ts';
 import { raceView } from './raceview.ts';
@@ -51,7 +51,7 @@ export function runnersFor(trip: Trip, n: number): Runner[] {
 }
 /** Page folds into ship, then the race. */
 export function fly(trip: Trip, set: Setup, resume?: unknown[]) {
-  if (!trip.friends) set = { ...set, order: set.order.map((q) => helpfulFirst(trip.topic, q)) }; const ctl = new RaceCtl(set); ctl.runners = runnersFor(trip, ctl.total); if (resume) { ctl.restore(resume); raceView(ctl, trip); return; }
+  const ctl = new RaceCtl(set); ctl.runners = runnersFor(trip, ctl.total); if (resume) { ctl.restore(resume); raceView(ctl, trip); return; }
   const lines = (set.deck.notesText || [set.deck.title, ...set.deck.lesson.cards.map((c) => c.rule.replace(/\[\[|\]\]/g, ''))].join('\n')).split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 9), quick = S.launches > 0; S.launches++; keep(); let gone = false;
   const done = () => { if (gone) return; gone = true; removeEventListener('keydown', key, true); raceView(ctl, trip); }, key = (e: KeyboardEvent) => { if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); stage.skipLaunch(); };
   const el = h('main', { class: 'launch', onclick: () => stage.skipLaunch() }, h('h1', { class: 'sr' }, T('Launching')), btn(T('Skip'), () => stage.skipLaunch(), 'ghost small'));

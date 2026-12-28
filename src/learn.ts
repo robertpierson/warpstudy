@@ -56,11 +56,11 @@ export function settle(ctl: RaceCtl, trip: Trip, now = Date.now()): Settled {
     const was = S.review.find((r) => r.topic === trip.topic && r.q === q.id);
     if (was) { if (l.right && l.base >= 60) { brought++; was.step++; if (was.step >= REVIEW_DAYS.length) S.review = S.review.filter((r) => r !== was); else was.due = now + REVIEW_DAYS[was.step] * DAY; } else { was.step = 0; was.due = now + REVIEW_DAYS[0] * DAY; } }
     else if (!l.flagged && (l.wrong || l.timeouts || l.base < 80)) S.review.push({ topic: trip.topic, q: q.id, step: 0, due: now + REVIEW_DAYS[0] * DAY });
-    if (l.flagged && !S.retired.includes(id)) S.retired.push(id); if (l.right && l.wrong) helpedFix++; if (l.right && l.clues) S.helped[id] = q.clues[Math.min(3, l.clues) - 1];
+    if (l.flagged && !S.retired.includes(id)) S.retired.push(id); if (l.right && l.wrong) helpedFix++;
     const ratio = (ctl.times[i] ?? 0) / typical(q, ctl.s.learner, !!ctl.s.deck.big); if (ctl.times[i]) S.pace[q.kind] = (S.pace[q.kind] ?? ratio) * 0.8 + ratio * 0.2;
     if (l.right && l.clues) mission('cluewin'); if (l.right && q.level === 'hard') mission('hard'); if (l.callHit) mission('call'); if (l.first) mission('first');
   });
-  S.review = S.review.slice(-400); S.helped = Object.fromEntries(Object.entries(S.helped).slice(-300));
+  S.review = S.review.slice(-400);
   const run: Run = { name: S.name || 'You', eq: { ...S.eq }, d: ctl.runLine(), own: ctl.ownClock || undefined, first: p.log.filter((l) => l.first).length, fixed: helpedFix };
   const key = bestKey(trip, n), old = S.best[key], newBest = !trip.again && p.dist > 0 && (!old || p.dist > old.dist); if (newBest) S.best[key] = { dist: p.dist, run };
   const coins = Math.round((paidDist * MONEY.perDistance) * DIFFICULTY[ctl.s.diff].coins) + (newBest ? MONEY.newBest : 0) + Math.floor(helpedFix / 2) * MONEY.fixedTwo; S.coins += coins;
@@ -79,8 +79,6 @@ export function highlight(r: Run, n: number): string {
   if (top >= T.wormWin) return 'Came through the Wormhole'; if (r.fixed && r.fixed >= 2) return `Fixed ${r.fixed} mistakes mid-flight`; if (best >= 3) return `${best} Hyperspeed answers in a row`;
   if (r.first && r.first >= n * 0.6) return `Got ${r.first} of ${n} on the first try`; if (steps.length > 3 && steps.at(-1)! >= 80) return 'Finished with a big surge'; if (r.fixed) return 'Turned a wrong guess into a right answer'; return top > 0 ? `Best jump: ${top} on question ${at + 1}` : 'Flew the whole way';
 }
-/** The clue that got you there last time comes first. Never in a friends race, where everyone gets the same order. */
-export const helpfulFirst = (topic: string, q: Question): Question => { const i = q.clues.indexOf(S.helped[`${topic}/${q.id}`]); return i < 1 ? q : { ...q, clues: [q.clues[i], ...q.clues.filter((_, k) => k !== i)] as Question['clues'] }; };
 /** Honest rough minutes: typical answer time with a bit of slack, plus reading the feedback. */
 export const raceMinutes = (qs: Question[], learner: keyof typeof import('./tuning.ts').CLOCK.wpm, big: boolean) => Math.max(1, Math.round(qs.reduce((a, q) => a + Math.min(limit(q, learner, big), typical(q, learner, big) * 1.4) + 12, 0) / 60));
 export const topicMinutes = (d: Deck, quick: boolean) => { const n = d.big ? (quick ? 4 : 6) : quick ? T.quickRace : LEARNERS.find((l) => l.id === S.set.learner)!.questions; return 3 + d.lesson.cards.length * 0.5 + raceMinutes(d.questions.filter((q) => !q.twinOf && q.level === 'medium').slice(0, n), S.set.learner, !!d.big); };

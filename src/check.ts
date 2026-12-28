@@ -105,8 +105,11 @@ export function gives(text: string, q: Pick<Question, 'answer' | 'accept' | 'kin
   }
   return false;
 }
-export type Why = 'source' | 'card' | 'math' | 'clue' | 'mistake' | 'choices' | 'answer' | 'repeat';
-export const WHY_TEXT: Record<Why, string> = { source: 'its note line was not in the notes', card: 'no lesson card teaches it', math: 'the math did not check out', clue: 'a clue gave the answer away', mistake: 'a listed mistake was a right answer', choices: 'its choices were not clear', answer: 'its own answer did not pass', repeat: 'it repeated another question' };
+const said = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map(wordKey));
+/** Hints have to add something each time: three of them, and none is the one before in new words. */
+export const grows = (clues: string[]): boolean => clues.length === 3 && clues.every(Boolean) && clues.every((c, i) => clues.slice(0, i).every((b) => { const A = said(b), B = [...said(c)]; return B.filter((w) => !A.has(w)).length >= Math.min(2, B.length * 0.3); }));
+export type Why = 'source' | 'card' | 'math' | 'clue' | 'hint' | 'mistake' | 'choices' | 'answer' | 'repeat';
+export const WHY_TEXT: Record<Why, string> = { source: 'its note line was not in the notes', card: 'no lesson card teaches it', math: 'the math did not check out', clue: 'a clue gave the answer away', hint: 'its clues did not get bigger', mistake: 'a listed mistake was a right answer', choices: 'its choices were not clear', answer: 'its own answer did not pass', repeat: 'it repeated another question' };
 /** strict is for decks from an outside AI: a pick-one with a number for its answer then needs proof too. */
 export function checkQuestion(q: Question, cards: number, notes?: string, strict = false): Why | null {
   if (!Number.isInteger(q.card) || q.card < 0 || q.card >= cards) return 'card';
@@ -134,7 +137,7 @@ export function readDeck(text: string, notes?: string, inLink = false): Report {
   for (const [i, v] of (Array.isArray(o.questions) ? o.questions : []).slice(0, 120).entries()) {
     const q = shapeQuestion(v, i); if (!q) { dropped.push({ ask: str(obj(v).ask, 80) || 'A question with parts missing', why: 'answer' }); continue; }
     if (map.has(q.card)) q.card = map.get(q.card)!; else q.card = -1;
-    const why = checkQuestion(q, good.length, ground, true); if (why) { dropped.push({ ask: q.ask, why }); continue; }
+    const why = checkQuestion(q, good.length, ground, true) ?? (inLink || grows(q.clues) ? null : 'hint'); if (why) { dropped.push({ ask: q.ask, why }); continue; }
     if (seen.has(squash(q.ask))) continue; seen.add(squash(q.ask)); while (keep.some((k) => k.id === q.id)) q.id += 'x'; keep.push(q);
   }
   for (const q of keep) if (q.twinOf && !keep.some((k) => k.id === q.twinOf)) delete q.twinOf;
