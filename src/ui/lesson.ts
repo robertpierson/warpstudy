@@ -16,7 +16,7 @@ const flash = (r: DOMRect) => { const k = stage.px.k; stage.spark(((r.left + r.r
 /** One question with no score. Used before and after. */
 export function quizOnce(q: Question, done: (right: boolean, guess: string) => void): HTMLElement {
   const perm = shuffle([...(q.choices ?? []).keys()], rng(q.id + q.ask)), fb = h('div', { class: 'fb' });
-  const box = answerBox(q, perm, (s) => { const j = checkAnswer(q, s, { nearLeft: 1 }); if (j.v === 'again') { fb.textContent = j.say ?? T('Try that again.'); say(fb.textContent); return; } done(j.v === 'right', s); }, (i) => done(checkChoice(q, i), q.choices![i]));
+  const box = answerBox(q, perm, (s) => { const j = checkAnswer(q, s, { nearLeft: 1 }); if (j.v === 'again') { fb.textContent = T(j.say ?? 'Try that again.'); say(fb.textContent); return; } done(j.v === 'right', s); }, (i) => done(checkChoice(q, i), q.choices![i]));
   return h('div', { class: 'col' }, h('p', { class: 'ask', tabindex: '-1' }, ...rich(q.ask)), box.el, fb);
 }
 export function lesson(trip: Trip) {

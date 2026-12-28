@@ -21,7 +21,7 @@ export const CLOCKS: [ClockSetting, string][] = [['normal', 'Normal'], ['1.5', '
 export function pickRow<A extends string>(label: string, list: [A, string][], get: () => A, set: (a: A) => void, note?: () => string): HTMLElement {
   const small = h('p', { class: 'small dim' }), draw = () => { bs.forEach((b, i) => b.setAttribute('aria-pressed', String(list[i][0] === get()))); small.textContent = note?.() ?? ''; };
   const bs = list.map(([v, t]) => btn(t, () => { set(v); keep(); draw(); }, 'small')); draw();
-  return h('div', { class: 'col', style: 'gap:.25rem' }, h('h3', null, label), h('div', { class: 'row', role: 'group', 'aria-label': label }, bs), note && small);
+  return h('div', { class: 'col', style: 'gap:.25rem' }, h('h2', { class: 'h3' }, label), h('div', { class: 'row', role: 'group', 'aria-label': label }, bs), note && small);
 }
 export const extraLobby: { friends?: (trip: Trip) => HTMLElement | null } = {};
 const optedOut = (id: string) => S.retired.filter((r) => r.startsWith(id + '/')).map((r) => r.slice(id.length + 1));

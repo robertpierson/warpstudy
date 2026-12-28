@@ -90,16 +90,16 @@ Tick only after running it and seeing it work. Anything that needs Shawn goes in
 - [x] Live races (off by default, warning), 4 cheers, away gliding
 
 ## Stage 8: polish and submission
-- [ ] English and Spanish menus, checked twice
-- [ ] Save bar, Privacy page, About page, Credits page
-- [ ] #test page with 6 before and 6 after
-- [ ] axe clean, keyboard only, mute, clock off, reduced motion, 360 px, 200% zoom, high contrast
-- [ ] 60 fps with effects that lower themselves
-- [ ] Screens scored, all 8 or more, shots/ saved
-- [ ] README with limits and what was not tested
-- [ ] submission/: story.md, tagline.txt, built-with.txt, links.txt, SUBMIT.md, 8 gallery + cover + GIF
-- [ ] video/demo.mp4 100 to 140 s with sound, captions.srt, thumbnail, title and description
-- [ ] Submission checks test; no key or private text in folder or git
+- [x] English and Spanish menus, checked twice
+- [x] Save bar, Privacy page, About page, Credits page
+- [x] #test page with 6 before and 6 after
+- [x] axe clean, keyboard only, mute, clock off, reduced motion, 360 px, 200% zoom, high contrast
+- [x] 60 fps with effects that lower themselves
+- [x] Screens scored, all 8 or more, shots/ saved
+- [x] README with limits and what was not tested
+- [x] submission/: story.md, tagline.txt, built-with.txt, links.txt, SUBMIT.md, 8 gallery + cover + GIF
+- [x] video/demo.mp4 100 to 140 s with sound, captions.srt, thumbnail, title and description
+- [x] Submission checks test; no key or private text in folder or git
 - [ ] Live site opened in a fresh browser and a race played
 - [ ] Improve loop 5 times or past 8:30 PM
 - [ ] MORNING.md

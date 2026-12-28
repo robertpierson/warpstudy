@@ -14,7 +14,7 @@ export async function answer(p: Page, how: 'right' | 'wrong' = 'right', keys = f
     for (let i = 0; i < n; i++) if ((await words(p, '.choices .btn', i)).replace(/, crossed out$/, '') === want) { if (keys) { await tabTo(p, `.choices .btn:nth-child(${i + 1})`); await p.keyboard.press('Enter'); } else await bs.nth(i).click(); return q; }
     throw new Error('choice not on screen: ' + want);
   }
-  const text = how === 'right' ? q.answer : String(987654 + bad++); if (keys) { await tabTo(p, '#answer'); await p.keyboard.type(text); await p.keyboard.press('Enter'); } else { await p.fill('#answer', text); await p.getByRole('button', { name: 'Check', exact: true }).click(); } return q;
+  const text = how === 'right' ? q.answer : String(987654 + bad++); if (keys) { await tabTo(p, '#answer'); await p.keyboard.type(text); await p.keyboard.press('Enter'); } else { await p.fill('#answer', text); await p.getByRole('button', { name: /^(Check|Comprobar)$/ }).click(); } return q;
 }
 let bad = 0;
 export async function tabTo(p: Page, sel: string) { for (let i = 0; i < 60; i++) { if (await p.evaluate((s) => document.activeElement?.matches(s) ?? false, sel)) return; await p.keyboard.press('Tab'); } throw new Error('could not reach by Tab: ' + sel); }

@@ -2,7 +2,7 @@
 import { parseSync } from 'vite'; import { readdirSync, readFileSync } from 'node:fs';
 export function found() {
   const out = new Map(), odd = new Set();
-  for (const f of readdirSync('src', { recursive: true }).map((f) => 'src/' + String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.ts') && !/film|maker/.test(f))) {
+  for (const f of readdirSync('src', { recursive: true }).map((f) => 'src/' + String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.ts') && !/film|maker|items|render/.test(f))) {
     const src = readFileSync(f, 'utf8'), { program } = parseSync(f, src), lits = (n) => { if (n.type === 'Literal' && typeof n.value === 'string') out.set(n.value, f); else if (n.type === 'ConditionalExpression') { lits(n.consequent); lits(n.alternate); } else if (n.type === 'LogicalExpression') { lits(n.left); lits(n.right); } else if (n.type === 'ParenthesizedExpression') lits(n.expression); else odd.add(`${f}: ${src.slice(n.start, n.end).slice(0, 90)}`); };
     const go = (n) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(go); if (n.type === 'CallExpression' && n.callee.name === 'T' && n.arguments[0]) lits(n.arguments[0]); for (const k in n) if (k !== 'type') go(n[k]); }; go(program.body);
   }

@@ -98,7 +98,7 @@ export class Stage {
     if (z === 10) add(130, () => mk({ x: L, vx: -30 - r() * 140, vy: (r() - 0.5) * 50, c: [C.cyan, C.ice, C.white, C.lilac][(r() * 4) | 0], s: r() < 0.3 ? 2 : 1 }));
   }
   private frame(t: number, dt: number) {
-    const { px } = this; px.back.clear(); px.front.clear(); px.still = this.calm || (this.mode === 'town' && S.set.still); this.low = S.set.power === 'low' || (S.set.power === 'auto' && fps < 42);
+    const { px } = this; px.back.clear(); px.front.clear(); px.still = this.calm || (this.mode === 'town' && S.set.still); this.low = S.set.power === 'low' || (S.set.power === 'auto' && fps < (this.low ? 56 : 45));
     if (this.mode === 'town') this.drawTown(t); else if (this.mode === 'launch') this.drawLaunch(t, dt); else if (this.mode === 'race') this.drawRace(t, dt); else if (this.mode === 'show') this.drawShow(t, dt); else px.alt = 9999;
     this.extraDraw?.(t); this.drawBits(dt); px.render(t);
   }

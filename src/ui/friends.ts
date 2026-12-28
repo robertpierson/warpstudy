@@ -15,7 +15,7 @@ import { addDeck } from './notes.ts';
 import { download } from './settings.ts';
 import { fx } from '../audio.ts';
 const ready = (id: string) => topicById(id)?.deck, top = (t: string, back = menu, l = T('Menu')) => h('div', { class: 'top' }, btn(l, back, 'ghost'), h('h1', null, t));
-const sharedOf = (r: PastRace): Shared => ({ room: r.id, topic: r.topic, title: r.title, deck: r.deck ?? S.decks[r.topic], diff: r.diff, learner: r.learner, clock: r.clock, quick: r.quick, seed: r.seed, order: r.order, worm: r.worm, runs: [...r.runs.slice(0, r.mine), ...r.runs.slice(r.mine + 1), ...r.runs.slice(r.mine, r.mine + 1)], looked: r.looked, from: S.name || undefined });
+const sharedOf = (r: PastRace): Shared => ({ room: r.id, topic: r.topic, title: r.title, deck: r.deck ?? S.decks[r.topic], diff: r.diff, learner: r.learner, clock: r.clock, quick: r.quick, seed: r.seed, order: r.order, worm: r.worm, runs: [...r.runs.slice(0, r.mine), ...r.runs.slice(r.mine + 1), ...r.runs.slice(r.mine, r.mine + 1)], looked: r.looked, from: S.name || undefined, live: r.live });
 export async function copyText(b: HTMLButtonElement, text: string, box?: HTMLTextAreaElement | HTMLInputElement) { const was = b.textContent!; try { await navigator.clipboard.writeText(text); } catch { box?.select(); document.execCommand('copy'); } b.textContent = T('Copied'); say(T('Copied')); fx('coin'); setTimeout(() => { b.textContent = was; }, 1800); }
 /** The link, then a smaller link, then a file: always one that works. */
 export const extraFriends: { live?: (again: () => void) => HTMLElement } = {};
@@ -36,7 +36,7 @@ function board(r: PastRace): HTMLElement {
   const rows = r.runs.map((x, i) => ({ x, i, d: shownBest(x.d.at(-1) ?? 0, r.n) })).sort((a, b) => b.d - a.d);
   return h('table', { class: 'table' }, h('tbody', null, rows.map(({ x, i, d }) => h('tr', null, h('td', null, img(shipPic(x.eq, 66, 40), 'pix')), h('td', null, h('b', null, x.name), ' ', h('span', { class: 'tag' }, i === r.mine ? T('you') : T('recorded')), x.own && h('span', { class: 'tag' }, T('own clock')), h('div', { class: 'small dim' }, T(highlight(x, r.n)))), h('td', { class: 'num' }, h('b', { class: 'gold' }, String(d)), h('div', { class: 'small dim' }, T(zoneSaid(d))))))));
 }
-export function tripOf(s: Shared, topic: string): Trip { return { ...tripFor(topic, s.title, s.deck!), quick: s.quick, runs: s.runs, friends: true, host: { clock: s.clock, diff: s.diff, learner: s.learner, order: s.order, worm: s.worm, seed: s.seed }, from: s.from ?? s.runs.at(-1)?.name, looked: s.looked, room: s.room }; }
+export function tripOf(s: Shared, topic: string): Trip { return { ...tripFor(topic, s.title, s.deck!), quick: s.quick, runs: s.runs, friends: true, host: { clock: s.clock, diff: s.diff, learner: s.learner, order: s.order, worm: s.worm, seed: s.seed }, from: s.from ?? s.runs.at(-1)?.name, looked: s.looked, room: s.room, live: s.live }; }
 /** Hands this same race to the next person on this device. */
 function passOn(r: PastRace) {
   const s = sharedOf(r); s.deck ??= ready(r.topic); if (!s.deck) return toast(T('The questions from that race are gone.')); const name = h('input', { type: 'text', maxlength: '16', autocomplete: 'off', placeholder: T('Silly is good, like Captain Noodle'), 'aria-label': T('Nickname for the next player') });

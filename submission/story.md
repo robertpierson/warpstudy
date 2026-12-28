@@ -14,6 +14,8 @@ You start with a guess, before you know anything. Then come one big idea and thr
 
 Every right answer flies you farther. If you use a clue or guess wrong, you fly less for that question, but you never stop and you are never knocked out. A perfect race reaches the edge of the universe. Then the first idea comes back with new facts, so you can see if it stuck.
 
+There are eight ready topics, from fractions to derivatives. You can also paste your own notes, and the game builds a lesson and a race from them with no AI at all. Then send a friend a link, and they race your recorded ship on the same questions.
+
 It runs in a browser. There is no account, no ads and no tracking.
 
 ## How we teach (and why it works)
@@ -55,12 +57,12 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 ## How we tested it
 
 - Every math answer is worked out again by the game's own code.
-- A separate AI helper solved all 170 questions in the first four topics without seeing the answers. All 170 matched. It flagged nine for wording, and those were rewritten.
-- 258 automatic tests cover the rules, the clock and the answer checker. More tests play the real game in a browser, including one full race with only the keyboard.
+- A separate AI helper solved all 362 questions in the ready topics without seeing the answers. All 362 matched. It flagged some for loose wording, and one had two fair answers. Those were rewritten.
+- 333 automatic tests cover the rules, the clock and the answer checker. More tests play the real game in a browser, including one full race with only the keyboard.
 - In the simulation, a clearly better player wins 81% of races and a slightly better one wins 62%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.
 
 ## What's next
 
-Put it in front of a real class and measure it with the before and after questions. Have teachers check the ready topics. Then add more of them.
+Put it in front of a real class and measure it. The game has a test page for this already: six questions before a lesson and six different ones after the race. Have teachers check the ready topics. Then add more of them.

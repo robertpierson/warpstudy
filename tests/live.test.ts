@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import { distAt, liveRunners, readSlot, track, type Pilot } from '../src/live.ts';
+import { newSecret, pack, unb64, unpack } from '../src/link.ts';
+import { distAt, liveRunners, readSlot, roomName, track, type Pilot } from '../src/live.ts';
 import { RaceCtl } from '../src/racectl.ts';
 import { TOPICS } from '../src/topics/index.ts';
 import { mendEq } from '../src/items.ts';
@@ -21,4 +22,9 @@ it('cheers are only the four, and not a flood', () => {
 it('live ships show where they are now, and Tailwind compares at the same question', () => {
   const d = TOPICS[0].deck, ctl = new RaceCtl({ topic: 'percent', deck: d, diff: 'medium', learner: 'middle', quick: false, clock: 'off', seed: 1, order: d.questions.filter((q) => !q.twinOf).slice(0, 10), friends: true }), r = fake(); r.says('a', { name: 'Maya', eq, d: [100, 200, 300] }); ctl.runners = liveRunners(r.live, 10);
   expect(ctl.shownAt(ctl.runners[0])).toBe(300); expect(ctl.lead()).toBe(0); ctl.clue(); ctl.answer(ctl.q.answer); ctl.next(); expect(ctl.lead()).toBe(100);
+});
+it('a live race has its own 128-bit secret, the link carries it, and the relays never see it', async () => {
+  const s = newSecret(); expect(unb64(s).length).toBe(16); expect(newSecret()).not.toBe(s); const name = await roomName(s); expect(name).toMatch(/^[0-9a-f]{64}$/); expect(name).not.toContain(s);
+  const deck = TOPICS[0].deck, race = { room: 'abcdef', topic: 'percent', title: 'x', diff: 'medium' as const, learner: 'middle' as const, clock: 'normal' as const, quick: true, seed: 1, order: deck.questions.slice(0, 5).map((q) => q.id), runs: [] }, ready = () => deck;
+  const a = await unpack(await pack({ ...race, live: s }, ready), ready), b = await unpack(await pack(race, ready), ready), c = await unpack(await pack({ ...race, live: 'short' }, ready), ready); expect(a.ok && a.race.live).toBe(s); expect(b.ok && b.race.live).toBeUndefined(); expect(c.ok && c.race.live).toBeUndefined();
 });

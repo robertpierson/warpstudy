@@ -33,5 +33,6 @@ export function track(room: Pick<Room, 'makeUserState' | 'makeAction' | 'onUserL
 }
 /** Ships for the race. They show where the pilot is now, and compare at the same question number for Tailwind. */
 export const liveRunners = (l: Live, total: number): Runner[] => [...l.pilots].map(([id, p]) => ({ id: 'live-' + id.slice(0, 12), name: p.name, kind: p.away ? 'away' : 'live', eq: p.eq, run: { name: p.name, eq: p.eq, d: p.d.length ? p.d : [0] } as Run, dist: (q) => distAt(p, q), now: (q) => (p.away ? distAt(p, Math.min(total, Math.max(q, p.d.length))) : (p.d.at(-1) ?? 0)) }));
-/** The library loads only here. Offers are locked with the room code, so the public relays can't read them. */
-export async function join(code: string): Promise<Live> { const { joinRoom } = await import('trystero'); return track(joinRoom({ appId: 'warpstudy-live-1', password: 'warp-' + code, identity: 'none', maxUsers: 7, relayConfig: { warnOnRelayFailure: false } }, code)); }
+/** The library loads only here. Offers are locked with the secret from the link. The public relays see only a one-way hash of it as the room's name. */
+export const roomName = async (secret: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('warpstudy live room ' + secret)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+export async function join(secret: string): Promise<Live> { const [{ joinRoom }, name] = await Promise.all([import('trystero'), roomName(secret)]); return track(joinRoom({ appId: 'warpstudy-live-1', password: secret, identity: 'none', maxUsers: 7, relayConfig: { warnOnRelayFailure: false } }, name)); }
