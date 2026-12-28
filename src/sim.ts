@@ -1,8 +1,8 @@
 // Made-up players on the real engine. Only for tests and SIMULATION.md, never in a race.
-import { type Ev, type Player, type Race, canCall, distAt, inSecond, newPlayer, step, wormOffered } from './engine.ts';
+import { type Ev, type Player, type Race, canCall, canClue, distAt, newPlayer, oneTry, step, wormOffered } from './engine.ts';
 import type { Rng } from './rng.ts';
-export type Bot = { know: number; pace: number; plan?: 'random' | 'clues' | 'nothing' };
-// Chance of getting it right now, by question level, before any clue. Each clue closes 45% of the gap.
+export type Bot = { know: number; pace: number; plan?: 'random' | 'clues' | 'nothing' | 'examples' | 'miss' };
+// Chance of getting it right now, by question level, before any clue. Each clue closes 45% of the gap, and the example closes as much as two clues.
 const HARD = [1.15, 1, 0.78, 0.5];
 const pRight = (b: Bot, lvl: number, clues: number) => 1 - (1 - Math.min(0.97, b.know * HARD[lvl])) * 0.55 ** clues;
 export function duel(race: Race, lvls: number[], bots: [Bot, Bot], r: Rng): [Player, Player] {
@@ -13,11 +13,13 @@ export function duel(race: Race, lvls: number[], bots: [Bot, Bot], r: Rng): [Pla
       const b = bots[i], lead = Math.max(...before); let s = 0;
       while (!ps[i].done && ps[i].q === q && s < 40) {
         const p = ps[i], slot = race.slots[q], ch = slot?.choices ?? 0, e: Ev = { p: 'b', q, s: s++, t: 'right', lead };
-        const lvl = p.worm ? 3 : lvls[q] ?? 1, know = pRight(b, lvl, p.clues);
+        const lvl = p.worm ? 3 : lvls[q] ?? 1, know = pRight(b, lvl, p.clues + (p.ex ? 2 : 0));
         if (p.offer) { ps[i] = step(race, p, { ...e, t: 'pick', pick: p.shield ? 'scout' : 'shield' }); continue; }
         if (wormOffered(race, p)) { e.t = 'worm'; e.v = !b.plan && b.know * HARD[3] > 0.3 ? 1 : 0; }
         else if (b.plan === 'nothing') e.t = 'timeout';
-        else if (b.plan === 'clues' && p.clues < 3 && !inSecond(race, p) && !p.worm) e.t = 'clue';
+        else if (b.plan === 'examples' && !p.ex && !oneTry(race, p)) e.t = canClue(race, p) ? 'clue' : 'timeout';
+        else if (b.plan === 'miss' && !p.wrong && !oneTry(race, p)) { e.t = 'wrong'; if (ch) e.v = ch - 1; }
+        else if (b.plan === 'clues' && p.clues < 3 && !oneTry(race, p)) e.t = 'clue';
         else if (b.plan === 'random') {
           if (ch) { const open = [...Array(ch).keys()].filter((k) => !p.crossed.includes(k)); const g = open[Math.floor(r() * open.length)]; if (g !== 0) { e.t = 'wrong'; e.v = g; } }
           else e.t = 'wrong';
@@ -27,7 +29,7 @@ export function duel(race: Race, lvls: number[], bots: [Bot, Bot], r: Rng): [Pla
           const time = b.pace * 0.4 * Math.exp((r() + r() + r() - 1.5) * 0.7) * (p.clues || p.timeouts ? 0.6 : 1), room = p.clues || p.timeouts ? 0.5 : 1;
           const sure = r() < know;
           if (time > room) e.t = 'timeout';
-          else if (!sure) { if (p.scout) e.t = 'scout'; else if (r() < 0.45 && p.clues < 3 && !p.worm && !inSecond(race, p)) e.t = 'clue'; else { e.t = 'wrong'; if (ch) e.v = [...Array(ch).keys()].filter((k) => k && !p.crossed.includes(k))[0]; } }
+          else if (!sure) { if (p.scout) e.t = 'scout'; else if (r() < 0.45 && canClue(race, p)) e.t = 'clue'; else { e.t = 'wrong'; if (ch) e.v = [...Array(ch).keys()].filter((k) => k && !p.crossed.includes(k))[0]; } }
         }
         ps[i] = step(race, ps[i], e);
       }
@@ -43,5 +45,6 @@ export function table(r: Rng, games = 6000) {
   return {
     better: vs({ know: 0.92, pace: 1 }, mid), slightly: vs({ know: 0.72, pace: 1 }, mid), slower: vs({ know: 0.6, pace: 1.6 }, mid), equal: vs(mid, mid),
     random: vs({ know: 0, pace: 1, plan: 'random' }, weak), clues: vs({ know: 0.4, pace: 1, plan: 'clues' }, weak), nothing: vs({ know: 0, pace: 1, plan: 'nothing' }, weak),
+    miss: vs({ know: 0.4, pace: 1, plan: 'miss' }, weak), examples: vs({ know: 0.4, pace: 1, plan: 'examples' }, weak),
   };
 }

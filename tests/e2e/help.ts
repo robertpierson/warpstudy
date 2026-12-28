@@ -6,6 +6,8 @@ export const spoken = (s: string) => s.replace(/\[\[(.+?)\]\]/g, (_, m: string) 
 const all = TOPICS.flatMap((t) => [t.deck.before, t.deck.after, ...t.deck.questions]);
 export const words = (p: Page, sel: string, n = 0) => p.locator(sel).nth(n).evaluate((e) => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('math').forEach((m) => m.remove()); return (c.textContent ?? '').replace(/\s+/g, ' ').trim(); });
 export async function current(p: Page, extra: Question[] = []): Promise<Question> { const t = await words(p, '.qtext, .ask'); const q = [...extra, ...all].find((x) => spoken(x.ask) === t); if (!q) throw new Error('not a known question: ' + t); return q; }
+/** Goes through an open example, one step per press, and back to the question. */
+export async function example(p: Page, keys = false) { if (!(await p.locator('.example').count())) return 0; let n = 0; const next = p.locator('[data-step]'); while (await next.count()) { if (keys) { await tabTo(p, '[data-step]'); await p.keyboard.press('Enter'); } else await next.click(); n++; } await p.locator('.example [data-next]').click(); return n; }
 /** Answers what is on screen. keys: use only the keyboard. */
 export async function answer(p: Page, how: 'right' | 'wrong' = 'right', keys = false, extra: Question[] = []) {
   const q = await current(p, extra);
@@ -24,7 +26,7 @@ export async function toRace(p: Page, topic = 0) { await p.getByRole('button', {
 export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Question[] = []) {
   for (let i = 0; i < 14; i++) {
     if (await p.locator('.race.over, .lesson, .results').count()) break; const worm = p.getByRole('button', { name: /^Normal question/ }); if (await worm.count()) await worm.click();
-    if (plan[i] === 'wrong') { for (let k = 0; k < 5 && !(await p.locator('[data-next]').count()); k++) await answer(p, 'wrong', false, extra).catch(() => answer(p, 'right', false, extra)); } else await answer(p, 'right', false, extra);
+    if (plan[i] === 'wrong') { for (let k = 0; k < 9 && !(await p.locator('.q [data-next]').count()); k++) { await answer(p, 'wrong', false, extra).catch(() => answer(p, 'right', false, extra)); await example(p); } } else await answer(p, 'right', false, extra);
     await p.locator('[data-next]').click();
   }
 }

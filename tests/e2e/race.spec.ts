@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { answer, current, flyAll, open, spoken, tabTo, toRace, words } from './help.ts';
+import { answer, current, example, flyAll, open, spoken, tabTo, toRace, words } from './help.ts';
 
 test('nothing starts before a choice, and a lesson opens in two taps', async ({ page }) => {
   const errs = await open(page); await page.waitForTimeout(1500); await expect(page.locator('.menu')).toBeVisible(); expect(await page.evaluate(() => localStorage.length)).toBe(0);
@@ -44,9 +44,16 @@ test('no sideways scroll at 360 px, and buttons are big enough', async ({ browse
   await look('menu'); await p.getByRole('button', { name: 'Settings' }).click(); await look('settings'); await p.getByRole('button', { name: 'Menu' }).click(); await toRace(p); await look('race'); await answer(p); await look('reveal'); expect(bad).toEqual([]); await ctx.close();
 });
 test('it still plays without WebGL', async ({ page }) => { const errs = await open(page, {}); await page.goto('./play.html?flat'); await toRace(page); await answer(page); await expect(page.locator('[data-next]')).toBeVisible(); expect(errs).toEqual([]); });
-test('someone who never knows can still finish: "idk" asks for a clue, and "Show me how" is there after the last one', async ({ page }) => {
+test('someone who never knows can still finish: "idk" asks for a clue, then an example opens, then "Show me how"', async ({ page }) => {
   const errs = await open(page, { lessons: [], set: { mute: true, clock: 'off', quick: true } }); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.locator('.topic').first().click(); await page.getByRole('button', { name: 'Skip to the race' }).click(); await page.getByRole('button', { name: 'Launch', exact: true }).click(); await page.locator('.race').waitFor();
-  const how = page.getByRole('button', { name: 'Show me how' }), next = page.locator('[data-next]'), box = page.locator('#answer'); let typed = 0;
-  for (let q = 0; q < 14 && !(await page.locator('.race.over').count()); q++) { const worm = page.getByRole('button', { name: /^(No thanks|Stay|Skip)/ }); if (await worm.count()) await worm.first().click(); for (let i = 0; i < 5 && !(await next.count()); i++) { if (await how.count()) await how.click(); else if (await box.count()) { typed++; await box.fill('idk'); await box.press('Enter'); } else await page.getByRole('button', { name: /^Clue, then/ }).click(); } await next.click(); await page.waitForTimeout(200); }
-  expect(typed).toBeGreaterThan(0); await page.getByRole('button', { name: 'See the results' }).click(); expect(errs).toEqual([]);
+  let steps = 0; const ex = page.getByRole('button', { name: 'Show me an example' }), how = page.getByRole('button', { name: 'Show me how' }), next = page.locator('[data-next]'), box = page.locator('#answer'); let typed = 0;
+  for (let q = 0; q < 14 && !(await page.locator('.race.over').count()); q++) { const worm = page.getByRole('button', { name: /^(No thanks|Stay|Skip)/ }); if (await worm.count()) await worm.first().click(); for (let i = 0; i < 7 && !(await next.count()); i++) { if (await ex.count()) { await ex.click(); steps += await example(page); } else if (await how.count()) await how.click(); else if (await box.count()) { typed++; await box.fill('idk'); await box.press('Enter'); } else await page.getByRole('button', { name: /^Clue, then/ }).click(); } await next.click(); await page.waitForTimeout(200); }
+  expect(typed).toBeGreaterThan(0); expect(steps).toBeGreaterThan(9); await page.getByRole('button', { name: 'See the results' }).click(); expect(errs).toEqual([]);
+});
+test('after the third clue a miss opens an example: note line marked, one step per tap, by keyboard, spoken, clock stopped, then the same question again', async ({ page }) => {
+  const errs = await open(page, {}); await toRace(page); const q = await current(page); for (let i = 0; i < 5 && !(await page.locator('.example').count()); i++) await answer(page, 'wrong');
+  const box = page.locator('.example'), live = page.locator('#live'); await expect(box).toContainText('Clock stopped'); expect(await words(page, '.example mark')).toBe(spoken(q.source)); await expect.poll(() => page.evaluate(() => document.activeElement?.className)).toContain('qtext'); await expect(live).toContainText(spoken(q.source)); await expect(page.locator('.steplist li')).toHaveCount(0);
+  const r = await new AxeBuilder({ page }).analyze(); expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+  await tabTo(page, '[data-step]'); await page.keyboard.press('Enter'); await expect(page.locator('.steplist li')).toHaveCount(1); await expect(live).not.toContainText('explains it'); while (await page.locator('[data-step]').count()) await page.keyboard.press('Enter'); await expect(box).toContainText('Answer:'); await page.keyboard.press('Enter');
+  expect((await current(page)).id).toBe(q.id); await expect(page.locator('.worth')).toContainText('60'); await expect(page.locator('.choices .gone')).toHaveCount(0); await answer(page, 'right'); await expect(page.locator('.q')).toContainText('You got it'); await expect(page.locator('.q')).toContainText('+60'); expect(errs).toEqual([]);
 });

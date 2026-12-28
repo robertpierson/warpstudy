@@ -10,14 +10,19 @@ describe('engine', () => {
     expect(run(r, [{ t: 'right' }]).dist).toBe(100);
     expect(run(r, [{ t: 'clue' }, { t: 'right' }]).dist).toBe(80);
     expect(run(r, [{ t: 'clue' }, { t: 'wrong' }, { t: 'right' }]).dist).toBe(60);
-    expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }]).dist).toBe(30);
-    const p = run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'wrong' }]);
-    expect([p.dist, p.q]).toEqual([30, 1]);
+    expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right' }]).dist).toBe(40);
+    const out = [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'wrong' }] as const, p = run(r, [...out]);
+    expect([p.dist, p.q, p.ex]).toEqual([0, 0, true]);
+    expect(canClue(r, p)).toBe(false);
+    expect(run(r, [...out, { t: 'right' }])).toMatchObject({ dist: 30, q: 1, ex: false });
+    expect(run(r, [...out, { t: 'wrong' }])).toMatchObject({ dist: 20, q: 1, ex: false });
+    expect(run(r, [...out, { t: 'timeout' }]).log[0]).toMatchObject({ score: 20, right: false, ex: true });
     const c = race(10, 4);
     const w = run(c, [{ t: 'wrong', v: 2 }]);
     expect([w.level, w.clues, w.crossed]).toEqual([2, 1, [2]]);
     expect(run(c, [{ t: 'wrong', v: 2 }, { t: 'wrong', v: 2 }]).crossed).toEqual([2]);
-    expect(run(c, [{ t: 'wrong', v: 0 }, { t: 'wrong', v: 1 }, { t: 'wrong', v: 2 }]).dist).toBe(30);
+    const all = run(c, [{ t: 'wrong', v: 0 }, { t: 'wrong', v: 1 }, { t: 'wrong', v: 2 }]);
+    expect([all.ex, all.crossed, step(c, all, { p: 'a', q: 0, s: 9, t: 'wrong', v: 0 }).dist]).toEqual([true, [], 20]);
     expect(run(r, [{ t: 'timeout' }, { t: 'right' }]).dist).toBe(80);
   });
   it('call it', () => {
@@ -62,7 +67,7 @@ describe('engine', () => {
   it('tailwind uses the leader distance in the event', () => {
     expect(run(r, [{ t: 'right', lead: 60 }]).dist).toBe(150);
     expect(run(r, [{ t: 'right', lead: 59 }]).dist).toBe(100);
-    expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right', lead: 600 }]).dist).toBe(30);
+    expect(run(r, [{ t: 'clue' }, { t: 'clue' }, { t: 'clue' }, { t: 'right', lead: 600 }]).dist).toBe(40);
   });
   it('short races reach as far, away ships glide at 60 at most', () => {
     expect(shown(race(4), 400)).toBe(1000); expect(scale(race(5))).toBe(2); expect(scale(race(10))).toBe(1);
@@ -80,9 +85,9 @@ describe('engine', () => {
         if (e.t === 'worm') e.v = rnd() < 0.5 ? 1 : 0; if (e.t === 'flag') delete e.v;
         evs.push(e); p = step(rc, p, e);
         if (p.dist < last) bad++; last = p.dist;
-        if (p.level > 3 || p.clues > 3) bad++;
+        if (p.level > 4 || p.clues > 3) bad++;
       }
-      if (!p.done || p.log.some((l) => l.score < 30) || p.log.length !== n || distAt(p, n) !== p.dist) bad++;
+      if (!p.done || p.log.some((l) => l.score < 20) || p.log.length !== n || distAt(p, n) !== p.dist) bad++;
       if (m % 4 === 0) {
         const mixed = shuffle([...evs, ...evs.filter(() => rnd() < 0.3)], rnd);
         if (JSON.stringify(fold(rc, mixed).a) !== JSON.stringify(p)) bad++;
@@ -122,7 +127,7 @@ describe('clock', () => {
     for (const choices of [0, 3, 4]) {
       const rc = race(10, choices, true); let p = newPlayer(), n = 0;
       while (!p.done && n++ < 200) p = step(rc, p, { p: 'a', q: p.q, s: n, t: wormOffered(rc, p) ? 'worm' : 'timeout', v: n % 2 });
-      expect(p.done).toBe(true); expect(p.dist).toBe(300);
+      expect(p.done).toBe(true); expect(p.dist).toBe(210);
       expect(canClue(rc, p) || oneTry(rc, p)).toBe(false);
     }
   });

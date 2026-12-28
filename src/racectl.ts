@@ -29,9 +29,9 @@ export function pickQuestions(deck: Deck, o: { diff: Difficulty; learner: Learne
 }
 export const twinOf = (deck: Deck, q: Question): Question => deck.questions.find((x) => x.twinOf === q.id) ?? q;
 
-export type Result = { v: 'right' | 'wrong' | 'again' | 'help' | 'time'; say: string; reveal: boolean; gained: number; log?: Player['log'][number]; near?: boolean };
+export type Result = { v: 'right' | 'wrong' | 'again' | 'help' | 'time'; say: string; reveal: boolean; gained: number; log?: Player['log'][number]; near?: boolean; example?: boolean };
 export class RaceCtl {
-  race: Race; me: Player = newPlayer(); events: Ev[] = []; clock!: Clock; tried: string[] = []; firstGuess: Record<number, string> = {}; reveal: Result | null = null; private near = 0; runners: Runner[] = []; private seq = 0; perm: number[] = []; spent = 0; times: number[] = []; ownClock: boolean; onEvent?: (e: Ev) => void; isWord?: (w: string) => boolean; extraSpelling = false; lastSlot = -1; secondId?: string;
+  race: Race; me: Player = newPlayer(); events: Ev[] = []; clock!: Clock; tried: string[] = []; firstGuess: Record<number, string> = {}; reveal: Result | null = null; private near = 0; runners: Runner[] = []; private seq = 0; perm: number[] = []; spent = 0; times: number[] = []; ownClock: boolean; onEvent?: (e: Ev) => void; isWord?: (w: string) => boolean; extraSpelling = false; lastSlot = -1; example = false; secondId?: string;
   constructor(public s: Setup, public id = 'me') { this.race = { slots: s.order.map((q, i) => ({ choices: q.choices?.length ?? 0, worm: i === T.wormSlot && !!s.worm })) }; this.ownClock = !!s.hostClock && s.hostClock !== s.clock; this.arm(); }
   get slot() { return this.reveal ? this.lastSlot : this.me.q; }
   get offered() { return !this.reveal && wormOffered(this.race, this.me); }
@@ -45,7 +45,7 @@ export class RaceCtl {
   get points() { return Math.round((this.me.worm ? T.wormWin : inSecond(this.race, this.me) ? T.secondLookLift : worth(this.me)) * scale(this.race)); }
   get can() { const o = !this.reveal && !this.offered; return { call: o && canCall(this.race, this.me), clue: o && canClue(this.race, this.me), scout: o && canScout(this.race, this.me) }; }
   get single() { return oneTry(this.race, this.me); }
-  private arm() { const q = this.q; this.shown = q; this.clock = newClock(limit(q, this.s.learner, !!this.s.deck.big), this.s.clock, !!this.s.ready); this.tried = []; this.near = 0; this.spent = 0; const n = q.choices?.length ?? 0; this.perm = shuffle([...Array(n).keys()], rng(`${this.s.seed}|${q.id}`)); }
+  private arm() { const q = this.q; this.shown = q; this.clock = newClock(limit(q, this.s.learner, !!this.s.deck.big), this.s.clock, !!this.s.ready); this.example = this.me.ex; if (this.example) this.clock = stop(this.clock, 'example'); this.tried = []; this.near = 0; this.spent = 0; const n = q.choices?.length ?? 0; this.perm = shuffle([...Array(n).keys()], rng(`${this.s.seed}|${q.id}`)); }
   /** Farthest plain distance any other player had at this question. */
   lead() { return Math.max(0, ...this.runners.filter((r) => r.kind !== 'best').map((r) => this.runnerAt(r, this.me.q))); }
   runnerAt(r: Runner, q: number): number { if (r.dist) return r.dist(q); const d = r.run?.d ?? []; if (!d.length || q <= 0) return 0; return this.me.done ? d[d.length - 1] : d[Math.min(q, d.length) - 1]; }
@@ -53,9 +53,12 @@ export class RaceCtl {
   send(e: Omit<Ev, 'p' | 's' | 'q'> & { q?: number }): Player { const ev: Ev = { p: this.id, q: this.me.q, s: this.seq++, ...e }, was = this.me; this.me = step(this.race, was, ev); if (this.me !== was) { this.events.push(ev); this.onEvent?.(ev); } return was; }
   private finishIf(was: Player, v: Result['v'], say: string): Result {
     if (this.me.log.length > was.log.length || (inSecond(this.race, was) && this.me.done)) { this.lastSlot = was.q; this.times.push(this.spent); this.reveal = { v, say, reveal: true, gained: Math.round((this.me.dist - was.dist) * scale(this.race)), log: this.me.log[inSecond(this.race, was) ? was.second : this.me.log.length - 1] }; this.clock = stop(this.clock, 'feedback'); return this.reveal; }
-    this.clock = topUp(this.clock); return { v, say, reveal: false, gained: 0 };
+    this.clock = topUp(this.clock); if (this.me.ex && !was.ex) { this.openExample(); return { v, say, reveal: false, gained: 0, example: true }; } return { v, say, reveal: false, gained: 0 };
   }
-  private wrongSay(input: string) { return mistakeWhy(this.q, input) ?? (this.me.clues < T.maxClues && !this.single ? 'Not that one. Here\'s a clue.' : 'Not that one.'); }
+  /** A solved problem like this one. The clock waits. */
+  openExample() { this.example = true; this.hold('example', true); }
+  closeExample() { this.example = false; this.hold('example', false); }
+  private wrongSay(input: string) { return mistakeWhy(this.q, input) ?? (this.me.clues < T.maxClues && !this.single && !this.me.ex ? 'Not that one. Here\'s a clue.' : 'Not that one.'); }
   answer(input: string): Result {
     if (this.reveal || this.offered || this.me.done) return { v: 'again', say: '', reveal: false, gained: 0 };
     const q = this.q, free = this.extraSpelling ? 99 : DIFFICULTY[this.s.diff].nearMiss, j = checkAnswer(q, input, { nearLeft: free - this.near, isWord: this.isWord, tried: this.tried, deckAnswers: this.s.deck.questions.filter((x) => x.kind === 'text' && x.answer !== q.answer && !q.accept.includes(x.answer)).map((x) => x.answer) });

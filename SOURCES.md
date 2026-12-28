@@ -43,3 +43,11 @@ No teacher or student has checked them yet. If you find a mistake, please open a
 - The words and methods follow [OpenStax Prealgebra 2e, 4.1 Visualize Fractions](https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions). The answers are checked by exact math.
 
 **Percent changes** and **Derivatives** are worked out from the rules, so the check is the math itself.
+
+## The solved examples
+
+Every question has a solved example with other facts, opened after the third clue. All are in our own words, and none is copied. The game's code works out every number answer again, and checks that no example uses the same facts as its question or its twin (`tests/examples.test.ts`). Nothing is fetched while someone plays. The history, biology, economics and computer examples use the same pages as their lessons above. Outside facts that only the examples use, read on December 28, 2026:
+
+- Chromosome numbers for yeast (32), cats (38) and potatoes (48): [Wikipedia, List of organisms by chromosome count](https://en.wikipedia.org/wiki/List_of_organisms_by_chromosome_count)
+- Sea stars can grow a lost arm back: [NOAA, Are starfish really fish?](https://oceanservice.noaa.gov/facts/starfish.html)
+- Everyday stories, prices and made-up countries are ours.

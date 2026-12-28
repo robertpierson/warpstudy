@@ -1,7 +1,7 @@
 // Reads and checks any deck that came from outside. Nothing here trusts what it is given.
 import { evalNode, equalNodes, parse, POINTS, vars, type Node } from './expr.ts';
 import { checkChoice, feq, frac, fadd, fdiv, fmul, fsub, isFormula, readNumber, toFloat, wordKey, checkAnswer, type Frac } from './answers.ts';
-import type { Card, Check, Deck, Kind, QLevel, Question } from './types.ts';
+import type { Card, Check, Deck, Example, Kind, QLevel, Question } from './types.ts';
 
 /** A forgiving JSON reader: finds the object inside other words, allows curly quotes, trailing commas and a missing end. */
 export function readJson(text: string): { value: unknown; cut: boolean } | null {
@@ -38,6 +38,7 @@ export function readJson(text: string): { value: unknown; cut: boolean } | null 
   return null;
 }
 
+export const squash = (s: string) => s.normalize('NFKC').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—−]/g, '-').replace(/\s+/g, '').toLowerCase();
 const str = (v: unknown, max = 600): string => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '').replace(/<[^>]{0,200}>/g, '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max);
 const list = (v: unknown, n: number, max = 600) => (Array.isArray(v) ? v : typeof v === 'string' && v ? [v] : []).slice(0, n).map((x) => str(x, max)).filter(Boolean);
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -49,6 +50,11 @@ export function shapeQuestion(v: unknown, i: number): Question | null {
   const cl = list(o.clues, 3); while (cl.length < 3) cl.push(cl[cl.length - 1] ?? 'Look back at the example on that card.');
   const why = str(o.why) || 'That is what the notes say.', st = list(o.steps, 9);
   return { id: str(o.id, 40) || `q${i + 1}`, ...(str(o.twinOf, 40) ? { twinOf: str(o.twinOf, 40) } : {}), card: Math.floor(Number(o.card)) || 0, level: (LEVELS as string[]).includes(str(o.level)) ? (str(o.level) as QLevel) : 'medium', kind, ask, answer, accept: list(o.accept, 12, 300), ...(kind === 'choice' ? { choices: list(o.choices, 6, 240) } : {}), clues: cl as Question['clues'], steps: st.length ? st : [why], why, seconds: Number(o.seconds) || 0, mistakes: (Array.isArray(o.mistakes) ? o.mistakes : []).slice(0, 5).map((m) => ({ answer: str(obj(m).answer, 300), why: str(obj(m).why) })).filter((m) => m.answer && m.why), ...(check ? { check } : {}), source: str(o.source, 800) };
+}
+/** An example from outside: it needs a real note line, and code must be able to work out any number in its answer. */
+export function shapeExample(v: unknown, cards: number, notes?: string): Example | null {
+  const o = obj(v), c = obj(o.check), how = str(c.how), e: Example = { card: Math.floor(Number(o.card)), ask: str(o.ask), steps: list(o.steps, 6), answer: str(o.answer, 300), pic: str(o.pic, 120), source: str(o.source, 800), ...(['sum', 'equals', 'derivative', 'solves'].includes(how) && str(c.of) ? { check: { how, of: str(c.of, 200), ...(typeof c.from === 'number' ? { from: c.from } : {}) } as Check } : {}) };
+  const line = squash(e.source!); return !e.ask || !e.answer || e.steps.length < 2 || !(e.card! >= 0 && e.card! < cards) || (notes !== undefined && (line.length < 4 || !squash(notes).includes(line))) ? null : e;
 }
 export function shapeCard(v: unknown): Card | null {
   const o = obj(v), choices = [...new Set(list(o.choices, 4, 200))], right = str(o.right, 200), rule = str(o.rule); let r = right;
@@ -92,7 +98,6 @@ export function mathAgrees(q: Question): boolean {
   } catch { /* unreadable math can't be trusted */ }
   return false;
 }
-const squash = (s: string) => s.normalize('NFKC').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—−]/g, '-').replace(/\s+/g, '').toLowerCase();
 /** Does this text give the answer away as a whole word or number? */
 export function gives(text: string, q: Pick<Question, 'answer' | 'accept' | 'kind'>): boolean {
   if (q.kind === 'expression') return [q.answer, ...q.accept].some((a) => squash(text).includes(squash(a)) && squash(a).length > 2);
@@ -142,7 +147,8 @@ export function readDeck(text: string, notes?: string, inLink = false): Report {
   }
   for (const q of keep) if (q.twinOf && !keep.some((k) => k.id === q.twinOf)) delete q.twinOf;
   if (keep.filter((q) => !q.twinOf && q.level !== 'wormhole').length < 3) return { ...none('noquestions', r.cut), dropped, kept: keep.length };
+  const examples = (Array.isArray(o.examples) ? o.examples : []).slice(0, 24).map((x) => shapeExample({ ...obj(x), card: map.get(Number(obj(x).card)) ?? -1 }, good.length, ground)).filter((x): x is Example => !!x);
   const edge = (v: unknown, i: number): Question => { const q = shapeQuestion(v, 900 + i); if (q) { q.card = Math.min(good.length - 1, Math.max(0, q.card)); if (q.kind !== 'choice' || ((q.choices?.length ?? 0) >= 2 && q.choices!.some((_, k) => checkChoice(q, k)))) return q; } const c = good[0]; return { id: i ? 'after' : 'before', card: 0, level: 'easy', kind: 'choice', ask: `${c.example} ${c.ask}`, answer: c.right, accept: [], choices: c.choices, clues: ['', '', ''], steps: [c.why], why: c.why, seconds: 0, mistakes: [], source: '' }; };
-  const deck: Deck = { v: 1, title: str(o.title, 80) || 'My notes', lang: str(o.lang, 12) || 'en', level: str(o.level, 20) || 'middle', ...(notesText || notes ? { notesText: (notes?.trim() ? notes : notesText).slice(0, 20000) } : {}), before: edge(o.before, 0), after: edge(o.after, 1), lesson: { bigIdea: str(les.bigIdea), comparison: str(les.comparison), ...(list(les.worked, 8).length ? { worked: list(les.worked, 8) } : {}), cards: good }, questions: keep, ...(o.big === true ? { big: true } : {}) };
+  const deck: Deck = { v: 1, title: str(o.title, 80) || 'My notes', lang: str(o.lang, 12) || 'en', level: str(o.level, 20) || 'middle', ...(notesText || notes ? { notesText: (notes?.trim() ? notes : notesText).slice(0, 20000) } : {}), before: edge(o.before, 0), after: edge(o.after, 1), lesson: { bigIdea: str(les.bigIdea), comparison: str(les.comparison), ...(list(les.worked, 8).length ? { worked: list(les.worked, 8) } : {}), cards: good }, questions: keep, ...(examples.length ? { examples } : {}), ...(o.big === true ? { big: true } : {}) };
   return { deck, kept: keep.length, dropped, cut: r.cut };
 }

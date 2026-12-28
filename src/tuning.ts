@@ -3,10 +3,11 @@ export const LEVELS = [
   { name: 'Hyperspeed', points: 100 },
   { name: 'Full burn', points: 80 },
   { name: 'Cruise', points: 60 },
-  { name: 'Drift', points: 30 },
+  { name: 'Drift', points: 40 },
+  { name: 'Fresh start', points: 30 }, // right after the example
 ] as const;
 export const T = {
-  maxClues: 3,
+  maxClues: 3, shown: 20, // shown: the answer was shown
   callBonus: 20, callsPerRace: 3,
   cleanForReward: 2, fixedForScout: 2,
   wormSlot: 6, wormWin: 180, wormMiss: 30,

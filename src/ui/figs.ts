@@ -4,6 +4,7 @@ import { paintTo } from '../render/pixel.ts';
 import { C } from '../render/palette.ts';
 import { stage } from '../app.ts';
 import { h } from './dom.ts';
+import type { Pic } from '../example.ts';
 const W = 150, H = 44;
 /** k: 0 before the answer, then 0 to 1 while it fills in. say puts a word at x, y. Styles: l from the left, r from the right, d dark, g gold, m mint, b on a dark patch. */
 type Say = (x: number, y: number, t: string, style?: string) => void;
@@ -95,6 +96,19 @@ const FIGS: Record<string, Fig[]> = {
     (l, k, say) => { for (let i = 0; i < 14; i += 3) { l.rect(20 + i, 10, 2, 1, C.silver); l.rect(20 + i, 31, 2, 1, C.silver); } for (let j = 0; j < 21; j += 3) { l.rect(20, 10 + j, 1, 2, C.silver); l.rect(35, 10 + j, 1, 2, C.silver); } say(28, 39, 'no such book'); arrow(l, 44, 20, 56, 20, C.silver); if (k) { l.rect(64, 6, 78 * k, 24, C.violet); l.poly([[70, 30], [78, 30], [70, 35]], C.violet); say(103, 14, '"A great story'); say(103, 23, 'from 1962!"'); say(103, 39, 'sounds sure, is not true', 'g'); } else say(72, 20, '?', 'l'); },
   ],
 };
+/** The small picture beside a solved example. to(k, of): k steps of it are open. */
+export function picture(pic: Pic): { el: HTMLElement; to: (k: number, of: number) => void } {
+  const c = h('canvas', { class: 'pix' }), words = h('div'), el = h('div', { class: 'fig', 'aria-hidden': 'true' }, c, words), tall = pic.kind === 'chain' ? 20 : H, l = new Layer(W, tall); c.width = W; c.height = tall; el.style.aspectRatio = `${W}/${tall}`; const x = c.getContext('2d')!, img = x.createImageData(W, tall), R = pic.rows, top = Math.max(1, ...R.map((r) => r.n[0] ?? 1));
+  return { el, to: (k, of) => {
+    const open = Math.max(0, R.length - of + k), all = k >= of; words.replaceChildren(); l.clear(); const say: Say = (px, py, t, style = '') => words.append(h('span', { class: style, style: `left:${(px / W) * 100}%;top:${(py / tall) * 100}%` }, t));
+    if (pic.kind === 'ten') { const [n, more, left] = R[Math.max(0, open - 1)].n; eggs(l, n, more); loose(l, left, C.mint); }
+    else R.forEach((r, i) => { const on = i < open, last = all && i === R.length - 1;
+      if (pic.kind === 'chain') { const w = (150 - (R.length - 1) * 9) / R.length, at = i * (w + 9); if (on) bar(l, at, 1, w, 18, last ? C.sea : C.gold, last ? C.mint : C.butter, last ? C.teal : C.orange); else box(l, at, 1, w, 18, C.steel); if (i) arrow(l, at - 8, 10, at - 2, 10, C.silver); say(at + w / 2, 10, on ? r.t : '?', on ? 'd' : ''); return; }
+      if (!on) return; const hh = Math.min(11, Math.floor(44 / R.length) - 3), y = i * (hh + 3) + 1; say(54, y + hh / 2, pic.kind === 'parts' && !r.n[0] ? `?/${r.n[1]}` : r.t, last ? 'r m' : 'r');
+      if (pic.kind === 'bars') (last ? green : gold)(l, 58, y, Math.max(1, Math.round((r.n[0] / top) * 90)), hh); else { l.rect(58, y, 90, hh, C.dusk); (last ? green : gold)(l, 58, y, Math.round((r.n[0] / r.n[1]) * 90), hh); box(l, 58, y, 90, hh, C.silver); for (let j = 1; j < r.n[1]; j++) l.rect(58 + Math.round((90 / r.n[1]) * j), y, 1, hh, C.ink); } });
+    img.data.fill(0); paintTo(l, img); x.putImageData(img, 0, 0);
+  } };
+}
 export const figCount = (topic: string) => FIGS[topic]?.length ?? 0;
 export function figure(topic: string, i: number): { el: HTMLElement; done: () => void } | null {
   const draw = FIGS[topic]?.[i]; if (!draw) return null;

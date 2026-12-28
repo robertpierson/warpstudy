@@ -32,11 +32,11 @@ const openQ = (x: unknown) => { const a = arr(x), c = arr(a[13]); return { id: a
 const edge = (q: Question) => [q.ask, q.answer, q.choices ?? 0, q.why, q.card, q.source, q.kind, q.accept], openEdge = (x: unknown, id: string) => { const a = arr(x); return { id, ask: a[0], answer: a[1], ...(a[2] ? { choices: a[2] } : {}), why: a[3], card: a[4], source: a[5], kind: a[6], accept: a[7], clues: ['', '', ''], steps: [], seconds: 0, mistakes: [], level: 'easy' }; };
 function packDeck(d: Deck, used: string[] | null) {
   const qs = used ? d.questions.filter((q) => used.includes(q.id)) : d.questions, L = d.lesson;
-  return [d.title, d.lang, d.level, d.big ? 1 : 0, d.plain ? 1 : 0, used ? '' : d.notesText ?? '', edge(d.before), edge(d.after), L.bigIdea, L.comparison, used ? [] : (L.worked ?? []), L.cards.map((c) => [c.example, c.ask, c.choices, c.right, c.why, c.rule, c.name]), qs.map((q) => packQ(q, !!used)), used ? 1 : 0];
+  return [d.title, d.lang, d.level, d.big ? 1 : 0, d.plain ? 1 : 0, used ? '' : d.notesText ?? '', edge(d.before), edge(d.after), L.bigIdea, L.comparison, used ? [] : (L.worked ?? []), L.cards.map((c) => [c.example, c.ask, c.choices, c.right, c.why, c.rule, c.name]), qs.map((q) => packQ(q, !!used)), used ? 1 : 0, used ? 0 : d.examples ?? 0];
 }
 function openDeck(x: unknown): Deck | null {
   const a = arr(x), trimmed = a[13] === 1, notes = typeof a[5] === 'string' ? a[5] : '';
-  const raw = { v: 1, title: a[0], lang: a[1], level: a[2], big: a[3] === 1, ...(trimmed ? {} : { notesText: notes }), before: openEdge(a[6], 'before'), after: openEdge(a[7], 'after'), lesson: { bigIdea: a[8], comparison: a[9], worked: a[10], cards: arr(a[11]).map((c) => { const b = arr(c); return { example: b[0], ask: b[1], choices: b[2], right: b[3], why: b[4], rule: b[5], name: b[6] }; }) }, questions: arr(a[12]).map(openQ) };
+  const raw = { v: 1, title: a[0], lang: a[1], level: a[2], big: a[3] === 1, ...(trimmed ? {} : { notesText: notes }), before: openEdge(a[6], 'before'), after: openEdge(a[7], 'after'), lesson: { bigIdea: a[8], comparison: a[9], worked: a[10], cards: arr(a[11]).map((c) => { const b = arr(c); return { example: b[0], ask: b[1], choices: b[2], right: b[3], why: b[4], rule: b[5], name: b[6] }; }) }, questions: arr(a[12]).map(openQ), examples: arr(a[14]) };
   const d = readDeck(JSON.stringify(raw), undefined, true).deck; if (d) { if (a[4] === 1) d.plain = true; if (notes) d.notesText = notes; } return d;
 }
 const packRun = (r: Run) => [r.name, KINDS.map((k) => r.eq[k]), r.d, r.own ? 1 : 0, r.first ?? 0, r.fixed ?? 0], openRun = (x: unknown) => { const a = arr(x), e = arr(a[1]); return mendRun({ name: a[0], eq: Object.fromEntries(KINDS.map((k, i) => [k, e[i]])), d: a[2], own: a[3] === 1, first: a[4], fixed: a[5] }); };

@@ -13,6 +13,7 @@ export type Log = {
   score: number; base: number; clues: number; wrong: number; timeouts: number;
   called: boolean; callHit: boolean; tail: boolean; worm: boolean; clean: boolean; first: boolean;
   power: ('shield' | 'scout')[]; flagged: boolean; right: boolean; second?: boolean;
+  ex?: boolean;         // opened the example first
 };
 export type Player = {
   q: number;            // slot now being played
@@ -20,13 +21,14 @@ export type Player = {
   called: boolean; worm: boolean; wormAsked: boolean; power: ('shield' | 'scout')[];
   calls: number; shield: boolean; scout: boolean; clean: number; fixed: number; offer: boolean;
   dist: number; log: Log[]; flagUsed: boolean; done: boolean; second: number; seq: number;
+  ex: boolean;          // help ran out and the example was opened: one more try
 };
 export type Race = { slots: Slot[] };
 
 export const newPlayer = (): Player => ({
   q: 0, level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, worm: false, wormAsked: false, power: [],
   calls: T.callsPerRace, shield: false, scout: false, clean: 0, fixed: 0, offer: false,
-  dist: 0, log: [], flagUsed: false, done: false, second: -1, seq: 0,
+  dist: 0, log: [], flagUsed: false, done: false, second: -1, seq: 0, ex: false,
 });
 
 /** Shown distance: short races reach as far as long ones. */
@@ -37,7 +39,7 @@ export const wormOffered = (race: Race, p: Player) => !!race.slots[p.q]?.worm &&
 export const oneTry = (race: Race, p: Player) => p.worm || inSecond(race, p);
 export const canCall = (race: Race, p: Player) =>
   !p.done && !oneTry(race, p) && !wormOffered(race, p) && p.calls > 0 && !p.called && !p.clues && !p.wrong && !p.timeouts;
-export const canClue = (race: Race, p: Player) => !p.done && !oneTry(race, p) && !wormOffered(race, p) && p.clues < T.maxClues;
+export const canClue = (race: Race, p: Player) => !p.done && !oneTry(race, p) && !wormOffered(race, p) && !p.ex && p.clues < T.maxClues;
 export const canScout = (race: Race, p: Player) => canClue(race, p) && p.scout;
 export const worth = (p: Player) => LEVELS[p.level].points;
 
@@ -67,13 +69,13 @@ function finish(race: Race, p: Player, base: number, right: boolean, lead: numbe
   if (cleanRow >= T.cleanForReward) { cleanRow = 0; offer = !p.shield || !p.scout; }
   const log = [...p.log, {
     score, base, clues: p.clues, wrong: p.wrong, timeouts: p.timeouts, called: p.called, callHit, tail, worm: p.worm, clean,
-    first: right && !p.wrong && !p.timeouts && !p.clues, power: p.power, flagged: false, right,
+    first: right && !p.wrong && !p.timeouts && !p.clues, power: p.power, flagged: false, right, ...(p.ex ? { ex: true } : {}),
   }];
   const q = p.q + 1;
   const next: Player = {
     ...p, q, log, dist: p.dist + score, clean: cleanRow, offer, fixed,
     scout: p.scout || (fixedNow && fixed % T.fixedForScout === 0),
-    level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, worm: false, wormAsked: false, power: [],
+    level: 0, clues: 0, crossed: [], wrong: 0, timeouts: 0, called: false, worm: false, wormAsked: false, power: [], ex: false,
   };
   if (q === race.slots.length) {
     next.second = secondLook(next, q);
@@ -82,10 +84,11 @@ function finish(race: Race, p: Player, base: number, right: boolean, lead: numbe
   return next;
 }
 
-/** Down some levels with one more clue, or the worked answer when no help is left. */
+/** Down some levels with one more clue. When the clues run out the example opens, with every choice back for one more try. After that comes the worked answer. */
 function help(race: Race, p: Player, drop: number, lead?: number): Player {
   const left = race.slots[p.q].choices ? race.slots[p.q].choices - p.crossed.length : 9;
-  if (p.clues >= T.maxClues || left <= 1) return finish(race, p, LEVELS[3].points, false, lead);
+  if (p.ex) return finish(race, p, T.shown, false, lead);
+  if (p.clues >= T.maxClues || left <= 1) return { ...p, ex: true, level: 4, crossed: [] };
   return { ...p, clues: p.clues + 1, level: Math.min(3, p.level + drop) };
 }
 
@@ -112,7 +115,7 @@ export function step(race: Race, p: Player, e: Ev): Player {
     case 'timeout': {
       if (single) return p.timeouts ? finish(race, p, T.wormMiss, false, e.lead) : { ...p, timeouts: 1 };
       const t = { ...p, called: false, timeouts: p.timeouts + 1 };
-      if (p.shield && p.clues < T.maxClues) return help(race, { ...t, shield: false, power: [...p.power, 'shield'] }, 0, e.lead);
+      if (p.shield && !p.ex && p.clues < T.maxClues) return help(race, { ...t, shield: false, power: [...p.power, 'shield'] }, 0, e.lead);
       return help(race, t, 1, e.lead);
     }
     case 'wrong': {
@@ -120,7 +123,7 @@ export function step(race: Race, p: Player, e: Ev): Player {
       const n = race.slots[p.q].choices;
       if (n && (e.v === undefined || p.crossed.includes(e.v) || e.v < 0 || e.v >= n)) return p;
       const w = { ...p, called: false, wrong: p.wrong + 1, crossed: n ? [...p.crossed, e.v!] : p.crossed };
-      if (p.shield && p.clues < T.maxClues) return help(race, { ...w, shield: false, power: [...p.power, 'shield'] }, 0, e.lead);
+      if (p.shield && !p.ex && p.clues < T.maxClues) return help(race, { ...w, shield: false, power: [...p.power, 'shield'] }, 0, e.lead);
       return help(race, w, (n ? 2 : 1) + (p.called ? 1 : 0), e.lead);
     }
     default: return p;
