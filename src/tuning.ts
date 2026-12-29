@@ -33,6 +33,11 @@ export const LEARNERS: { id: Learner; name: string; questions: number }[] = [
   { id: 'high', name: 'High school', questions: 10 },
   { id: 'college', name: 'College', questions: 10 },
 ];
+/** School years, and the kind of question each one starts with. */
+export const GRADES: { id: string; name: string; learner: Learner; diff: Difficulty }[] = [
+  { id: 'k2', name: 'Kindergarten to grade 2', learner: 'early', diff: 'easy' }, { id: '35', name: 'Grades 3 to 5', learner: 'elementary', diff: 'medium' }, { id: '68', name: 'Grades 6 to 8', learner: 'middle', diff: 'medium' },
+  { id: '910', name: 'Grades 9 and 10', learner: 'high', diff: 'medium' }, { id: '1112', name: 'Grades 11 and 12', learner: 'high', diff: 'hard' }, { id: 'uni', name: 'College or adult', learner: 'college', diff: 'medium' },
+];
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export const DIFFICULTY: Record<Difficulty, { name: string; mix: [number, number, number]; coins: number; nearMiss: number }> = {
   easy: { name: 'Gentle', mix: [0.7, 0.3, 0], coins: 1, nearMiss: 2 },
@@ -59,12 +64,16 @@ export const zoneSaid = (d: number) => SAID[zoneIndex(d)];
 export const zoneName = (d: number) => ZONES[zoneIndex(d)].name;
 export const MONEY = {
   perDistance: 0.1, newBest: 10, fixedTwo: 10, maxPaidPerDay: 2,
-  price: { common: 120, rare: 250, epic: 600, cosmic: 1500 },
+  price: { common: 120, uncommon: 180, rare: 250, epic: 600, legendary: 1000, cosmic: 2000 },
   crate: 200, repeat: 80,
-  odds: { common: 0.6, rare: 0.28, epic: 0.1, cosmic: 0.02 },
+  odds: { common: 0.42, uncommon: 0.28, rare: 0.18, epic: 0.08, legendary: 0.03, cosmic: 0.01 },
+  /** How many of each the shop puts out every day. */
+  shelf: { common: 3, uncommon: 3, rare: 3, epic: 2, legendary: 1, cosmic: 1 },
 };
 export type Rarity = keyof typeof MONEY.price;
 export const XP = { race: 100, lesson: 50, fixed: 15, returned: 10, perSeason: 250, seasonLevels: 40, perPilot: 300 };
 /** For one "Still know it?" flight a day. The same for any score, so there is nothing to farm. */
 export const RECALL_PAY = { coins: 25, xp: 40 };
 export const REVIEW_DAYS = [1, 3, 7, 14];
+/** Every language the menus speak, by its own name. */
+export const LANGS: Record<string, string> = { en: 'English', es: 'Español', fr: 'Français', pt: 'Português', de: 'Deutsch', it: 'Italiano', vi: 'Tiếng Việt', tl: 'Filipino', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', zh: '中文', ja: '日本語', ko: '한국어' };

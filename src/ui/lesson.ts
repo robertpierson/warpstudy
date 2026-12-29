@@ -12,6 +12,7 @@ import { fx } from '../audio.ts';
 import { T } from '../i18n.ts';
 import { lobby } from './lobby.ts';
 import { menu } from './menu.ts';
+import { teach } from './copilot.ts';
 import type { Alike, Card, Question } from '../types.ts';
 
 const flash = (r: DOMRect) => { const k = stage.px.k; stage.spark(((r.left + r.right) / 2) / k, r.top / k, 26, [22, 12, 11, 17], 70, 60, 0.9, 2); };
@@ -40,6 +41,7 @@ export function lesson(trip: Trip) { talk.lang = trip.deck.lang;
   pages.push(() => h('div', { class: 'col' }, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('The big idea')), h('p', { class: 'ask' }, ...rich(L.bigIdea)), h('p', { class: 'say dim' }, ...rich(L.comparison)), nextBtn(), readBtn(L.bigIdea + ' ' + L.comparison)));
   L.cards.forEach((c, i) => pages.push(() => cardPage(c, i)));
   if (L.worked?.length) pages.push(() => { let k = 1; const list = h('ol', { class: 'say', style: 'margin:0;padding-left:1.4rem;display:grid;gap:.6rem' }), more = btn(T('Next step'), () => step(), 'main big'), step = () => { if (k > L.worked!.length) return next(); const li = h('li', { class: 'clue', style: 'display:list-item' }, ...rich(L.worked![k - 1])); list.append(li); if (k > 1) say(spoken(L.worked![k - 1])); k++; if (k > L.worked!.length) more.replaceChildren(T('Got it')); }; step(); return h('div', { class: 'col' }, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('One worked all the way')), list, more); });
+  pages.push(() => teach(deck, next));
   if (deck.alike) pages.push(() => twoAlike(deck.alike!, next));
   pages.push(() => { const got = lessonDone(trip.topic); fx('level'); setTimeout(() => flash(slot.getBoundingClientRect()), 60); return h('div', { class: 'col' }, h('h2', { style: 'font-size:1.8rem', tabindex: '-1' }, T('You\'re ready to fly.')), h('div', { class: 'col', style: 'gap:.5rem' }, L.cards.map((c) => h('div', { class: 'note' }, h('b', { class: 'gold' }, ...rich(c.name)), h('div', null, ...rich(c.rule))))), got > 0 && h('p', { class: 'mint' }, T('+{n} XP for a new lesson', { n: got })), btn(T('To the launch pad'), () => lobby(trip), 'main big')); });
   function cardPage(c: Card, i: number) {

@@ -32,6 +32,9 @@ vec3 paint(){
   else if(uPat==13){ vec2 g=abs(fract(vec2(x,z)*3.0*k)-0.5); m=step(0.43,max(g.x,g.y)); m2=m*step(0.8,fract(x*0.5+z*0.3-uTime*0.5)); }   // circuit
   else if(uPat==14){ m=step(0.93,fract(x*0.35-uTime*0.22+z*0.1)); m2=0.0; c=mix(c,uPatA,step(0.5,0.5+0.5*x)); } // shine
   else if(uPat==15){ float f=fract(x*0.55+abs(z)*0.35-uTime*0.12)*6.0; int i=int(f); return uCol[i==3||i==4||i==5?(i==3?0:i==4?1:2):i]; }  // shifting
+  else if(uPat==18){ vec2 g=vec2(x-0.1,z*1.25); float r=length(g),v=0.5+0.5*sin(atan(g.y,g.x)*2.0+log(r+0.12)*4.5+uTime*0.9),q=h1(g*13.0); if(q>0.9&&fract(q*31.0+uTime*0.35)>0.3) return vec3(1.0); return r<0.13?uCol[4]:v<0.34?uCol[0]:v<0.58?uCol[1]:v<0.84?uPatA:uPatB; }  // a turning galaxy
+  else if(uPat==19){ float f=fract(x*0.8+abs(z)*0.55+uTime*0.3),e=f+0.05*sin(z*30.0+uTime*3.0); return e<0.1?uCol[4]:e<0.26?uPatA:e<0.44?uCol[2]:e<0.62?uCol[1]:e<0.82?uCol[0]:uPatB; }  // sunrise rolling down the wings
+  else if(uPat==20){ vec2 g=vec2(x*8.0+uTime*0.9,z*8.0+sin(uTime+x*3.0)*0.4); float q=h1(g); vec2 f=fract(g)-0.5; if(q>0.72) return length(f)<0.3?uPatA:uPatB; }  // snow blowing past
   else if(uPat==16){ m=step(abs(z),0.075); }                                      // race line
   else if(uPat==17){ float a=atan(z,x*0.8); m=step(0.0,sin(a*8.0*k)); }           // sunburst
   return mix(mix(c,uPatA,m),uPatB,m2);

@@ -76,7 +76,7 @@ export function askWho(ctl: RaceCtl, runners: Runner[] = ctl.runners): Ask[] {
   }
   return out;
 }
-export type Trip = { guess?: number; fresh?: boolean; said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
+export type Trip = { guess?: number; /** no clock for this one */ calm?: boolean; fresh?: boolean; said?: { before?: string; after?: string }; topic: string; title: string; deck: Deck; before?: boolean; after?: boolean; quick: boolean; runs: Run[]; friends: boolean; again?: string[]; link?: string; host?: Resume['host']; from?: string; looked?: number; room?: string; live?: string; study?: import('./study.ts').Study };
 export type Settled = { coins: number; newBest: boolean; had: number | null; xp: number; level: { from: number; to: number }; brought: number; run: Run; suggest?: { diff: Difficulty; why: string }; pace?: { clock: ClockSetting; why: string } };
 const words = (n: number) => (n === 1 ? 'one' : String(n));
 export const bestKey = (t: Trip | { topic: string }, n: number) => `${t.topic}|${n}`;

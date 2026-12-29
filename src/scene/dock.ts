@@ -7,7 +7,7 @@ export class Dock {
   private base: Layer; pad: { x: number; y: number; size: number }; private lamps: { x: number; y: number }[] = []; private pilot: { x: number; y: number };
   constructor(public W: number, public H: number, public r: Rect) {
     const l = (this.base = new Layer(W, H)), wide = r.w > r.h * 1.1, X = (f: number) => Math.round(r.x + r.w * f), Y = (f: number) => Math.round(r.y + r.h * f);
-    const a = X(wide ? 0.42 : 0.08), b = X(wide ? 0.97 : 0.92), y = Y(wide ? 0.69 : 0.76), d = Math.round(r.h * 0.085), s = Math.round((b - a) * 0.07), w = b - a;
+    const a = X(wide ? 0.26 : 0.08), b = X(wide ? 0.68 : 0.92), y = Y(wide ? 0.63 : 0.76), d = Math.round(r.h * 0.085), s = Math.round((b - a) * 0.07), w = b - a;
     l.poly([[a + s, y], [b - s, y], [b, y + d], [a, y + d]], C.slate); l.rect(a + s, y, w - s * 2, 1, C.steel); // the top
     for (const f of [0.18, 0.82]) l.line(a + s + (w - s * 2) * f, y, a + w * f, y + d, C.dusk);
     l.rect(a, y + d, w, 5, C.indigo); l.rect(a, y + d, w, 1, C.lilac); l.poly([[a + 4, y + d + 5], [b - 4, y + d + 5], [b - w * 0.24, y + d + 13], [a + w * 0.24, y + d + 13]], C.deep); l.poly([[a + w * 0.4, y + d + 13], [a + w * 0.6, y + d + 13], [a + w * 0.55, y + d + 20], [a + w * 0.45, y + d + 20]], C.dusk);

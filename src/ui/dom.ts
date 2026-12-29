@@ -1,3 +1,4 @@
+import { S } from '../save.ts';
 import { parse, toMath, toWords, type M } from '../expr.ts';
 type Kid = Node | string | number | null | undefined | false | Kid[];
 type Props = Record<string, unknown> & { class?: string };
@@ -17,7 +18,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props | 
 export function add(el: Node, kids: Kid[]) { for (const k of kids) if (Array.isArray(k)) add(el, k); else if (k instanceof Node) el.appendChild(k); else if (k !== null && k !== undefined && k !== false) el.appendChild(document.createTextNode(String(k))); }
 /** Swap what is inside. */
 export const fill = (el: Element, ...kids: Kid[]) => { el.replaceChildren(); add(el, kids); };
-export const btn = (label: Kid, onclick: () => void, cls = '', props: Props = {}) => h('button', { type: 'button', class: `btn ${cls}`, onclick, ...props }, label);
+export const btn = (label: Kid, onclick: () => void, cls = '', props: Props = {}) => h('button', { type: 'button', class: `btn ${cls}`, onclick: () => onclick(), ...props }, label);
 const MML = 'http://www.w3.org/1998/Math/MathML';
 function mathEl([tag, kids]: M): Element { const e = document.createElementNS(MML, tag); for (const k of kids) e.append(typeof k === 'string' ? k : mathEl(k)); return e; }
 export function math(src: string): HTMLElement {
@@ -45,7 +46,7 @@ export function say(text: string) { liveEl ??= $('#live'); if (!liveEl) return; 
 export const reading = { on: false };
 export function readAloud(text: string, done?: () => void, lang = talk.lang) {
   const s = window.speechSynthesis; if (!s) { done?.(); return false; }
-  s.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.rate = 0.95; u.lang = lang; let over = false; const end = () => { if (!over) { over = true; reading.on = false; done?.(); } };
+  s.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.rate = { slow: 0.7, normal: 0.95, fast: 1.25 }[S.set.voice]; u.lang = lang; let over = false; const end = () => { if (!over) { over = true; reading.on = false; done?.(); } };
   u.onend = end; u.onerror = end; reading.on = true; s.speak(u); return true;
 }
 export const hush = () => { window.speechSynthesis?.cancel(); reading.on = false; };

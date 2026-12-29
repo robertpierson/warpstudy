@@ -14,11 +14,12 @@ import { aiHook } from './raceview.ts';
 import { pickRow } from './lobby.ts';
 import { extra, menu, openTopic, play } from './menu.ts';
 import { fx } from '../audio.ts';
+import { placePic } from './pics.ts';
 import { remembered } from './sky.ts';
 import type { Deck, Question } from '../types.ts';
 
 const draft = { text: '', level: '' as '' | Learner }, MAX = 60000;
-export const extraNotes: { photo?: (put: (t: string) => void) => HTMLElement; more?: (notes: () => string, level: () => string) => HTMLElement | null } = {};
+export const extraNotes: { scan?: () => void; files?: (f: File[]) => void; more?: (notes: () => string, level: () => string) => HTMLElement | null } = {};
 const top = (title: string, back: () => void = menu, label = T('Menu')) => h('div', { class: 'top' }, btn(label, back, 'ghost'), h('h1', null, title));
 const hash = (s: string) => { let a = 5381; for (const c of s) a = ((a * 33) ^ c.charCodeAt(0)) >>> 0; return a.toString(36); };
 export const isMine = (id: string) => id in S.decks;
@@ -30,26 +31,28 @@ export function addDeck(d: Deck, fromLink = false): string { const id = (fromLin
 const aiNow = (): AI | null => (S.ai && goodUrl(S.ai.url) && fit(S.ai.model) ? { ...S.ai } : null);
 
 export const addNotes = (t: string) => { draft.text = (draft.text.trim() ? draft.text.trimEnd() + '\n' : '') + t.slice(0, MAX); };
+/** Notes to a race in one step: names it, builds the lesson and questions, and picks it in the lobby. Says why when it can't. */
+export function raceFrom(text: string): string { const m = playNow(text); if (!m.deck) return m.say; const id = addDeck(m.deck); if (m.quick) S.set.quick = true; S.pick = id; keep(); draft.text = ''; fx('level'); menu(); toast(T('{t} is ready: {n} questions. Press Play.', { t: m.deck.title, n: m.deck.questions.filter((q) => !q.twinOf).length }), 5000); return ''; }
 export function notes() {
   const box = h('textarea', { rows: '11', maxlength: String(MAX), 'aria-label': T('My notes'), placeholder: T('Paste your notes here. Messy is fine.\n\nShort lines work best, like\nMitochondria: release energy from sugar'), oninput: () => count() }); box.value = draft.text;
   const found = h('p', { class: 'small', role: 'status' }), out = h('div'); let timer = 0;
   const look = () => { draft.text = box.value; const m = playNow(box.value); found.textContent = !box.value.trim() ? T('Nothing leaves this device unless you copy it.') : m.facts >= 3 ? T('I found {n} facts I can ask about.', { n: m.facts }) : m.say; found.className = m.facts >= 3 ? 'small mint' : 'small dim'; };
   const count = () => { clearTimeout(timer); timer = setTimeout(look, 350) as unknown as number; };
-  const put = (t: string) => { box.value = (box.value.trim() ? box.value.trimEnd() + '\n' : '') + t.slice(0, MAX); look(); box.focus(); };
-  const file = h('input', { type: 'file', accept: '.txt,.md,.markdown,.json,text/plain,text/markdown', class: 'sr', 'aria-label': T('Open a notes file'), onchange: async () => { const f = file.files?.[0]; file.value = ''; if (!f) return; if (f.size > 2e6) return toast(T('That file is too big. Paste the part you need.')); const t = await f.text(); if (/^\s*\{/.test(t)) { const r = readDeck(t); if (r.deck) return deckPage(addDeck(r.deck), r); } put(t); } });
+  const file = h('input', { type: 'file', multiple: true, accept: '.pdf,.docx,.pptx,.txt,.md,.markdown,.json,image/*,text/plain,text/markdown,application/pdf', class: 'sr', tabindex: '-1', 'aria-label': T('Open a notes file'), onchange: async () => { const f = [...file.files ?? []]; file.value = ''; if (f.length === 1 && f[0].size < 2e6 && !f[0].type.startsWith('image/')) { const t = await f[0].text(); if (/^\s*\{/.test(t)) { const r = readDeck(t); if (r.deck) return deckPage(addDeck(r.deck), r); } } extraNotes.files?.(f); } });
   const level = h('select', { 'aria-label': T('Who is it for?'), onchange: () => { draft.level = level.value as typeof draft.level; } }, h('option', { value: '' }, T('Let the AI suggest a level')), LEARNERS.map((l) => h('option', { value: l.id }, T(l.name)))); level.value = draft.level;
   const need = () => { look(); if (tidy(box.value).trim().length >= 40) return true; toast(T('Paste a few lines of notes first.')); box.focus(); return false; };
-  const now = () => { look(); const m = playNow(box.value); if (!m.deck) { fill(out, h('div', { class: 'panel row' }, img(crewPic(2, 3), 'pix', 42, 42), h('p', { class: 'grow' }, m.say), btn(T('See ready topics'), play, ''))); say(m.say); return; } fx('level'); const id = addDeck(m.deck); if (m.quick) S.set.quick = true; openTopic(id, m.deck.title, m.deck); };
+  const now = () => { look(); const no = raceFrom(box.value); if (no) { fill(out, h('div', { class: 'panel row' }, img(crewPic(2, 3), 'pix', 42, 42), h('p', { class: 'grow' }, no), btn(T('See ready topics'), play, ''))); say(no); } };
   const way = (cls: string, title: string, text: string, ...acts: (Node | null | false)[]) => h('section', { class: `panel col way ${cls}` }, h('h2', null, title), h('p', { class: 'grow' }, text), h('div', { class: 'row' }, acts));
-  const ai = aiNow(), el = h('main', { class: 'page notes' }, top(T('Use my notes')),
-    h('div', { class: 'panel col paper' }, box, h('div', { class: 'row' }, h('div', { class: 'grow' }, found), btn(T('Open a file'), () => file.click(), 'small ghost'), file, extraNotes.photo?.(put), btn(T('Clear'), () => { box.value = ''; look(); box.focus(); }, 'small ghost'))), out,
+  const ai = aiNow(), el = h('main', { class: 'page notes' }, top(T('Add notes')),
+    h('div', { class: 'grab' }, btn([img(placePic('scan'), 'pix', 65, 65), h('b', null, T('Scan with my camera')), h('span', null, T('Handwriting is fine'))], () => extraNotes.scan?.(), 'main'), btn([img(placePic('notes'), 'pix', 65, 65), h('b', null, T('Open a file')), h('span', null, T('PDF, Word, slides or photos'))], () => file.click(), ''), file),
+    h('div', { class: 'panel col paper' }, box, h('div', { class: 'row' }, h('div', { class: 'grow' }, found), btn(T('Clear'), () => { box.value = ''; look(); box.focus(); }, 'small ghost'))), out,
     h('div', { class: 'ways' },
       way('first', T('Play now'), T('No AI. I ask only what your notes say, in their own words.'), btn(T('Play now'), now, 'main big')),
       way('', T('Make a real lesson'), ai ? T('{m} writes a lesson and questions on your own computer. It takes a few minutes, and code checks every question.', { m: nice(ai.model) }) : T('An AI on your own computer can write the lesson and questions. Free, and your notes stay with you.'), ai ? btn(T('Make my lesson'), () => { if (need()) making(ai, tidy(box.value), draft.level); }, 'big') : btn(T('Connect my AI'), connect, 'big')),
       way('', T('Use any AI chat'), T('Copy a request, paste it in the AI chat you already use, then bring the reply back.'), btn(T('Copy and paste'), () => { draft.text = box.value; paste(); }, 'big'))),
     extraNotes.more?.(() => tidy(box.value), () => draft.level),
     h('label', { class: 'panel row' }, h('span', null, T('Who is the AI lesson for?')), level));
-  look(); show('notes', el, { scene: 'dock', tune: 'dock', title: T('Use my notes') });
+  look(); show('notes', el, { scene: 'dock', tune: 'dock', title: T('Add notes') });
 }
 /** After any AI wrote a deck: keep it, or say plainly why not. */
 export function finish(r: Report, notes: string) {

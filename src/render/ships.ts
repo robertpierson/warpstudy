@@ -1,9 +1,10 @@
 import { body, engine, mirror, plate, type Tri, type V3 } from './shape.ts';
 import { FLEET } from './fleet.ts';
-export type Ship = { id: string; name: string; rarity: 'common' | 'rare' | 'epic' | 'cosmic'; say: string; tris: () => Tri[]; hoop?: () => Tri[]; jets: V3[]; idle?: 'flap' | 'pulse' | 'wobble' | 'tick' };
+import type { Rarity } from '../tuning.ts';
+export type Ship = { id: string; name: string; rarity: Rarity; say: string; tris: () => Tri[]; hoop?: () => Tri[]; jets: V3[]; idle?: 'flap' | 'pulse' | 'wobble' | 'tick' };
 export const SHIPS: Ship[] = [
   {
-    id: 'swift', name: 'Swiftwing', rarity: 'common', say: 'Swept wings and twin engines.', jets: [[-0.86, 0, 0.17], [-0.86, 0, -0.17]],
+    id: 'swift', name: 'XR-7 Swiftwing', rarity: 'common', say: 'Swept wings and twin engines.', jets: [[-0.86, 0, 0.17], [-0.86, 0, -0.17]],
     tris: () => [
       ...body([[-0.62, 0.1, 0.12], [-0.3, 0.16, 0.19], [0.2, 0.15, 0.16], [0.62, 0.09, 0.1, -0.01], [1.12, 0.012, 0.016, -0.03]], 8, (a, i) => (a > 0.3 && a < 0.7 ? 5 : i >= 2 && (a < 0.13 || a > 0.87) ? 2 : i >= 3 ? 1 : 0)),
       ...body([[0.0, 0.02, 0.03, 0.13], [0.16, 0.08, 0.07, 0.13], [0.42, 0.07, 0.06, 0.1], [0.66, 0.012, 0.02, 0.07]], 6, () => 4),
@@ -16,7 +17,7 @@ export const SHIPS: Ship[] = [
     ],
   },
   {
-    id: 'manta', name: 'Manta', rarity: 'rare', say: 'A calm ray with slow wide wings.', jets: [[-0.72, 0, 0.13], [-0.72, 0, -0.13]], idle: 'flap',
+    id: 'manta', name: 'Night Manta', rarity: 'rare', say: 'A calm ray with slow wide wings.', jets: [[-0.72, 0, 0.13], [-0.72, 0, -0.13]], idle: 'flap',
     tris: () => [
       ...body([[-0.6, 0.05, 0.1], [-0.2, 0.13, 0.26], [0.3, 0.13, 0.26], [0.62, 0.05, 0.17]], 8, (a) => (a > 0.3 && a < 0.7 ? 3 : 0)),
       ...mirror([

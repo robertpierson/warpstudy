@@ -1,7 +1,7 @@
 import { img, shipPic, show, stage } from '../app.ts';
 import { btn, fill, h, say, toast } from './dom.ts';
 import { T } from '../i18n.ts';
-import { S, keep } from '../save.ts';
+import { S, keep, type Equip } from '../save.ts';
 import { DIFFICULTY, LEARNERS, type Difficulty, type Learner } from '../tuning.ts';
 import { RaceCtl, pickQuestions, twinOf, type Runner, type Setup } from '../racectl.ts';
 import { bestKey, raceMinutes, wants, type Trip } from '../learn.ts';
@@ -23,7 +23,7 @@ export function pickRow<A extends string>(label: string, list: [A, string][], ge
   const bs = list.map(([v, t]) => btn(t, () => { set(v); keep(); draw(); }, 'small')); draw();
   return h('div', { class: 'col', style: 'gap:.25rem' }, h('h2', { class: 'h3' }, label), h('div', { class: 'row', role: 'group', 'aria-label': label }, bs), note && small);
 }
-export const extraLobby: { friends?: (trip: Trip) => HTMLElement | null } = {};
+export const extraLobby: { friends?: (trip: Trip) => HTMLElement | null; crew?: () => { name: string; eq: Equip }[]; redraw?: () => void } = {};
 const optedOut = (id: string) => S.retired.filter((r) => r.startsWith(id + '/')).map((r) => r.slice(id.length + 1));
 const opt = (label: string, list: [string, string][], now: string, set: (v: string) => void, cls = '') => { const s = h('select', { onchange: () => { set(s.value); keep(); } }, list.map(([v, t]) => h('option', { value: v, selected: v === now }, t))) as HTMLSelectElement; return h('label', { class: `opt ${cls}` }, h('span', null, label), s); };
 /** Everything you choose before a race, in one block, and the way to start it. The menu and the launch pad both use it. */
@@ -38,7 +38,7 @@ export function prep(trip: Trip) {
     said.textContent = [trip.quick ? T('Quick flight') : T('Full race'), T(DIFFICULTY[chosen.diff].name), T(LEARNERS.find((l) => l.id === S.set.learner)!.name)].join(', ');
     best.textContent = b ? T('Your best here: {d}, {z}.', { d: shownBest(b.dist, n), z: T(zoneSaid(shownBest(b.dist, n))) }) : T('No best yet. Fly once to set it.');
   };
-  const start = () => { const p = pick(); let order = p.order, worm = p.worm; if (hosted?.order) { const by = (id: string) => deck.questions.find((q) => q.id === id); order = hosted.order.map(by).filter((q): q is Question => !!q); worm = hosted.worm ? by(hosted.worm) : undefined; } fly(trip, { topic: trip.topic, deck, diff: chosen.diff, learner: hosted?.learner ?? S.set.learner, quick: trip.quick, clock: S.set.clock, hostClock: hosted?.clock, ready: S.set.ready, seed, order, worm, friends: trip.friends, note: p.note }); };
+  const start = () => { const p = pick(); let order = p.order, worm = p.worm; if (hosted?.order) { const by = (id: string) => deck.questions.find((q) => q.id === id); order = hosted.order.map(by).filter((q): q is Question => !!q); worm = hosted.worm ? by(hosted.worm) : undefined; } fly(trip, { topic: trip.topic, deck, diff: chosen.diff, learner: hosted?.learner ?? S.set.learner, quick: trip.quick, clock: trip.calm ? 'off' : S.set.clock, hostClock: hosted?.clock, ready: S.set.ready, seed, order, worm, friends: trip.friends, note: p.note }); };
   const opts = h('div', { class: 'opts' },
     !hosted && opt(T('How long'), [['q', T('Quick flight')], ['f', T('Full race')]], trip.quick ? 'q' : 'f', (v) => { trip.quick = S.set.quick = v === 'q'; refresh(); }),
     !hosted && opt(T('Difficulty'), (Object.keys(DIFFICULTY) as Difficulty[]).map((d) => [d, T(DIFFICULTY[d].name)]), chosen.diff, (v) => { chosen.diff = S.set.diff = v as Difficulty; refresh(); }),
@@ -46,16 +46,8 @@ export function prep(trip: Trip) {
     opt(T('Clock'), CLOCKS.map(([v, t]) => [v, T(t)]), S.set.clock, (v) => { S.set.clock = v as ClockSetting; }), called);
   refresh(); return { opts, said, info, best, start };
 }
-export function lobby(trip: Trip) {
-  const { opts, info, best, start } = prep(trip), hosted = trip.host;
-  const el = h('main', { class: 'page', style: 'max-width:760px' }, h('div', { class: 'top' }, btn(T('Menu'), menu, 'ghost'), h('h1', null, trip.title)),
-    h('div', { class: 'panel col' }, h('div', { class: 'row' }, img(shipPic(S.eq, 96, 56, false, true), 'pix', 144, 84), h('div', { class: 'grow' }, best, info)),
-      hosted && h('p', null, trip.from || trip.runs.length ? T('Same questions as your friend: {d}.', { d: T(DIFFICULTY[hosted.diff].name) }) : T('Everyone gets the same questions: {d}.', { d: T(DIFFICULTY[hosted.diff].name) })), opts,
-      h('div', { class: 'row' }, btn(T('Launch'), start, 'main big grow'), btn(S.lessons.includes(trip.topic) ? T('See the lesson again') : T('See the lesson'), () => lesson(trip), 'ghost'))),
-    trip.runs.length > 0 && h('div', { class: 'panel col', style: 'gap:.4rem' }, h('h2', null, T('Flying against')), trip.runs.map((r) => h('div', { class: 'row' }, img(shipPic(r.eq, 66, 38), 'pix', 66, 38), h('b', null, r.name), h('span', { class: 'tag' }, T('recorded')), r.own && h('span', { class: 'tag' }, T('own clock'))))),
-    extraLobby.friends?.(trip));
-  show('lobby', el, { scene: 'dock', tune: 'dock', title: trip.title }); say(`${info.textContent} ${best.textContent}`);
-}
+/** The lobby with this race loaded and its choices beside it. */
+export const lobby = (trip: Trip) => menu(trip);
 export const shownBest = (plain: number, n: number) => Math.round(plain * Math.max(1, 10 / n));
 export function runnersFor(trip: Trip, n: number): Runner[] {
   const out: Runner[] = trip.runs.filter((r) => r.d.length === n || r.d.length === n + 1).slice(0, 6).map((r, i) => ({ id: 'r' + i, name: r.name, kind: 'recorded', eq: r.eq, run: r }));

@@ -4,7 +4,7 @@ import { Layer } from './layer.ts';
 import { QUAD_VERT, SCENE_FRAG, SHIP_FRAG, SHIP_VERT } from './shaders.ts';
 import { shipById, type Ship } from './ships.ts';
 import type { Tri } from './shape.ts';
-import { skinById } from './skins.ts';
+import { skinById, type Skin } from './skins.ts';
 import { ZONE_ART, type ZoneArt } from './zones.ts';
 
 const rgb = (i: number) => new THREE.Vector3(...RGB[i].map((v) => v / 255) as [number, number, number]);
@@ -20,14 +20,15 @@ export function geometry(tris: Tri[]): THREE.BufferGeometry {
   return g;
 }
 const geo = (id: string, make: () => Tri[]) => { let g = geos.get(id); if (!g) geos.set(id, (g = geometry(make()))); return g; };
+const skinOf = (s: string | Skin) => (typeof s === 'string' ? skinById(s) : s);
 const STEP = (3 * Math.PI) / 180, snap = (a: number) => Math.round(a / STEP) * STEP;
 
 export type Pose = { x: number; y: number; size: number; roll?: number; yaw?: number; pitch?: number; z?: number };
 export class ShipView {
   group = new THREE.Group(); mat: THREE.ShaderMaterial; ship: Ship; hoop?: THREE.Mesh; jets: { x: number; y: number }[] = [];
   private last = -1; pose: Pose = { x: 0, y: 0, size: 40 }; shown = true;
-  constructor(shipId: string, public skinId: string, ghost = false, free = false) {
-    this.ship = shipById(shipId); const k = skinById(skinId);
+  constructor(ship: string | Ship, public skinId: string | Skin, ghost = false, free = false) {
+    this.ship = typeof ship === 'string' ? shipById(ship) : ship; const k = skinOf(skinId);
     this.mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHIP_VERT, fragmentShader: SHIP_FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending, uniforms: {
       uCol: { value: k.cols.map(rgb) }, uPatA: { value: rgb(k.a ?? 17) }, uPatB: { value: rgb(k.b ?? 17) }, uPat: { value: k.pat ?? 0 }, uPatK: { value: k.k ?? 1 },
       uTime: { value: 0 }, uSweep: { value: -9 }, uGhost: { value: ghost ? 1 : 0 }, uGlow: { value: 0 }, uBlink: { value: 0 }, uFlap: { value: 0 }, uWide: { value: 1 }, uPulse: { value: 0 } } });
@@ -120,7 +121,8 @@ export class Pixel {
     g.setRenderTarget(out); g.render(this.flat, this.cam); g.setRenderTarget(null);
   }
   /** A small picture of a ship with a clear background, for buttons, the map bar and the shop. */
-  snapshot(shipId: string, skinId: string, w: number, h: number, pose: Partial<Pose> = {}, paint?: (l: Layer, v: ShipView) => void, ghost = false): string {
+  snapshot(...a: Parameters<Pixel['snap']>): string { return this.snap(...a).toDataURL(); }
+  snap(shipId: string | Ship, skinId: string | Skin, w: number, h: number, pose: Partial<Pose> = {}, paint?: (l: Layer, v: ShipView) => void, ghost = false): HTMLCanvasElement {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!, img = x.createImageData(w, h);
     const back = new Layer(w, h), v = new ShipView(shipId, skinId, ghost, true); v.pose = { x: w / 2, y: h / 2, size: w * 0.8, ...pose }; v.update(1, h, true); paint?.(back, v);
     if (this.gl) {
@@ -129,8 +131,8 @@ export class Pixel {
       const buf = new Uint8Array(w * h * 4); this.gl.readRenderTargetPixels(out, 0, 0, w, h, buf);
       for (let y = 0; y < h; y++) img.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
       rt.dispose(); out.dispose(); tb.dispose(); tf.dispose();
-    } else { const col = skinById(skinId).cols; back.poly([[w * 0.9, h / 2], [w * 0.2, h * 0.2], [w * 0.35, h / 2], [w * 0.2, h * 0.8]], col[0]); paintTo(back, img); }
-    v.dispose(); x.putImageData(img, 0, 0); return c.toDataURL();
+    } else { const col = skinOf(skinId).cols; back.poly([[w * 0.9, h / 2], [w * 0.2, h * 0.2], [w * 0.35, h / 2], [w * 0.2, h * 0.8]], col[0]); paintTo(back, img); }
+    v.dispose(); x.putImageData(img, 0, 0); return c;
   }
   /** Without WebGL: a plain gradient sky, stars, and little arrow ships. */
   private flat2d(t: number) {
@@ -138,7 +140,7 @@ export class Pixel {
     for (let y = 0; y < H; y++) l.rect(0, y, W, 1, sky[Math.floor((y / H) * 2.99)]);
     for (let i = 0; i < 70; i++) l.px((((i * 97.3 - (this.still ? 0 : t * 4)) % W) + W) % W, (i * 53.7) % H, 17);
     for (let i = 0; i < l.d.length; i++) if (this.back.d[i] < 32) l.d[i] = this.back.d[i];
-    for (const v of this.views) if (v.shown) { const { x, y, size: s } = v.pose, c = skinById(v.skinId).cols; l.poly([[x + s * 0.5, y], [x - s * 0.4, y - s * 0.3], [x - s * 0.2, y], [x - s * 0.4, y + s * 0.3]], c[0]); l.poly([[x + s * 0.4, y], [x - s * 0.2, y - s * 0.06], [x - s * 0.2, y + s * 0.06]], c[2]); }
+    for (const v of this.views) if (v.shown) { const { x, y, size: s } = v.pose, c = skinOf(v.skinId).cols; l.poly([[x + s * 0.5, y], [x - s * 0.4, y - s * 0.3], [x - s * 0.2, y], [x - s * 0.4, y + s * 0.3]], c[0]); l.poly([[x + s * 0.4, y], [x - s * 0.2, y - s * 0.06], [x - s * 0.2, y + s * 0.06]], c[2]); }
     for (let i = 0; i < l.d.length; i++) if (this.front.d[i] < 32) l.d[i] = this.front.d[i];
     const img = this.ctx.createImageData(W, H); paintTo(l, img); this.ctx.putImageData(img, 0, 0);
   }

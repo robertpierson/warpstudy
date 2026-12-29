@@ -1,6 +1,6 @@
 // Friends: a race travels inside a link. Runs come back as short codes. No server, no accounts, no waiting.
 import { crewPic, img, shipPic, show } from '../app.ts';
-import { btn, fill, h, say, toast } from './dom.ts';
+import { add, btn, fill, h, say, toast } from './dom.ts';
 import { T } from '../i18n.ts';
 import { S, keep, type PastRace, type Run } from '../save.ts';
 import { DISCORD, fileFor, linkFor, pack, readRun, runCode, unpack, type Shared } from '../link.ts';
@@ -12,13 +12,13 @@ import { extraResults } from './results.ts';
 import { lobby, shownBest } from './lobby.ts';
 import { lesson } from './lesson.ts';
 import { addDeck } from './notes.ts';
-import { download } from './settings.ts';
+import { download, extraSettings, settings } from './settings.ts';
 import { fx } from '../audio.ts';
 const ready = (id: string) => topicById(id)?.deck, top = (t: string, back = menu, l = T('Menu')) => h('div', { class: 'top' }, btn(l, back, 'ghost'), h('h1', null, t));
 const sharedOf = (r: PastRace): Shared => ({ room: r.id, topic: r.topic, title: r.title, deck: r.deck ?? S.decks[r.topic], diff: r.diff, learner: r.learner, clock: r.clock, quick: r.quick, seed: r.seed, order: r.order, worm: r.worm, runs: [...r.runs.slice(0, r.mine), ...r.runs.slice(r.mine + 1), ...r.runs.slice(r.mine, r.mine + 1)], looked: r.looked, from: S.name || undefined, live: r.live });
 export async function copyText(b: HTMLButtonElement, text: string, box?: HTMLTextAreaElement | HTMLInputElement) { const was = b.textContent!; try { await navigator.clipboard.writeText(text); } catch { box?.select(); document.execCommand('copy'); } b.textContent = T('Copied'); say(T('Copied')); fx('coin'); setTimeout(() => { b.textContent = was; }, 1800); }
 /** The link, then a smaller link, then a file: always one that works. */
-export const extraFriends: { live?: (again: () => void) => HTMLElement } = {};
+export const extraFriends: { live?: (again: () => void, trip?: Trip) => HTMLElement } = {};
 export function sender(r: PastRace): HTMLElement {
   const el = h('div', { class: 'col' }), draw = async () => {
     try {
@@ -43,13 +43,22 @@ function passOn(r: PastRace) {
   const go = () => { S.name = name.value.trim().slice(0, 16) || T('Next pilot'); keep(); const t = tripOf(s, r.topic); t.runs = r.runs.slice(-6); t.from = undefined; lesson(t); };
   show('pass', h('main', { class: 'page', style: 'max-width:680px' }, top(T('Pass it on')), h('div', { class: 'panel col' }, h('p', { class: 'qtext' }, T('Hand the device over. Who\'s flying next?')), name, h('p', { class: 'small dim' }, T('Don\'t use your real name. They get the same questions and race every ship so far.')), h('div', { class: 'row' }, btn(T('Start their lesson'), go, 'main big')))), { scene: 'dock', tune: 'dock', focus: 'input', title: T('Pass it on') });
 }
-export function friends() {
-  const box = h('textarea', { rows: '3', 'aria-label': T('Paste a race or a run code'), placeholder: T('Paste a link, a run code or a race file. Extra words are fine.') }), out = h('p', { role: 'status', class: 'gold' }), file = h('input', { type: 'file', accept: '.txt,text/plain', class: 'sr', 'aria-label': T('Open a race file'), onchange: async () => { const f = file.files?.[0]; file.value = ''; if (f && f.size < 6e5) { box.value = await f.text(); open(); } else if (f) out.textContent = T('That is too big to be a race.'); } });
-  const open = async () => { const v = box.value; if (/F1[0-9a-z]{7}/.test(v) && !/R1[0-9a-z]{7}/.test(v)) { const r = takeCode(v); if (typeof r === 'string') { out.textContent = r; return; } toast(T('{n} joined the race.', { n: r.runs.at(-1)!.name })); return friends(); } const r = await unpack(v, ready); if (!r.ok) { out.textContent = T(r.say); return; } invited(r.race); };
-  show('friends', h('main', { class: 'page' }, top(T('Friends')), h('div', { class: 'two' },
-    h('section', { class: 'panel col' }, h('h2', null, T('Paste a race')), box, h('div', { class: 'row' }, btn(T('Open it'), open, 'main'), btn(T('Open a file'), () => file.click(), 'ghost'), file), out),
-    h('section', { class: 'panel col' }, h('h2', null, T('Challenge someone')), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, img(crewPic(7, 3), 'pix', 42, 42), h('p', null, T('Fly a topic first. Then send the link. Your friend gets the lesson, the same questions, and your ship to chase.'))), h('div', { class: 'row' }, TOPICS.map((t) => btn(t.deck.title, () => lobby(tripFor(t.id, t.deck.title, t.deck)), 'small'))), extraFriends.live?.(friends))),
-    S.past.length > 0 && h('h2', { class: 'onsky' }, T('Your last races')), S.past.map((r, i) => h('details', { class: 'panel', open: i === 0 }, h('summary', null, h('span', { class: 'grow' }, r.title), h('span', { class: 'small dim' }, T(DIFFICULTY[r.diff].name) + ', ' + new Date(r.when).toLocaleDateString()), h('span', { class: 'tag' }, r.runs.length === 1 ? T('1 ship') : T('{n} ships', { n: r.runs.length }))), h('div', { class: 'col' }, board(r), sender(r), h('div', { class: 'row' }, btn(T('Pass it on'), () => passOn(r), 'small')))))), { scene: 'dock', tune: 'dock', title: T('Friends') });
+/** A place to drop a link, a run code or a race file. */
+function pasteBox(): HTMLElement {
+  const box = h('textarea', { rows: '2', 'aria-label': T('Paste a race or a run code'), placeholder: T('Paste a link, a run code or a race file. Extra words are fine.') }), out = h('p', { role: 'status', class: 'gold' }), file = h('input', { type: 'file', accept: '.txt,text/plain', class: 'sr', 'aria-label': T('Open a race file'), onchange: async () => { const f = file.files?.[0]; file.value = ''; if (f && f.size < 6e5) { box.value = await f.text(); void open(); } else if (f) out.textContent = T('That is too big to be a race.'); } });
+  const open = async () => { const v = box.value; if (/F1[0-9a-z]{7}/.test(v) && !/R1[0-9a-z]{7}/.test(v)) { const r = takeCode(v); if (typeof r === 'string') { out.textContent = r; return; } toast(T('{n} joined the race.', { n: r.runs.at(-1)!.name })); return friends(); } const r = await unpack(v, ready); if (!r.ok) { out.textContent = T(r.say); return; } close(); invited(r.race); };
+  return h('section', { class: 'col' }, h('h2', null, T('Got a link or a code?')), box, h('div', { class: 'row' }, btn(T('Open it'), open), btn(T('Open a file'), () => file.click(), 'ghost'), file), out);
+}
+const pastRaces = () => [h('h2', null, T('Your last races')), ...(S.past.length ? [] : [h('p', { class: 'dim' }, T('None yet. Press Invite in the lobby to race someone.'))]), ...S.past.map((r, i) => h('details', { open: i === 0 }, h('summary', null, h('span', { class: 'grow' }, r.title), h('span', { class: 'small dim' }, T(DIFFICULTY[r.diff].name) + ', ' + new Date(r.when).toLocaleDateString(S.set.lang)), h('span', { class: 'tag' }, r.runs.length === 1 ? T('1 ship') : T('{n} ships', { n: r.runs.length }))), h('div', { class: 'col' }, board(r), sender(r), h('div', { class: 'row' }, btn(T('Pass it on'), () => passOn(r), 'small')))))];
+/** Friends live in Settings. The lobby's Invite buttons are the quick way in. */
+export const friends = () => settings('friends');
+const close = () => document.querySelector<HTMLDialogElement>('dialog.invite')?.remove();
+/** The window behind Invite: fly together now, send a race for later, or hand the device over. */
+export function party(trip: Trip | null) {
+  close(); const past = trip && S.past.find((r) => r.topic === trip.topic), again = () => party(trip), box = h('dialog', { class: 'invite', 'aria-label': T('Invite a friend'), onclose: () => box.remove() });
+  add(box, [h('div', { class: 'col' }, h('div', { class: 'row' }, h('h1', { class: 'grow h2' }, T('Invite a friend')), btn(T('Close'), () => box.close(), 'small ghost')),
+    trip ? [h('section', { class: 'col' }, extraFriends.live?.(again, trip)), h('section', { class: 'col' }, h('h2', null, T('Race any time')), past ? [h('p', null, T('They get the lesson, the same questions, and your ship to chase.')), sender(past)] : h('p', null, T('Fly {t} once. Then you get a link with your ship in it to chase.', { t: trip.title }))), past && h('section', { class: 'col' }, h('h2', null, T('Same device')), h('div', { class: 'row' }, btn(T('Pass it on'), () => { box.close(); passOn(past); })))] : h('p', { class: 'qtext' }, T('Add your notes first, then invite friends to race on them.')), pasteBox())]);
+  document.body.append(box); box.showModal(); addEventListener('popstate', close, { once: true });
 }
 /** What a friend sees first: who sent it, what it is, and one button into the lesson. */
 export function invited(s: Shared) {
@@ -61,7 +70,7 @@ export function invited(s: Shared) {
 }
 export async function openLink(code: string) { const r = await unpack(code, ready); if (r.ok) return invited(r.race); show('badlink', h('main', { class: 'page', style: 'max-width:680px' }, top(T('That link didn\'t open')), h('div', { class: 'panel col' }, h('p', { class: 'qtext' }, T(r.say)), h('div', { class: 'row' }, btn(T('Pick a topic instead'), () => extra.play?.(), 'main'), btn(T('Paste a race'), friends)))), { scene: 'dock', title: T(r.say) }); }
 export function plugFriends() {
-  extra.friends = friends;
+  extraSettings.friends = () => [pasteBox(), ...pastRaces()]; extra.party = party;
   extraResults.share = (_, trip, out) => {
     const el = h('div', { class: 'col' }), draw = () => { const r = S.past.find((x) => x.id === trip.room); if (!r) return; const code = runCode(r.id, r.runs[r.mine] ?? out.run), box = h('input', { type: 'text', readonly: true, 'aria-label': T('Your run code') }); box.value = code; const cb = btn(T('Copy my run'), () => copyText(cb, code, box), 'main');
       const got = h('input', { type: 'text', 'aria-label': T('A friend\'s run code'), placeholder: 'F1...', autocomplete: 'off', spellcheck: 'false' }), msg = h('p', { role: 'status', class: 'gold small' }), add = () => { const x = takeCode(got.value); if (typeof x === 'string') { msg.textContent = x; return; } if (x.id === r.id) { draw(); extraResults.redraw?.(); say(T('{n} joined the race.', { n: x.runs.at(-1)!.name })); } else { toast(T('Added to {t}.', { t: x.title })); got.value = ''; } };

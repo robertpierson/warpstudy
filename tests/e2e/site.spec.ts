@@ -6,7 +6,7 @@ test('four right answers on the front page reach the edge, and Play opens the ga
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await page.goto('./');
   for (const id of ['percent', 'photo', 'ww1', 'llm']) { await expect(page.locator('.try .ask')).toHaveText(before(id).ask); await page.locator('.choices .btn').getByText(before(id).answer, { exact: true }).click(); await expect(page.locator('.try .why')).toContainText(before(id).why); await page.locator('.try .main').click(); }
   await expect(page.locator('.try h2')).toHaveText('The edge of the universe.'); expect(await page.evaluate(() => localStorage.length)).toBe(0);
-  await page.getByRole('link', { name: 'Play the real thing' }).click(); await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible(); expect(errs).toEqual([]);
+  await page.getByRole('link', { name: 'Play the real thing' }).click(); await expect(page.getByRole('button', { name: 'Skip setup' })).toBeVisible(); expect(errs).toEqual([]);
 });
 test('a wrong answer on the front page gives its reason and another go', async ({ page }) => {
   await page.goto('./'); const q = before('percent'); await page.getByRole('button', { name: '$60' }).click(); await expect(page.locator('.try .why')).toHaveText(q.mistakes[0].why); await page.getByRole('button', { name: '$64' }).click(); await page.getByRole('button', { name: 'Next question' }).click(); await expect(page.locator('.try .where')).toContainText('past the Moon');

@@ -45,29 +45,26 @@ export const FX = {
   knock: (c: Ctx, o: AudioNode, t: number) => { for (const a of [0, 0.17, 0.42]) { tone(c, o, t, { f: 170, to: 90, at: a, len: 0.1, gain: 0.5 }); hiss(c, o, t, { band: 400, at: a, len: 0.05, gain: 0.3 }); } },
   scratch: (c: Ctx, o: AudioNode, t: number) => { hiss(c, o, t, { band: 2400, bandTo: 300, len: 0.35, gain: 0.5, q: 2 }); },
 };
-export const BEAT = 60 / 104, BAR = BEAT * 4;
-const CHORDS = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 67]], DARKER = [[57, 60, 64, 69], [55, 58, 62, 65], [53, 57, 60, 65], [52, 56, 59, 64]];
-/** One bar of music. Every zone adds or swaps a layer, so you can hear how far you are. */
-export function bar(c: Ctx, o: AudioNode, t: number, n: number, zone: number) {
-  const set = zone >= 5 && zone !== 6 ? DARKER : CHORDS, ch = set[n % 4], lift = zone >= 8 ? 12 : 0;
-  if (zone === 9) { tone(c, o, t, { f: hz(33), len: BAR, gain: 0.1, attack: 1, type: 'sine' }); if (n % 2 === 0) tone(c, o, t, { f: hz(ch[2] + 24), len: 2, gain: 0.03, attack: 0.6, type: 'sine' }); return; }
-  for (const x of ch) tone(c, o, t, { f: hz(x), len: BAR * 1.05, gain: 0.03, attack: 0.5, type: 'sawtooth', cut: 500 + zone * 110 });
-  for (const [i, s] of [0, 1.5, 2, 3.5].entries()) if (zone >= 1 || i % 2 === 0) tone(c, o, t, { f: hz(ch[0] - 24 + (i === 3 ? 7 : 0)), at: s * BEAT, len: 0.3, gain: 0.16, type: 'triangle' });
-  if (zone >= 1) for (let i = 0; i < 8; i++) tone(c, o, t, { f: hz(ch[(i * (zone % 3 === 1 ? 1 : 3)) % 4] + 12 + lift + (i === 5 ? 12 : 0)), at: i * BEAT / 2, len: 0.16, gain: 0.04, type: 'square', cut: 1800 });
-  if (zone >= 2) for (const b of [0, 1, 2, 3]) tone(c, o, t, { f: 130, to: 45, at: b * BEAT, len: 0.14, gain: b % 2 && zone < 4 ? 0 : 0.26 });
-  if (zone >= 3) for (const b of [1, 3]) hiss(c, o, t, { band: 1900, at: b * BEAT, len: 0.12, gain: 0.12 });
-  if (zone >= 4) for (let i = 0; i < 8; i++) hiss(c, o, t, { band: 8000, at: i * BEAT / 2 + 0.01, len: 0.04, gain: i % 2 ? 0.07 : 0.03 });
-  if (zone >= 5) for (const [i, s] of [0, 1, 2.5].entries()) tone(c, o, t, { f: hz(ch[3 - i] + 24), at: s * BEAT, len: 0.9, gain: 0.035, type: 'sine' });
-  if (zone >= 7) for (const [i, s] of [0, 0.75, 1.5, 2.25, 3].entries()) tone(c, o, t, { f: hz(ch[(i + n) % 4] + 24), at: s * BEAT, len: 0.4, gain: 0.035, type: 'sawtooth', cut: 2600 });
+export const BEAT = 60 / 126, BAR = BEAT * 4;
+/** Four happy chords, a bass that hops, and a tune in two halves. 0 is a rest. All in C, moved up or down per zone. */
+const BASS = [36, 33, 41, 43], CHORDS = [[60, 64, 67], [57, 60, 64], [57, 60, 65], [59, 62, 67]];
+const TUNE = [[76, 0, 79, 76, 0, 72, 74, 0], [72, 0, 76, 72, 0, 69, 72, 0], [77, 0, 81, 77, 0, 72, 74, 76], [79, 0, 74, 0, 71, 74, 79, 0], [84, 83, 84, 0, 79, 0, 76, 0], [81, 79, 81, 0, 76, 0, 72, 0], [77, 76, 77, 81, 0, 84, 0, 81], [79, 81, 83, 0, 86, 0, 0, 0]];
+/** One bar. on: how many layers play, 1 to 6. The offbeats land a little late, which is what makes it bounce. */
+function groove(c: Ctx, o: AudioNode, t: number, n: number, on: number, key = 0, wave: OscillatorType = 'square') {
+  const k = n % 4, ch = CHORDS[k], root = BASS[k] + key, at = (i: number) => (i * 0.5 + (i % 2 ? 0.07 : 0)) * BEAT, part = Math.floor(n / 4) % 4, tune = TUNE[(part === 2 ? 4 : 0) + k];
+  for (const [i, up] of [[0, 0], [2, 12], [3, 0], [5, 7], [6, 12], [7, k === 3 ? 11 : 0]]) tone(c, o, t, { f: hz(root + up), at: at(i), len: 0.17, gain: 0.2, type: 'triangle' });
+  for (const b of [1, 3]) hiss(c, o, t, { band: 2100, at: b * BEAT, len: on > 2 ? 0.11 : 0.045, gain: on > 2 ? 0.16 : 0.09, q: 1.4 });
+  if (on >= 2) for (const i of [1, 3, 5, 7]) for (const x of ch) tone(c, o, t, { f: hz(x + key), at: at(i), len: 0.09, gain: 0.03, type: 'square', cut: 2200 });
+  if (on >= 3) { for (const b of [0, 1, 2, 3]) tone(c, o, t, { f: 150, to: 46, at: b * BEAT, len: 0.13, gain: 0.27 }); if (k === 3) for (const x of [3, 3.25, 3.5, 3.75]) hiss(c, o, t, { band: 1500 + x * 200, at: x * BEAT, len: 0.05, gain: 0.08 }); }
+  if (on >= 4) for (let i = 0; i < 8; i++) hiss(c, o, t, { band: 8200, at: at(i), len: i % 2 ? 0.06 : 0.025, gain: i % 2 ? 0.06 : 0.035 });
+  tune.forEach((x, i) => { if (!x || (on < 3 && part % 2)) return; tone(c, o, t, { f: hz(x + key), at: at(i), len: 0.2, gain: wave === 'square' ? 0.05 : 0.11, type: wave, cut: 3200 }); if (on >= 5) tone(c, o, t, { f: hz(x + key + (on >= 6 ? 12 : -12)), at: at(i), len: 0.14, gain: 0.025, type: 'square', cut: 3600 }); });
+  if (on >= 6) for (let i = 0; i < 16; i++) tone(c, o, t, { f: hz(ch[i % 3] + key + 12), at: i * BEAT / 4, len: 0.07, gain: 0.018, type: 'square', cut: 4200 });
 }
-/** The dock: a soft beat. near: how close the party is, for the film. */
-export function partyBar(c: Ctx, o: AudioNode, t: number, n: number, near = 0.25) {
-  const cut = 260 + near * 2600, ch = CHORDS[n % 4];
-  for (const b of [0, 1, 2, 3]) tone(c, o, t, { f: 120, to: 48, at: b * BEAT, len: 0.16, gain: 0.12 + near * 0.16 });
-  for (const s of [0.5, 1.5, 2.5, 3.5]) tone(c, o, t, { f: hz(ch[0] - 12), at: s * BEAT, len: 0.18, gain: 0.08 + near * 0.07, type: 'sawtooth', cut });
-  for (const x of ch.slice(1)) for (const s of [0, 1.5, 3]) tone(c, o, t, { f: hz(x), at: s * BEAT, len: 0.22, gain: 0.02 + near * 0.03, type: 'square', cut });
-  if (near > 0.5) { for (let i = 0; i < 8; i++) hiss(c, o, t, { band: 7000, at: i * BEAT / 2, len: 0.04, gain: 0.05 }); const m = [0, 3, 2, 3, 1, 2, 0, 2]; m.forEach((k, i) => tone(c, o, t, { f: hz(ch[k] + 12), at: i * BEAT / 2, len: 0.2, gain: 0.045, type: 'square', cut: 2400 })); }
-}
+const KEYS = [0, 0, 2, -3, 5, 0, 4, 2, 5, -5, 7];
+/** The race. Every zone adds a layer or lifts the key, so you can hear how far you are. The great dark tiptoes. */
+export function bar(c: Ctx, o: AudioNode, t: number, n: number, zone: number) { if (zone === 9) groove(c, o, t, n, 1, KEYS[9], 'sine'); else groove(c, o, t, n, Math.min(6, 3 + Math.floor(zone / 2)), KEYS[zone] ?? 0); }
+/** The menus: bass, snaps and a plucked tune. near turns the party up. */
+export function partyBar(c: Ctx, o: AudioNode, t: number, n: number, near = 0.25) { groove(c, o, t, n, near < 0.2 ? 2 : near < 0.5 ? 3 : 5, 0, near < 0.5 ? 'triangle' : 'square'); }
 
 let ctx: AudioContext | null = null, fxG: GainNode, muG: GainNode, hum: { a: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null, next = 0, n = 0, mode: 'off' | 'dock' | 'race' = 'off', zone = 0;
 /** What the video recorder reads to draw the soundtrack later. */
@@ -85,7 +82,7 @@ export function wake() {
 }
 export function volumes() { if (!ctx) return; const m = S.set.mute ? 0 : 1; fxG.gain.value = S.set.fx * m; muG.gain.value = S.set.music * m * 0.8; }
 function pump() {
-  if (!ctx || mode === 'off' || S.set.mute || document.hidden) { if (ctx) next = Math.max(next, ctx.currentTime + 0.1); return; }
+  if (!ctx || mode === 'off' || S.set.mute || document.hidden || (S.set.tunes !== 'all' && S.set.tunes !== (mode === 'dock' ? 'menu' : 'race'))) { if (ctx) next = Math.max(next, ctx.currentTime + 0.1); return; }
   while (next < ctx.currentTime + 0.4) { const t = Math.max(next, ctx.currentTime + 0.05); if (mode === 'dock') partyBar(ctx, muG, t, n++, 0.12); else bar(ctx, muG, t, n++, zone); next = t + BAR; }
 }
 export function music(m: typeof mode, z = 0) { if (m !== mode) n = 0; if (m !== mode || z !== zone) note('music', m === 'off' ? -1 : m === 'dock' ? -2 : z); mode = m; zone = z; }

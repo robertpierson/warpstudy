@@ -25,13 +25,13 @@ export function show(name: string, el: HTMLElement, o: { scene?: Stage['mode']; 
   if (o.title && document.activeElement?.textContent !== o.title) say(o.title); // the focused heading already says it
   if (!rested && performance.now() > 45 * 60e3 && (name === 'menu' || name === 'results')) { rested = true; setTimeout(() => toast(S.ask ? T('Good stopping point. Everything is saved.') : T('Good stopping point.'), 6000), 1200); }
 }
-export const looks = () => { const c = document.documentElement.classList; c.toggle('contrast', S.set.contrast); c.toggle('less', stage.calm); document.documentElement.lang = S.set.lang; };
+export const looks = () => { const c = document.documentElement.classList; c.toggle('contrast', S.set.contrast); c.toggle('less', stage.calm); c.toggle('roomy', S.set.roomy); c.toggle('large', S.set.text === 'large'); c.toggle('huge', S.set.text === 'huge'); c.toggle('unnamed', !S.set.names); document.documentElement.lang = S.set.lang; document.documentElement.dir = S.set.lang === 'ar' ? 'rtl' : 'ltr'; };
 
 const pics = new Map<string, string>();
 export const cached = (key: string, make: () => string) => { let u = pics.get(key); if (!u) { u = make(); if (pics.size > 600) pics.clear(); pics.set(key, u); } return u; };
 /** The player's real ship and skin as a tiny picture. */
 export const bannerPic = (id: string) => cached('b' + id, () => layerUrl(drawBanner(id)));
-export const shipPic = (eq: Equip, w = 44, hh = 26, ghost = false, trail = false) => cached(`s${eq.ship}|${eq.skin}|${w}|${hh}|${ghost}|${trail ? eq.trail : ''}`, () => stage.px.snapshot(eq.ship, eq.skin, w, hh, { size: Math.min(w * 0.86, hh * 1.75), x: w / 2 + (trail ? w * 0.12 : 1), roll: 0.8, yaw: 0.5 }, trail ? (l, v) => { const t = trailById(eq.trail); for (const [i, j] of v.jets.entries()) t.draw(l, j.x, j.y, w * 0.4, 1.3, 4, t.c, i + 1); } : undefined, ghost));
+export const shipPic = (eq: Equip, w = 44, hh = 26, ghost = false, trail = false) => cached(`s${eq.ship}|${eq.skin}|${w}|${hh}|${ghost}|${trail ? eq.trail : ''}`, () => stage.px.snapshot(eq.ship, eq.skin, w, hh, { size: trail && hh > 40 ? w * 0.6 : Math.min(w * 0.86, hh * (hh > 40 ? 1.2 : 1.75)), x: w / 2 + (trail ? w * (hh > 40 ? 0.17 : 0.12) : 1), roll: 0.8, yaw: 0.5 }, trail ? (l, v) => { const t = trailById(eq.trail); for (const [i, j] of v.jets.entries()) t.draw(l, j.x, j.y, w * 0.4, 1.3, 4, t.c, i + 1); } : undefined, ghost));
 export const crewPic = (i: number, k = 3) => cached(`f${i}|${k}`, () => { const l = new Layer(14 * k, 14 * k); drawCrew(l, SUITS[i % SUITS.length], k, 13 * k, k); return layerUrl(l); });
 export const img = (src: string, cls = 'pix', w?: number, hh?: number) => h('img', { src, alt: '', class: cls, width: w === undefined ? undefined : String(w), height: hh === undefined ? undefined : String(hh) });
 

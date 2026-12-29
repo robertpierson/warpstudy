@@ -9,14 +9,16 @@ import { drawBeam } from '../scene/show.ts';
 import { launchById, victoryById } from '../scene/moves.ts';
 import { S, keep } from '../save.ts';
 import { volumes } from '../audio.ts';
-import { canWear, owns, price, type Kind, type Piece } from '../shop.ts';
+import { ONLY, backIn, canWear, owns, price, visit, type Kind, type Piece } from '../shop.ts';
+import { backdrop } from './glow.ts';
 import { btn, fill, h } from './dom.ts';
 import { T } from '../i18n.ts';
 import { fx } from '../audio.ts';
 import type { Rarity } from '../tuning.ts';
 
-export const RARE: Record<Rarity, { name: string; c: number[] }> = { common: { name: 'Common', c: [C.silver, C.white] }, rare: { name: 'Rare', c: [C.cyan, C.ice] }, epic: { name: 'Epic', c: [C.pink, C.rose] }, cosmic: { name: 'Cosmic', c: [C.gold, C.butter] } };
+export const RARE: Record<Rarity, { name: string; c: number[] }> = { common: { name: 'Common', c: [C.silver, C.white] }, uncommon: { name: 'Uncommon', c: [C.sea, C.mint] }, rare: { name: 'Rare', c: [C.cyan, C.ice] }, epic: { name: 'Epic', c: [C.pink, C.rose] }, legendary: { name: 'Legendary', c: [C.gold, C.butter] }, cosmic: { name: 'Cosmic', c: [C.pink, C.cyan] } };
 export const KIND_NAMES: Record<Kind, string> = { ship: 'Ships', skin: 'Skins', trail: 'Trails', beam: 'Beams', launch: 'Launches', victory: 'Victory moves', banner: 'Banners' };
+export const KIND_ONE: Record<Kind, string> = { ship: 'Ship', skin: 'Skin', trail: 'Trail', beam: 'Beam', launch: 'Launch', victory: 'Victory move', banner: 'Banner' };
 const path = (f: (f: number) => { x?: number; y?: number; roll?: number; pitch?: number; size?: number }, up: boolean) => {
   const l = new Layer(66, 44); let was: [number, number] | null = null;
   for (let i = 0; i <= 40; i++) { const g = i / 40, m = f(g), p: [number, number] = [33 + (m.x ?? 0) * 34, (up ? 38 - g * 30 : 27) + (m.y ?? 0) * 34]; if (was && i % 2) l.line(was[0], was[1], p[0], p[1], C.violet); was = p; }
@@ -27,24 +29,30 @@ export function piecePic(p: Piece): string {
   const { kind, item } = p, eq = S.eq;
   if (kind === 'ship') return shipPic({ ...eq, ship: item.id }, 66, 44);
   if (kind === 'skin') return shipPic({ ...eq, skin: item.id }, 66, 44);
+  if (kind === 'trail') return shipPic({ ...eq, trail: item.id }, 66, 44, false, true);
   if (kind === 'banner') return bannerPic(item.id);
   return cached(`p${p.key}`, () => {
     if (kind === 'launch') return path(launchById(item.id).f, true); if (kind === 'victory') return path(victoryById(item.id).f, false);
-    const l = new Layer(66, 44); if (kind === 'trail') { const t = trailById(item.id); t.draw(l, 60, 22, 42, 2.3, 4, t.c, 1); } else drawBeam(l, item.id, 3, 22, 60, 4, 2.1, [C.ice, C.cyan]); return layerUrl(l);
+    const l = new Layer(66, 44); drawBeam(l, item.id, 3, 22, 60, 4, 2.1, [C.ice, C.cyan]); return layerUrl(l);
   });
 }
 export const badgePic = (level: number) => cached('lv' + level, () => layerUrl(drawBadge(level)));
 export const badge = (level: number, w = 60) => h('span', { class: 'lvl', style: `width:${w}px;height:${w * 0.8}px;font-size:${w * 0.27}px` }, img(badgePic(level), 'pix', w, w * 0.8), h('b', { class: 'num' }, String(level)));
-// Pictures are made a few at a time, so opening a page of 139 things never freezes the game.
+// Pictures are made a few at a time, so opening a page of 144 things never freezes the game.
 let queue: (() => void)[] = [], busy = false;
 const work = () => { const end = performance.now() + 7; while (queue.length && performance.now() < end) queue.shift()!(); if (queue.length) requestAnimationFrame(work); else busy = false; };
 export const forget = () => { queue = []; };
 export function soonPic(make: () => string, w: number, hh: number): HTMLElement { const el = img('data:,', 'pix', w, hh); el.style.visibility = 'hidden'; queue.push(() => { el.src = make(); el.style.visibility = ''; }); if (!busy) { busy = true; requestAnimationFrame(work); } return el; }
 export const coins = (n: number | string, sign = '') => h('span', { class: 'coins num' }, img(coinPic(), 'pix', 22, 22), `${sign}${n}`);
 export const rarityTag = (r: Rarity) => h('span', { class: `rar ${r}` }, T(RARE[r].name));
-export function tile(p: Piece, on: () => void, o: { sel?: boolean; big?: boolean } = {}) {
-  const mine = owns(p.key), worn = S.eq[p.kind] === p.item.id && canWear(p.key), wide = p.kind === 'banner';
-  const b = btn([soonPic(() => piecePic(p), wide ? 81 : 99, wide ? 45 : 66), h('b', null, T(p.item.name)), h('span', { class: 'row small', style: 'gap:.4rem;justify-content:center' }, rarityTag(p.item.rarity), worn ? h('span', { class: 'mint' }, T('Wearing')) : mine ? h('span', { class: 'dim' }, T('Yours')) : canWear(p.key) ? h('span', { class: 'dim' }, T('Try it')) : coins(price(p)))], on, `tile ${p.item.rarity}${mine ? ' mine' : ''}`, { 'data-key': p.key });
+/** The same picture, larger, for the shop window. A trail is shown behind the player's own ship. */
+export const bigPic = (p: Piece): string => { const { kind, item } = p; return kind === 'ship' || kind === 'skin' ? shipPic({ ...S.eq, [kind]: item.id }, 132, 88) : kind === 'trail' ? shipPic({ ...S.eq, trail: item.id }, 132, 88, false, true) : piecePic(p); };
+/** Full picture, rarity in the corner, name and price on a colored strip. w is how wide the picture is drawn. */
+export function tile(p: Piece, on: () => void, o: { sel?: boolean; big?: boolean; shop?: boolean } = {}) {
+  const r = p.item.rarity, mine = owns(p.key), worn = S.eq[p.kind] === p.item.id && canWear(p.key), wide = p.kind === 'banner', k = o.big ? 3 : 1.5, away = o.shop ? 0 : backIn(p);
+  const state = worn ? h('span', null, T('Wearing')) : mine ? h('span', null, T('Yours')) : visit.all && !o.shop ? h('span', null, T('Try it')) : away ? h('span', { class: 'away' }, away < 0 ? (ONLY[p.key] === 'gift' ? T('Daily gift') : T('Season trail')) : away === 1 ? T('Tomorrow') : T('In {n} days', { n: away })) : coins(price(p));
+  const pic = o.shop ? soonPic(() => (o.big ? bigPic(p) : piecePic(p)), wide ? (o.big ? 270 : 135) : o.big ? 396 : 165, wide ? (o.big ? 150 : 75) : o.big ? 264 : 110) : soonPic(() => piecePic(p), wide ? 54 * k : 66 * k, wide ? 30 * k : 44 * k);
+  const b = btn([h('span', { class: 'art' }, o.big ? backdrop(r, 192, 144) : backdrop(r), pic), h('span', { class: 'strip' }, h('b', null, T(p.item.name)), state), rarityTag(r)], on, `tile ${r}${mine ? ' mine' : ''}${o.big ? ' big' : ''}`, { 'data-key': p.key });
   if (o.sel !== undefined) b.setAttribute('aria-pressed', String(o.sel)); return b;
 }
 /** Coins hop out of one thing and land in another. Only for show: the count is already saved. */

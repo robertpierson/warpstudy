@@ -7,7 +7,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
 app.whenReady().then(() => {
   protocol.handle('app', (q) => { const u = new URL(q.url), f = path.normalize(path.join(ROOT, decodeURIComponent(u.pathname))); return u.host === 'warpstudy' && f.startsWith(ROOT + path.sep) ? net.fetch(pathToFileURL(f).href) : new Response('Not found', { status: 404 }); });
-  const fine = (what) => ['clipboard-sanitized-write', 'fullscreen'].includes(what); session.defaultSession.setPermissionRequestHandler((_w, what, done) => done(fine(what))); session.defaultSession.setPermissionCheckHandler((_w, what) => fine(what));
+  // 'media' is the camera, for scanning notes. The game never asks for the microphone.
+  const fine = (what) => ['clipboard-sanitized-write', 'fullscreen', 'media'].includes(what); session.defaultSession.setPermissionRequestHandler((_w, what, done) => done(fine(what))); session.defaultSession.setPermissionCheckHandler((_w, what) => fine(what));
   Menu.setApplicationMenu(null);
   const w = new BrowserWindow({ width: 1280, height: 800, minWidth: 360, minHeight: 560, backgroundColor: '#07061a', show: false, title: 'WarpStudy', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
   w.once('ready-to-show', () => w.show());
