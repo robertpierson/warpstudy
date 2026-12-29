@@ -1,119 +1,135 @@
 1
-00:00:00,600 --> 00:00:04,200
-Everyone was out partying.
+00:00:00,700 --> 00:00:03,940
+Friday night. Everyone was at the party.
 
 2
-00:00:05,600 --> 00:00:09,800
-huss, huss, huss.
+00:00:05,700 --> 00:00:08,050
+I was not. I had a worksheet.
 
 3
-00:00:10,300 --> 00:00:14,700
-I was building this.
+00:00:08,100 --> 00:00:09,840
+Forty questions.
 
 4
-00:00:15,200 --> 00:00:19,200
-Because AI hands you a wall of text, and you forget it.
+00:00:10,400 --> 00:00:16,150
+The usual plan is to paste it into an AI, get a wall of text, and forget all of it.
 
 5
-00:00:19,900 --> 00:00:22,500
-So I made notes you can fly.
+00:00:16,200 --> 00:00:20,220
+So I did the calm, normal thing. I built it a spaceship.
 
 6
-00:00:24,633 --> 00:00:27,433
-This is WarpStudy. Nothing starts until you choose.
+00:00:21,300 --> 00:00:24,620
+This is WarpStudy. Please remain seated.
 
 7
-00:00:28,400 --> 00:00:33,400
-You guess first. Getting it wrong is part of it.
+00:00:26,567 --> 00:00:30,357
+You show it your notes. It finds the page and reads it.
 
 8
-00:00:36,167 --> 00:00:41,167
-Then one idea, in small cards. Wrong choices explain themselves.
+00:00:30,600 --> 00:00:34,483
+If your handwriting is a crime scene, it says so. Politely.
 
 9
-00:00:44,933 --> 00:00:50,933
-Your page of notes becomes your ship.
+00:00:34,533 --> 00:00:39,650
+Your notes become a lesson and a race. No account. I don't want to know you.
 
 10
-00:00:51,267 --> 00:00:55,667
-Same questions for everyone. Right answers fly you farther.
+00:00:39,700 --> 00:00:43,390
+First, you guess. You will be wrong. That is the plan.
 
 11
-00:00:55,900 --> 00:00:58,017
-Guess wrong...
+00:00:45,933 --> 00:00:50,883
+Then it explains, in small pieces. Like feeding a very tired duck.
 
 12
-00:00:58,067 --> 00:01:02,867
-...and it asks you what went wrong. Any pick is free.
+00:00:50,933 --> 00:00:55,883
+This is Blip, your co-pilot. Blip is confident. Blip is not correct.
 
 13
-00:01:03,933 --> 00:01:07,333
-Then a clue. You never crash out.
+00:00:56,200 --> 00:01:00,040
+You have to teach it. Yes, it's a trick. You're learning.
 
 14
-00:01:12,833 --> 00:01:17,833
-A perfect flight reaches the edge of the universe.
+00:01:02,200 --> 00:01:07,750
+Then the notes fold into a ship. I don't make the rules. Actually, I made all of them.
 
 15
-00:01:18,067 --> 00:01:22,117
-What you missed comes back once, with new numbers.
+00:01:07,800 --> 00:01:13,030
+Right answers fly you farther. Speed scores nothing. Slow down, Dave.
 
 16
-00:01:22,167 --> 00:01:24,567
-Fixed it.
+00:01:13,500 --> 00:01:15,483
+Now, a wrong answer.
 
 17
-00:01:24,700 --> 00:01:29,300
-Then the same idea, somewhere it has never been.
+00:01:15,533 --> 00:01:20,793
+No explosion. It just asks what happened. Like a very small therapist.
 
 18
-00:01:30,333 --> 00:01:34,533
-Fixing a mistake gets the biggest cheer in the game.
+00:01:21,133 --> 00:01:23,953
+Then you get a clue, and you go again.
 
 19
-00:01:34,767 --> 00:01:38,483
-It comes back on another day. (This is the preview.)
+00:01:26,433 --> 00:01:29,763
+Get there, and you reach the edge of the universe.
 
 20
-00:01:38,533 --> 00:01:42,033
-Still know it? That lights a star.
+00:01:32,300 --> 00:01:34,070
+With percentages.
 
 21
-00:01:43,333 --> 00:01:47,733
-One bored guy at the party tried it.
+00:01:35,333 --> 00:01:39,403
+What you missed comes back, with new numbers. It remembers.
 
 22
-00:01:49,533 --> 00:01:51,433
-huss, huss, huss.
+00:01:39,633 --> 00:01:41,673
+It always remembers.
 
 23
-00:01:51,733 --> 00:01:53,333
-Then the DJ.
+00:01:52,367 --> 00:01:57,147
+There is a shop. It does not take real money. We are terrible at business.
 
 24
-00:01:53,833 --> 00:01:55,033
-(the music stops)
+00:02:01,000 --> 00:02:07,800
+Then it asks again another day, because brains delete things. That's not an insult. That's Tuesday.
 
 25
-00:01:55,333 --> 00:01:57,833
-Then the pizza guy.
+00:02:09,300 --> 00:02:12,120
+One bored guy at the party tried it.
 
 26
-00:01:58,833 --> 00:02:03,633
-Then the whole crew. (Okay, that part is a cartoon.)
+00:02:15,400 --> 00:02:17,450
+He has a favorite ship now.
 
 27
-00:02:05,033 --> 00:02:05,933
-(knock, knock)
+00:02:17,500 --> 00:02:19,320
+Then the DJ.
 
 28
-00:02:06,033 --> 00:02:07,533
-"You coming out?"
+00:02:21,000 --> 00:02:23,020
+Then the pizza guy.
 
 29
-00:02:07,633 --> 00:02:10,233
-"One more race."
+00:02:24,200 --> 00:02:25,850
+Then everyone.
 
 30
-00:02:10,833 --> 00:02:15,433
-WarpStudy. Free, and it runs in your browser.
+00:02:25,900 --> 00:02:28,540
+Okay. That part is a cartoon.
+
+31
+00:02:30,700 --> 00:02:31,600
+(knock, knock)
+
+32
+00:02:31,700 --> 00:02:33,000
+You coming out?
+
+33
+00:02:33,400 --> 00:02:34,960
+One more race.
+
+34
+00:02:36,700 --> 00:02:41,810
+WarpStudy. It's free. The worksheet didn't get shorter. I just stopped minding.

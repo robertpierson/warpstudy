@@ -18,7 +18,7 @@ const BLENDER = process.env.BLENDER || 'C:/Program Files/Blender Foundation/Blen
 async function story(name) {
   const s = CUES[name]; await run(BLENDER, ['-b', '--factory-startup', '-P', 'tools/story3d.py', '--', name, 'all']);
   const k = name === 'dive' ? 'clip((4.3-T)/0.8,0,1)*0.5' : name === 'phone' ? 'clip((T-0.3)/0.8,0,1)*0.5' : '', font = "fontfile='C\\:/Windows/Fonts/seguisb.ttf':fontcolor=white:x=96";
-  const words = name === 'end' ? `[g];[1]scale=900:-1[l];[g][l]overlay=96:110:enable='gte(t,0.5)',drawtext=${font}:y=250:fontsize=40:text='${LINK}':enable='gte(t,0.9)',drawtext=${font}:y=312:fontsize=32:text='Free. No account. Learn it, then fly it.':enable='gte(t,1.3)'` : '';
+  const words = name === 'end' ? `[g];[1]scale=560:-1[l];[g][l]overlay=96:90:enable='gte(t,0.5)',drawtext=${font}:y=390:fontsize=40:text='${LINK}':enable='gte(t,0.9)',drawtext=${font}:y=452:fontsize=32:text='Free. No account. Learn it, then fly it.':enable='gte(t,1.3)'` : '';
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${dir}/3d/${name}-%04d.jpg`, ...(words ? ['-i', 'tmp/logo-big.png'] : []), '-filter_complex', `[0]format=gbrp,split[a][b];[b]curves=all='0/0 0.55/0 1/1',gblur=sigma=22[c];[a][c]blend=${k ? `all_expr='255-(255-A)*(255-B*${k})/255'` : 'all_mode=screen:all_opacity=0.5'}${words}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', '-pix_fmt', 'yuv444p', '-r', String(FPS), `${dir}/${name}.mp4`]);
   for (const f of readdirSync(`${dir}/3d`)) if (f.startsWith(name + '-')) rmSync(`${dir}/3d/${f}`); writeFileSync(`${dir}/${name}.json`, JSON.stringify({ len: s.len, cues: s.cues, marks: {} })); console.log('scene', name);
 }

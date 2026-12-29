@@ -68,3 +68,4 @@
 - The menus were translated on this computer by qwen3.5:9b. Code checked that every blank, number mark and name survived. About 25 of the Spanish lines were corrected by hand. Nobody who speaks the other languages has read them, and the README says so.
 - Blip was added because kids asked to teach tend to take it more seriously than kids asked to study. The study behind that is linked in the README. It gives no score.
 - The video's voice is Kokoro-82M, run on this computer. Its usual text-to-sound step uses eSpeak NG, which is GPL, so misaki alone does that step instead. None of it is in the game.
+- **The video is 2:41, not about 2 minutes.** The spoken jokes need the time. The test for its length now allows up to 3 minutes. I could not read the contest's own limit (Devpost refuses automated visits), so SUBMIT.md says to check it.

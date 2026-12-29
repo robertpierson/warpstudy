@@ -4,7 +4,7 @@
  {"seg":"face","at":2.7,"text":"Forty questions."},
  {"seg":"build","at":0.4,"text":"The usual plan is to paste it into an AI, get a wall of text, and forget all of it."},
  {"seg":"build","at":6.2,"text":"So I did the calm, normal thing. I built it a spaceship."},
- {"seg":"dive","at":1.7,"text":"This is WarpStudy. Please remain seated."},
+ {"seg":"dive","at":1.7,"text":"This is WarpStudy. Please remain seated.","spoken":"This is Warp Study. Please remain seated."},
  {"seg":"scan","at":"scan","text":"You show it your notes. It finds the page and reads it."},
  {"seg":"scan","at":"read","text":"If your handwriting is a crime scene, it says so. Politely."},
  {"seg":"scan","at":"home","text":"Your notes become a lesson and a race. No account. I don't want to know you."},
@@ -31,5 +31,5 @@
  {"seg":"crowd","at":2.2,"text":"Okay. That part is a cartoon."},
  {"seg":"door","at":2.0,"text":"You coming out?","voice":"am_puck"},
  {"seg":"door","at":3.7,"text":"One more race."},
- {"seg":"end","at":0.4,"text":"WarpStudy. It's free. The worksheet didn't get shorter. I just stopped minding."}
+ {"seg":"end","at":0.4,"text":"WarpStudy. It's free. The worksheet didn't get shorter. I just stopped minding.","spoken":"Warp Study. It's free. The worksheet didn't get shorter. I just stopped minding."}
 ]

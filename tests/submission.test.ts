@@ -15,7 +15,7 @@ test('the story has its headings, its length and no em dashes', () => {
   expect([...s.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual(['Inspiration', 'What it does', 'How we teach (and why it works)', 'What we left out on purpose', 'How we built it', 'Challenges we ran into', "Accomplishments that we're proud of", 'What we learned', 'How we tested it', "What's next"]);
 });
 test('the video plays to the end with sound', () => {
-  const v = probe(D + 'video/demo.mp4'), pic = v.streams.find((s: { codec_type: string }) => s.codec_type === 'video'); expect(Number(v.format.duration)).toBeGreaterThan(100); expect(Number(v.format.duration)).toBeLessThan(140);
+  const v = probe(D + 'video/demo.mp4'), pic = v.streams.find((s: { codec_type: string }) => s.codec_type === 'video'); expect(Number(v.format.duration)).toBeGreaterThan(100); expect(Number(v.format.duration)).toBeLessThan(180);
   expect([pic.width, pic.height, pic.codec_name]).toEqual([1920, 1080, 'h264']); expect(v.streams.some((s: { codec_type: string }) => s.codec_type === 'audio')).toBe(true);
   expect(execFileSync('ffmpeg', ['-v', 'error', '-i', D + 'video/demo.mp4', '-f', 'null', '-'], { encoding: 'utf8' })).toBe('');
 }, 60000);
