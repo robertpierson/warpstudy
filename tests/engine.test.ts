@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Ev, type Player, type Race, canClue, fold, glide, inLap, newPlayer, oneTry, scale, shown, step, wormOffered, distAt } from '../src/engine.ts';
 import { go, limit, newClock, ready, start, stop, tick, ticking, topUp, typical } from '../src/clock.ts';
-import { rng, shuffle } from '../src/rng.ts';
+import { deal, rng, shuffle } from '../src/rng.ts';
 const race = (n = 10, choices = 0, worm = false): Race => ({ slots: Array.from({ length: n }, (_, i) => ({ choices, worm: worm && i === 6 })) });
 const run = (r: Race, list: (Partial<Ev> & { t: Ev['t'] })[], p = newPlayer()) => list.reduce((s, e, i) => step(r, s, { p: 'a', q: s.q, s: i, ...e }), p);
 describe('engine', () => {
@@ -142,4 +142,12 @@ describe('clock', () => {
       expect(canClue(rc, p) || oneTry(rc, p)).toBe(false);
     }
   });
+});
+
+describe('where the right answer sits', () => {
+  it('moves around evenly and never stays in one place three times running', () => {
+    const r = rng('places'), past: number[] = [], n = 6000; for (let i = 0; i < n; i++) { const p = deal(3, i % 3, r, past); expect([...p].sort()).toEqual([0, 1, 2]); expect(p[past[i]]).toBe(i % 3); }
+    for (const k of [0, 1, 2]) expect(Math.abs(past.filter((x) => x === k).length / n - 1 / 3)).toBeLessThan(0.03); expect(past.some((x, i) => i > 1 && x === past[i - 1] && x === past[i - 2])).toBe(false);
+  });
+  it('leaves a typed question alone', () => { const past: number[] = []; expect(deal(0, -1, rng(1), past)).toEqual([]); expect(past).toEqual([]); });
 });

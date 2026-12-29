@@ -18,5 +18,11 @@ export function shuffle<A>(list: readonly A[], r: Rng): A[] {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+/** The order for a row of answers. The right one never sits in the same place three times running. `past` remembers where it was. */
+export function deal(n: number, right: number, r: Rng, past: number[]): number[] {
+  const p = shuffle([...Array(n).keys()], r), at = p.indexOf(right), same = n > 1 && past.length > 1 && past.at(-1) === at && past.at(-2) === at;
+  if (same) { const to = (at + 1 + Math.floor(r() * (n - 1))) % n; [p[at], p[to]] = [p[to], p[at]]; }
+  if (n) past.push(p.indexOf(right)); return p;
+}
 export const pick = <A>(list: readonly A[], r: Rng): A => list[Math.floor(r() * list.length)];
 export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;

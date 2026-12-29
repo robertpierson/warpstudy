@@ -9,7 +9,7 @@ import { gainXp } from '../learn.ts';
 import { fx } from '../audio.ts';
 import { T } from '../i18n.ts';
 import { RECALL_PAY } from '../tuning.ts';
-import { randomSeed, rng, shuffle } from '../rng.ts';
+import { deal, randomSeed } from '../rng.ts';
 import { S, keep, today, type Book } from '../save.ts';
 import { alikeFor, copyOf, flight, groups, ideasIn, light, note, whole, type Group, type Item, type Shelf } from '../sky.ts';
 import { TOPICS } from '../topics/index.ts';
@@ -26,10 +26,11 @@ const seen = (topic: string) => S.past.filter((r) => r.topic === topic).flatMap(
 export function starsOf(topic: string, deck: Deck) { const at = ideasIn(topic, deck).map((i) => light(S.stars[i.key])), n = at.filter((x) => x > 1).length; return n ? T('{a} of {b} stars', { a: n, b: at.length }) : ''; }
 /** Only real answers on a later day. Nothing until there is one. */
 export const remembered = () => (S.recall.tries ? h('p', { class: 'panel', 'data-recall': '' }, T('Remembered a day or more later: {a} of {b} first tries', { a: S.recall.right, b: S.recall.tries })) : null);
+const past: number[] = [];
 type Flight = { book: Book; items: Item[]; now: () => number; preview?: boolean; back: () => void };
 const real = (): Flight => ({ book: S, items: flight(S, shelf(), Date.now(), randomSeed(), { skip: S.retired, seen }), now: Date.now, back: menu });
-/** The tile on the Play page. It never says how many are waiting. */
-export function stillKnow() { const f = real(); return f.items.length > 0 && btn([img(skyPic(mySky()[0]), 'pix', 64, 48), h('h2', null, T('Still know it?')), h('span', null, T('Ideas you flew before, on another day.')), h('span', { class: 'small dim' }, T('Up to 6 questions, about 3 minutes.'))], () => { fx('tap'); fly(f); }, 'topic first still'); }
+/** The tile on the topics page, or a small button on the menu. It never says how many are waiting. */
+export function stillKnow(small = false) { const f = real(); return f.items.length > 0 && btn(small ? T('Still know it?') : [img(skyPic(mySky()[0]), 'pix', 64, 48), h('h2', null, T('Still know it?')), h('span', null, T('Ideas you flew before, on another day.')), h('span', { class: 'small dim' }, T('Up to 6 questions, about 3 minutes.'))], () => { fx('tap'); fly(f); }, small ? 'small' : 'topic first still'); }
 /** The same flight as if a day had passed, on a copy that is thrown away. */
 export function tomorrow(keys: string[], back: () => void) { const book = copyOf(S), now = () => Date.now() + DAY; fly({ book, items: flight(book, shelf(), now(), randomSeed(), { keys, skip: S.retired, seen }), now, preview: true, back }); }
 /** #tomorrow: a made-up sky, so anyone can see a star light up in one click. */
@@ -45,7 +46,7 @@ function fly(f: Flight) {
   const count = h('span', { class: 'dim small' }), tag = h('span', { class: 'tag' });
   const el = h('main', { class: 'lesson recall' }, bar(f), h('h1', { class: 'sr' }, T('Still know it?')), top, h('div', { class: 'row under' }, btn(f.preview ? T('Leave the preview') : T('Menu'), f.back, 'ghost small'), tag, count), box);
   const ask = () => {
-    const item = items[got.length], { idea, q } = item, s = book.stars[idea.key], perm = shuffle([...(q.choices ?? []).keys()], rng(q.id + f.now())), fb = h('div', { class: 'fb' }), hint = h('div', { class: 'col' }); let tries = 0, wrong = -1; talk.lang = idea.deck.lang;
+    const item = items[got.length], { idea, q } = item, s = book.stars[idea.key], perm = deal(q.choices?.length ?? 0, q.choices?.indexOf(q.answer) ?? -1, Math.random, past), fb = h('div', { class: 'fb' }), hint = h('div', { class: 'col' }); let tries = 0, wrong = -1; talk.lang = idea.deck.lang;
     fill(tag, idea.title); fill(count, T('Question {a} of {b}', { a: got.length + 1, b: items.length })); stage.showSky([group(idea.topic)], ideasIn(idea.topic, idea.deck).findIndex((i) => i.key === idea.key));
     /** The first answer decides the star. */
     const settle = (right: boolean) => { const news = note(book, idea.key, f.now(), right ? 'right' : 'miss', { choice: q.kind === 'choice', used: [q.id] }); got.push({ item, right, news }); if (!f.preview) keep(); return news; };

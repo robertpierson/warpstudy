@@ -13,9 +13,10 @@ import { zoneSaid } from './tuning.ts';
 // Links to races and hidden pages were made before the game had its own page.
 if (/^#(r=|maker$|record$|test$|tomorrow$)/.test(location.hash)) location.replace('./play.html' + location.hash);
 
+import { deal } from './rng.ts';
 load(); boot(document.getElementById('sky') as HTMLCanvasElement, location.search.includes('flat')); document.documentElement.classList.toggle('less', stage.calm);
 const flight = document.getElementById('flight')!, box = document.getElementById('try')!, asks = ['percent', 'photo', 'ww1', 'llm'].map((id) => TOPICS.find((t) => t.id === id)!);
-let dist = 0, clean = true;
+let dist = 0, clean = true; const past: number[] = [];
 const place = () => { const r = flight.getBoundingClientRect(); stage.setView({ x: r.left, y: r.top + scrollY, w: r.width, h: r.height }); };
 stage.startRace([{ id: 'you', name: '', kind: 'you', eq: S.eq, dist: 0 }], 'you'); place(); addEventListener('resize', place); startLoop();
 new IntersectionObserver(([e]) => { stage.px.canvas.style.visibility = e.isIntersecting ? '' : 'hidden'; }).observe(document.querySelector('.hero')!);
@@ -29,7 +30,7 @@ function ask(i: number) {
       const next = btn(i + 1 < asks.length ? 'Next question' : 'See how far you got', () => (i + 1 < asks.length ? ask(i + 1) : end()), 'main'); box.append(next); next.focus({ preventScroll: true });
     } else { clean = false; b.disabled = true; b.classList.add('gone'); stage.wobble('you'); const m = q.mistakes.find((x) => x.answer === c)?.why ?? ''; fill(why, rich(m)); say(m); }
   };
-  clean = true; const first = h('p', { class: 'ask' }, rich(q.ask)); fill(box, h('p', { class: 'where num' }, i ? `You're ${zoneSaid(dist)}.` : 'Try it. Right answers fly the ship.', h('span', { class: 'dim' }, `${t.about}, ${i + 1} of ${asks.length}`)), first, h('div', { class: 'choices' }, q.choices!.map((c) => { const b: HTMLButtonElement = btn(rich(c), () => pick(c, b)); return b; })), why);
+  clean = true; const first = h('p', { class: 'ask' }, rich(q.ask)); fill(box, h('p', { class: 'where num' }, i ? `You're ${zoneSaid(dist)}.` : 'Try it. Right answers fly the ship.', h('span', { class: 'dim' }, `${t.about}, ${i + 1} of ${asks.length}`)), first, h('div', { class: 'choices' }, deal(q.choices!.length, q.choices!.indexOf(q.answer), Math.random, past).map((k) => q.choices![k]).map((c) => { const b: HTMLButtonElement = btn(rich(c), () => pick(c, b)); return b; })), why);
   if (i) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
 }
 function end() {

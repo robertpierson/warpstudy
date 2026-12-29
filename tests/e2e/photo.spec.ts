@@ -15,3 +15,8 @@ test('a file that is not a photo gets a plain answer', async ({ page }) => {
   await open(page, {}); await page.getByRole('button', { name: 'Use my notes' }).click(); await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
   await expect(page.getByText('I couldn\'t open that photo. A JPG or PNG works.').first()).toBeVisible();
 });
+test('Scan my notes is on the menu and leads to the notes page', async ({ page }) => {
+  const errs = await open(page, {}); await expect(page.getByRole('button', { name: 'Scan my notes' })).toBeVisible();
+  const jpg = Buffer.from(await page.evaluate(photo, LINES), 'base64'); await page.locator('.menu input[type=file]').setInputFiles({ name: 'n.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  await page.getByRole('button', { name: 'Use these words' }).click({ timeout: 45000 }); await expect(page.getByLabel('My notes')).toHaveValue(/Lava: melted rock/); expect(errs).toEqual([]);
+});

@@ -25,7 +25,9 @@ let bad = 0;
 export async function tabTo(p: Page, sel: string) { for (let i = 0; i < 60; i++) { if (await p.evaluate((s) => document.activeElement?.matches(s) ?? false, sel)) return; await p.keyboard.press('Tab'); } throw new Error('could not reach by Tab: ' + sel); }
 export const save = (o: object = {}) => JSON.stringify({ v: 1, ask: true, races: 2, launches: 3, lessons: TOPICS.map((t) => t.id), set: { mute: true }, ...o });
 export async function open(p: Page, o?: object, hash = '') { if (o) await p.addInitScript((s) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, save(o)); const errs: string[] = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('./play.html' + hash); return errs; }
-export async function toRace(p: Page, topic = 0) { await p.getByRole('button', { name: 'Play', exact: true }).click(); await p.locator('.topic').nth(topic).click(); await p.getByRole('button', { name: 'Launch', exact: true }).click(); await expect(p.locator('.race')).toBeVisible(); }
+/** Picks a topic on the menu and presses Play: the lesson if it is new, or else the race. */
+export async function choose(p: Page, topic = 0) { await p.locator('.pickt').click(); await p.locator('.topic:not(.still)').nth(topic).click(); await p.getByRole('button', { name: 'Play', exact: true }).click(); }
+export async function toRace(p: Page, topic = 0) { await choose(p, topic); await expect(p.locator('.race')).toBeVisible(); }
 export async function flyAll(p: Page, plan: ('right' | 'wrong')[] = [], extra: Question[] = []) {
   for (let i = 0; i < 14; i++) {
     if (await p.locator('.race.over, .lesson, .results').count()) break; const worm = p.getByRole('button', { name: /^Normal question/ }); if (await worm.count()) await worm.click();

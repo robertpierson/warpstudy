@@ -5,7 +5,7 @@ import { answerBox } from './ask.ts';
 import { figure } from './figs.ts';
 import { checkAnswer, checkChoice, mistakeWhy } from '../answers.ts';
 import { lessonDone, quoted, type Trip } from '../learn.ts';
-import { rng, shuffle } from '../rng.ts';
+import { deal } from '../rng.ts';
 import { studied } from '../sky.ts';
 import { S } from '../save.ts';
 import { fx } from '../audio.ts';
@@ -23,9 +23,11 @@ export function twoAlike(a: Alike, done: () => void, last = T('Next')): HTMLElem
     fill(el, h('h2', { tabindex: '-1' }, head), h('p', null, ...rich(a.ask)), h('div', { class: 'pair' }, (['A', 'B'] as const).map((x) => h('div', { class: `note${x === a.right ? ' is' : ''}` }, h('b', { class: x === a.right ? 'mint' : 'dim' }, x === a.right ? `${x} ✓` : x), marked(x)))), h('p', { class: 'say' }, ...rich(a.why)), go); go.focus({ preventScroll: true }); say(`${head} ${spoken(a.why)}`); };
   fill(el, h('h2', { class: 'cyan', style: 'font-size:1.05rem', tabindex: '-1' }, T('These two look alike. One tap, no score.')), h('p', { class: 'ask', tabindex: '-1' }, ...rich(a.ask)), h('div', { class: 'pair', role: 'group', 'aria-label': T('Choices') }, (['A', 'B'] as const).map((k) => btn([h('b', { class: 'gold' }, k), h('span', null, ...rich(side(k)))], () => tap(k), 'pick'))), h('div', { class: 'row' }, btn(T('Skip'), done, 'small ghost'), readBtn(`${a.ask} A: ${a.a} B: ${a.b}`))); return el;
 }
+/** Where recent right answers sat, so they keep moving. A fresh order every time a page opens. */
+const past: number[] = [];
 /** One question with no score. Used before and after. */
 export function quizOnce(q: Question, done: (right: boolean, guess: string) => void): HTMLElement {
-  const perm = shuffle([...(q.choices ?? []).keys()], rng(q.id + q.ask)), fb = h('div', { class: 'fb' });
+  const perm = deal(q.choices?.length ?? 0, q.choices?.indexOf(q.answer) ?? -1, Math.random, past), fb = h('div', { class: 'fb' });
   const box = answerBox(q, perm, (s) => { const j = checkAnswer(q, s, { nearLeft: 1 }); if (j.v === 'again') { fb.textContent = T(j.say ?? 'Try that again.'); say(fb.textContent); return; } done(j.v === 'right', s); }, (i) => done(checkChoice(q, i), q.choices![i]));
   return h('div', { class: 'col' }, h('p', { class: 'ask', tabindex: '-1' }, ...rich(q.ask)), box.el, fb);
 }
@@ -42,7 +44,7 @@ export function lesson(trip: Trip) { talk.lang = trip.deck.lang;
   pages.push(() => { const got = lessonDone(trip.topic); fx('level'); setTimeout(() => flash(slot.getBoundingClientRect()), 60); return h('div', { class: 'col' }, h('h2', { style: 'font-size:1.8rem', tabindex: '-1' }, T('You\'re ready to fly.')), h('div', { class: 'col', style: 'gap:.5rem' }, L.cards.map((c) => h('div', { class: 'note' }, h('b', { class: 'gold' }, ...rich(c.name)), h('div', null, ...rich(c.rule))))), got > 0 && h('p', { class: 'mint' }, T('+{n} XP for a new lesson', { n: got })), btn(T('To the launch pad'), () => lobby(trip), 'main big')); });
   function cardPage(c: Card, i: number) {
     studied(S, trip.topic, Date.now());
-    const el = h('div', { class: 'col' }), perm = shuffle([...c.choices.keys()], rng(c.ask + i)), fb = h('p', { class: 'fb' }), gone: number[] = [], fig = figure(trip.topic, i);
+    const el = h('div', { class: 'col' }), perm = deal(c.choices.length, c.choices.indexOf(c.right), Math.random, past), fb = h('p', { class: 'fb' }), gone: number[] = [], fig = figure(trip.topic, i);
     const box = answerBox({ kind: 'choice', choices: c.choices, answer: c.right, ask: c.ask }, perm, () => {}, (k) => {
       if (c.choices[k] !== c.right) { gone.push(k); box.cross(gone); fb.replaceChildren(...(rich(c.wrongWhy?.[k] ?? T('Not quite. Look at the example again.')) as Node[])); fx('soft'); say(spoken(fb.textContent ?? '')); return; }
       fx('right'); flash(slot.getBoundingClientRect());

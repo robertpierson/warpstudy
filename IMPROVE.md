@@ -153,3 +153,12 @@ Then random players flew 37 races through the real screens at three sizes. No cr
 | The last question was often close to one you had just seen | A new world question, about something that never appeared |
 | A friend's run only told you who won | It also tells you who to ask about the question you missed |
 | The fractions star picture was hard to read | A pie with one piece out |
+
+## Round 11: Shawn plays it
+
+| What was wrong | What I did |
+|---|---|
+| The right answer was second on four of the five questions in the first lesson, in the same place every time | The order is new each time a page opens, and the right answer never sits in one place three times running. The race was already even: over 1,071 test races each place came up about equally often |
+| The race settings were a long page after you had already pressed Play | They are on the menu, next to your ship: topic, length, difficulty, level, clock and your guess. Play starts right away |
+| Reading a photo of your notes was hidden inside "Use my notes" | "Scan my notes" is a big button under Play |
+| The front page's four sample questions always showed answers in the same order | They move too |

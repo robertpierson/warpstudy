@@ -1,9 +1,11 @@
 // A photo of notes: read it here, then the player fixes the words beside the picture.
-import { screen, show } from '../app.ts';
+import { img, screen, show } from '../app.ts';
 import { btn, fill, h, say, toast } from './dom.ts';
 import { T } from '../i18n.ts';
 import { readPhoto } from '../photo.ts';
-import { extraNotes, notes } from './notes.ts';
+import { addNotes, extraNotes, notes } from './notes.ts';
+import { extra } from './menu.ts';
+import { placePic } from './pics.ts';
 import { fx } from '../audio.ts';
 
 async function look(file: File, put: (t: string) => void) {
@@ -20,9 +22,11 @@ async function look(file: File, put: (t: string) => void) {
     say(T('This is what I read. Fix anything that is wrong.')); box.focus();
   } catch { if (!stop.signal.aborted) fail(T('I couldn\'t open that photo. A JPG or PNG works.')); }
 }
+const scan = (put: (t: string) => void, inside: Parameters<typeof btn>[0], cls: string) => {
+  const file = h('input', { type: 'file', accept: 'image/*', class: 'sr', 'aria-label': T('Scan a photo'), tabindex: '-1', onchange: () => { const f = file.files?.[0]; file.value = ''; if (!f) return; if (f.size > 25e6) return void toast(T('That photo is too big. Try one under 25 MB.')); void look(f, put); } });
+  return h('span', { class: 'scan' }, btn(inside, () => file.click(), cls), file);
+};
 export function plugPhoto() {
-  extraNotes.photo = (put) => {
-    const file = h('input', { type: 'file', accept: 'image/*', class: 'sr', 'aria-label': T('Read a photo'), tabindex: '-1', onchange: () => { const f = file.files?.[0]; file.value = ''; if (!f) return; if (f.size > 25e6) return void toast(T('That photo is too big. Try one under 25 MB.')); void look(f, put); } });
-    return h('span', null, btn(T('Read a photo'), () => file.click(), 'small ghost'), file);
-  };
+  extraNotes.photo = (put) => scan(put, T('Scan a photo'), 'small ghost');
+  extra.scan = () => scan(addNotes, [img(placePic('scan'), 'pix', 39, 39), T('Scan my notes')], 'scanb');
 }
