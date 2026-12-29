@@ -1,139 +1,143 @@
 1
-00:00:00,600 --> 00:00:03,440
-Friday night. The whole town is at the party.
+00:00:00,600 --> 00:00:03,910
+Everyone's at the party. And I am cooked.
 
 2
-00:00:05,500 --> 00:00:07,510
-I'm in here. With my notes.
+00:00:05,400 --> 00:00:08,600
+I have so much work, and AI just gives me a wall of text.
 
 3
-00:00:07,800 --> 00:00:10,770
-I read them six times. I remember the font.
+00:00:09,100 --> 00:00:10,660
+I remember none of it.
 
 4
-00:00:11,000 --> 00:00:14,880
-So instead of studying, I stayed up all night building a thing that makes me study.
+00:00:10,900 --> 00:00:12,950
+So I bombed the test.
 
 5
-00:00:16,300 --> 00:00:18,310
-I have not blinked since Tuesday.
+00:00:13,100 --> 00:00:14,420
+Then I found this app.
 
 6
+00:00:16,100 --> 00:00:17,940
+I have not blinked since.
+
+7
 00:00:21,100 --> 00:00:26,240
 This is WarpStudy. A black hole eats what you forget. So you fly in and steal it back.
 
-7
+8
 00:00:26,467 --> 00:00:30,077
 Show it your notes. Your real ones. It reads them right off the page.
 
-8
+9
 00:00:30,300 --> 00:00:33,483
 If your handwriting looks like a spider fell down the stairs, it tells you.
 
-9
-00:00:33,533 --> 00:00:38,383
-Boom. Your notes are a lesson and a race. No account. I don't want your email, bro.
-
 10
-00:00:38,433 --> 00:00:43,593
-You guess first. You'll probably be wrong. That's fine. I was wrong, and I made it.
+00:00:33,533 --> 00:00:38,383
+Boom. Your notes are a lesson and a race. No account. It doesn't even want your email, bro.
 
 11
+00:00:38,433 --> 00:00:41,913
+You guess first. You'll probably be wrong. I was. It's fine.
+
+12
 00:00:46,133 --> 00:00:50,233
 Then it explains it like it's 3 a.m. and you have one brain cell left.
 
-12
+13
 00:00:50,733 --> 00:00:54,473
 Then it shows you an answer. Sometimes it's lying. Right to your face.
 
-13
+14
 00:00:54,800 --> 00:00:57,750
 So you fix it, and you feel like the smartest person alive.
 
-14
-00:00:59,900 --> 00:01:04,483
-Then your notes turn into a paper plane, and the plane turns into a ship. I was very tired.
-
 15
+00:00:59,900 --> 00:01:03,780
+Then your notes turn into a paper plane, and the plane turns into a ship. Obviously.
+
+16
 00:01:04,533 --> 00:01:08,333
 Right answers fly you farther. Going fast gets you nothing. So chill.
 
-16
+17
 00:01:08,833 --> 00:01:11,783
 Miss one, and a black hole eats it. Watch me mess this up.
 
-17
+18
 00:01:11,833 --> 00:01:15,713
 It doesn't yell. It just asks what happened. Way nicer than my group chat.
 
-18
+19
 00:01:16,033 --> 00:01:18,383
 You get a clue, and you run it back.
 
-19
+20
 00:01:21,333 --> 00:01:23,963
 Keep going, and you hit the edge of the universe.
 
-20
+21
 00:01:26,500 --> 00:01:27,970
 Using percentages!
 
-21
+22
 00:01:29,533 --> 00:01:33,143
 The black hole ate the one I missed. So I fly in and take it back.
 
-22
+23
 00:01:33,833 --> 00:01:35,623
 Give it back, you space donut!
 
-23
-00:01:46,567 --> 00:01:50,307
-There's a shop, and it can't take real money. I am so bad at business.
-
 24
-00:01:55,500 --> 00:01:59,470
-Bring your friends. Pick a ship. Play in fourteen languages. I told you I didn't sleep.
+00:01:46,567 --> 00:01:50,007
+There's a shop, and it can't take real money. Which is wild.
 
 25
+00:01:55,500 --> 00:01:58,830
+Bring your friends. Pick a ship. Play in fourteen languages.
+
+26
 00:02:01,467 --> 00:02:05,157
 It comes back another day, because your brain deletes stuff while you sleep. Rude.
 
-26
-00:02:06,667 --> 00:02:09,447
-Meanwhile, one bored guy at the party opens it.
-
 27
+00:02:06,667 --> 00:02:09,467
+So I send it to one bored guy at the party.
+
+28
 00:02:11,567 --> 00:02:13,087
 He's locked in.
 
-28
+29
 00:02:15,467 --> 00:02:17,457
 The DJ. Locked in.
 
-29
+30
 00:02:17,767 --> 00:02:19,987
 The pizza guy. Also locked in.
 
-30
-00:02:20,667 --> 00:02:22,677
-Everybody. Locked in!
-
 31
+00:02:20,667 --> 00:02:23,097
+Now the whole town is locked in!
+
+32
 00:02:23,267 --> 00:02:25,677
 Okay, that part's fake. It's a cartoon.
 
-32
+33
 00:02:27,267 --> 00:02:28,117
 (knock, knock)
 
-33
+34
 00:02:28,167 --> 00:02:29,487
 Yo, you coming out?
 
-34
+35
 00:02:30,267 --> 00:02:31,527
 One more race.
 
-35
+36
 00:02:33,367 --> 00:02:36,317
 WarpStudy. It's free. I'm going to sleep now.
