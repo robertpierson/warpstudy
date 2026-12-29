@@ -53,13 +53,13 @@ The menus come in 14 languages: English, Spanish, French, Portuguese, German, It
 
 The whole race is inside the link: the questions, the settings and up to 6 recorded ships. No server holds anything. A friend's run comes back as a code under 150 characters. Links have a checksum, so a cut-off one says so instead of breaking.
 
-**Parties.** Press Friends or Invite in the lobby to start one before you have picked any notes. When someone in the party picks notes and presses Play, everyone gets the same race.
+**Parties.** Press Invite in the lobby. The friends panel slides in with a 12-letter party code and a link, before you have picked any notes. When someone in the party picks notes and presses Play, everyone gets the same race. People you flew with are remembered on your device only. You can remove or block them. There is no server, so the panel can't show who is online outside your party.
 
-Live races are off until you turn them on on the Friends page, because players' devices connect directly and can see each other's network address. Turn it on and friends with the same link fly at the same time, with four set cheers and no chat. If a network blocks it, nothing breaks and the recorded ships fly as usual.
+Live races are off until you turn them on in the friends panel, because players' devices connect directly and can see each other's network address. Turn it on and friends with the same link fly at the same time, with four set cheers and no chat. If a network blocks it, nothing breaks and the recorded ships fly as usual.
 
 ## Ships and coins
 
-Nothing you fly changes who wins, and nothing costs real money. Coins come from distance flown, a new best, fixed mistakes and three small missions a day. They buy ships and trails: 23 ships, each with its own colors, and 28 trails, all drawn by code in this repository. Things you don't have yet show only as a gray shadow in the hangar. Two ships and one trail only come from the daily gifts. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
+Nothing you fly changes who wins, and nothing costs real money. Coins come from distance flown, a new best, fixed mistakes and three small missions a day, with enough for a crate when you do all three. They buy ships and trails: 23 ships, each with its own colors, and 28 trails, all drawn by code in this repository. Things you don't have yet show only as a gray shadow in the hangar. Two ships and one trail only come from the daily gifts. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
 
 Crates cost 200 coins. The odds are printed on the page and never change: 42% common, 28% uncommon, 18% rare, 8% epic, 3% legendary, 1% cosmic. A test opens 100,000 of them and compares. The prize is saved before the animation starts, so skipping it is always safe.
 

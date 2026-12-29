@@ -208,3 +208,15 @@ code{background:var(--ink);padding:.15rem .4rem;user-select:all}q{overflow-wrap:
 @media (min-width:1100px) and (min-height:640px){.lesson:not(.recall){zoom:1.25;min-height:80dvh}}
 /* The ship always flies to the right, so in Arabic the lobby and the race keep their places and only the words turn around. */
 [dir=rtl] :is(.menu,.race){direction:ltr}[dir=rtl] :is(.menu,.race)>*{direction:rtl}[dir=rtl] .track{direction:ltr}[dir=rtl] :is(p,h1,h2,h3,li,summary,label,.btn,.btn *,.qtext,.ask){unicode-bidi:plaintext}
+
+/* every picture in ./art is small pixel art, drawn big */
+img[src*="/art/"]{image-rendering:pixelated}
+/* the logo is one line of pixels, so it only ever grows by whole pixels */
+.brand,.hello .brand{height:30px;width:auto;padding:0;image-rendering:pixelated}@media (max-width:1180px){.brand,.hello .brand{height:20px}}
+.quest b{display:block;color:var(--gold);font-size:1.1em}.quest .small{font-weight:600}.quest .grow{line-height:1.2}.quest.all3{background:#3a1f78}.quest.all3 img{margin:-4px 0}
+/* friends slide in from the side */
+dialog.social{position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,100vw);max-width:none;height:100dvh;max-height:none;padding:0;border:0;background:#1a1450;color:#fff;box-shadow:-4px 0 0 var(--keyline);overflow:auto;animation:slide .18s steps(6)}dialog.social.still{animation:none}dialog.social::backdrop{background:#07061aa8}@keyframes slide{from{transform:translateX(100%)}}
+.social .inside{min-height:100%}.social header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:#3a1f9a;box-shadow:0 4px 0 var(--keyline)}.social header small{color:#d9d2ff;font-weight:700}.social section{padding:1.1rem 1rem 1.2rem;border-bottom:4px solid #0f0b33;gap:.7rem}.social h2{font-size:1.15rem}
+.social .code{font:800 1.5rem/1 Consolas,ui-monospace,monospace;letter-spacing:.04em;text-align:center;background:#0f0b33;color:var(--gold);border-color:var(--gold)}
+.pals{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pal{display:flex;align-items:center;gap:.6rem;padding:.4rem .5rem;background:#2a2170;border-left:6px solid #5a55a0}.pal.on{border-left-color:var(--mint,#7af0c8);background:#24406e}.pal b{display:block;overflow:hidden;text-overflow:ellipsis}.pal small{color:#cfd3ff}.pal .btn{padding:.25rem .5rem;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){dialog.social{animation:none}}

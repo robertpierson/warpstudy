@@ -8,7 +8,7 @@ import { lesson } from './lesson.ts';
 import { extraLobby, flyThese, prep, resumeRace } from './lobby.ts';
 import { settings } from './settings.ts';
 import { DIFFICULTY, LEARNERS, type Difficulty, type Learner } from '../tuning.ts';
-import { MISSIONS, MISSION_PAY, ideaKey, missionsToday, pilotLevel, topicMinutes, type Trip } from '../learn.ts';
+import { MISSIONS, MISSION_LOOT, MISSION_PAY, ideaKey, missionsToday, pilotLevel, topicMinutes, type Trip } from '../learn.ts';
 import { fx } from '../audio.ts';
 import { placePic, topicPic } from './pics.ts';
 import { coins, soundButton } from './pieces.ts';
@@ -21,7 +21,7 @@ export const tripFor = (id: string, title: string, deck: Deck): Trip => ({ topic
 export function openTopic(id: string, title: string, deck: Deck) { S.pick = id; keep(); const t = tripFor(id, title, deck); if (S.lessons.includes(id)) menu(); else lesson(t); }
 /** What the lobby has loaded: the notes picked last, or the newest ones. Nothing until there are notes or a sample. */
 function picked(): Trip | null { const id = S.pick, deck = TOPICS.find((t) => t.id === id)?.deck ?? S.decks[id]; if (deck) return tripFor(id, deck.title, deck); const last = Object.keys(S.decks).at(-1); return last ? tripFor(last, S.decks[last].title, S.decks[last]) : null; }
-export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; hangar?: () => void; shop?: () => void; badge?: () => Node | null; scan?: () => Node; party?: (trip: Trip | null) => void; friends?: () => void } = {};
+export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; hangar?: () => void; shop?: () => void; badge?: () => Node | null; scan?: () => Node; party?: (trip: Trip | null) => void; join?: (code: string) => void; friends?: () => void } = {};
 const bubbles = h('div', { style: 'position:absolute;inset:0;pointer-events:none;overflow:hidden' });
 function pokeables(): HTMLElement[] {
   const k = stage.px.k, out: HTMLElement[] = [], bubble = (x: number, y: number, t: string) => { const b = h('div', { class: 'bubble' }, t); b.style.left = `${Math.min(innerWidth - 100, Math.max(100, x))}px`; b.style.top = `${y}px`; bubbles.append(b); setTimeout(() => b.remove(), 1700); say(t); };
@@ -34,7 +34,7 @@ type Tab = 'lobby' | 'hangar' | 'shop' | 'settings';
 /** The bar across the top of every main page. On a phone the places sit at the bottom, under your thumb. */
 export function tabs(now: Tab, purse?: HTMLElement) {
   const one = (id: Tab, name: string, f: () => void, more?: Node | null) => btn([img(art(id), '', 48, 48), h('span', null, name), more ?? null], () => { fx('tap'); f(); }, 'place', { 'data-tab': id, 'aria-current': now === id ? 'page' : undefined });
-  return h('header', { class: 'bar' }, h('img', { class: 'brand', src: './logo.svg', alt: APP_NAME, width: '88', height: '52' }),
+  return h('header', { class: 'bar' }, h('img', { class: 'brand', src: './logo.svg', alt: APP_NAME, width: '264', height: '30' }),
     h('nav', { class: 'dock', 'aria-label': T('Main menu') }, one('lobby', T('Lobby'), menu), one('hangar', T('Hangar'), () => extra.hangar?.()), one('shop', T('Shop'), () => extra.shop?.(), extra.badge?.()), one('settings', T('Settings'), () => settings())),
     h('div', { class: 'row purse' }, purse ?? h('span', { class: 'wallet' }, coins(S.coins)), soundButton()));
 }
@@ -51,7 +51,8 @@ function modes(trip: Trip, redraw: () => void) {
 /** Today's missions, small, beside the ship. They pay coins for the shop. */
 function quests() {
   const m = missionsToday();
-  return h('section', { class: 'today', 'aria-label': T('Today\'s missions') }, h('h2', { class: 'h3' }, T('Today\'s missions')), m.list.map((id) => { const x = MISSIONS.find((y) => y.id === id)!, done = m.done.includes(id), got = done ? x.need : Math.min(x.need, m.got[id] ?? 0); return h('div', { class: `quest ${done ? 'done' : ''}` }, h('span', { class: 'grow' }, T(x.text), ' ', h('span', { class: 'num dim' }, done ? T('Done') : `${got}/${x.need}`)), coins(MISSION_PAY, '+'), h('i', { style: `width:${(got / x.need) * 100}%` })); }));
+  return h('section', { class: 'today', 'aria-label': T('Today\'s missions') }, h('h2', { class: 'h3' }, T('Today\'s missions')), m.list.map((id) => { const x = MISSIONS.find((y) => y.id === id)!, done = m.done.includes(id), got = done ? x.need : Math.min(x.need, m.got[id] ?? 0), [name, ...say] = T(x.text).split(/: ?|：/); return h('div', { class: `quest ${done ? 'done' : ''}` }, h('span', { class: 'grow' }, h('b', null, name), ' ', h('span', { class: 'small' }, say.join(': '), ' ', h('span', { class: 'num dim' }, done ? T('Done') : `${got}/${x.need}`))), coins(MISSION_PAY, '+'), h('i', { style: `width:${(got / x.need) * 100}%` })); }),
+    h('div', { class: `quest all3 ${m.done.length === 3 ? 'done' : ''}` }, img(art(m.done.length === 3 ? 'chest-open' : 'chest'), '', 52, 52), h('span', { class: 'grow' }, h('b', null, T('Do all three')), ' ', h('span', { class: 'small' }, T('Enough for a crate'), ' ', h('span', { class: 'num dim' }, `${m.done.length}/3`))), coins(MISSION_LOOT, '+'), h('i', { style: `width:${(m.done.length / 3) * 100}%` })));
 }
 /** The black hole keeps what you forget until you come and get it. */
 function hole(trip: Trip | null) {
@@ -62,7 +63,7 @@ function hole(trip: Trip | null) {
 function party(trip: Trip | null, joined: () => { name: string; eq: Equip }[]) {
   const row = h('div', { class: 'party', role: 'group', 'aria-label': T('Your party') }), draw = () => {
     const crew = joined().slice(0, 3); fill(row, btn([img(shipPic(S.eq, 66, 44), 'pix', 99, 66), h('b', null, S.name || T('You')), h('small', null, T('Pilot level {n}', { n: pilotLevel() })), h('span', { class: 'sr' }, T('Customize my ship'))], () => { fx('tap'); extra.hangar?.(); }, 'slot me'),
-      crew.map((c) => h('div', { class: 'slot in' }, img(shipPic(c.eq, 66, 44), 'pix', 99, 66), h('b', null, c.name))),
+      crew.map((c) => btn([img(shipPic(c.eq, 66, 44), 'pix', 99, 66), h('b', null, c.name)], () => { fx('tap'); extra.party?.(trip); }, 'slot in')),
       Array.from({ length: 3 - crew.length }, () => btn([h('span', { class: 'plus', 'aria-hidden': 'true' }), h('b', null, T('Invite'))], () => { fx('tap'); extra.party?.(trip); }, 'slot empty', { 'aria-label': T('Invite a friend') })));
   }; draw(); return { row, draw };
 }
@@ -80,7 +81,7 @@ export function menu(shared?: Trip) {
       m?.el, shared && p.opts, btn(shared ? T('Launch') : T('Play'), go(() => { if (!shared && m?.now !== 'fix' && extraLobby.host?.(trip.topic)) return; if (shared || known) start(); else lesson(trip); }), 'main'), h('div', { class: 'row' }, !shared && btn(T('Add notes'), go(extra.notes), 'small ghost'), (known || shared) && btn(known ? T('See the lesson again') : T('See the lesson'), go(() => lesson(trip)), 'small ghost'), !shared && stillKnow(true)));
     if (shared) say(`${p.info.textContent} ${p.best.textContent}`);
   };
-  draw(); const el = h('main', { class: `menu${shared ? ' shared' : ''}` }, hots, tabs('lobby'), box ? h('section', { class: 'quests' }, box) : h('div', { class: 'quests' }, hole(trip), quests()), side, h('div', { class: 'under' }, crew.row, h('div', { class: 'row' }, btn(T('Customize'), go(extra.hangar), 'small custom'), btn([img(art('friends'), '', 30, 30), T('Friends')], go(extra.friends), 'small custom'))), bubbles);
+  draw(); const el = h('main', { class: `menu${shared ? ' shared' : ''}` }, hots, tabs('lobby'), box ? h('section', { class: 'quests' }, box) : h('div', { class: 'quests' }, hole(trip), quests()), side, h('div', { class: 'under' }, crew.row), bubbles);
   if (shared) stage.hole = 0; bubbles.replaceChildren(); show(shared ? 'lobby' : 'menu', el, { scene: 'dock', tune: 'dock', focus: '.mplay .main', title: shared?.title }); stage.heaven = mySky();
   const placeAll = () => {
     const box = (s: string) => el.querySelector(s)!.getBoundingClientRect(), narrow = innerWidth <= 760, k = stage.px.k, top = box('.bar').bottom, low = box('.under').top + scrollY;

@@ -20,7 +20,7 @@ It gets hungry overnight too. Ideas you haven't used in a while drift back towar
 
 It starts with your notes. Point your camera at the page, or open a PDF, a Word file or slides, and the game builds a lesson and a race from them on your own device. If your handwriting is too messy, it says so.
 
-Some of the lesson cards lie to you on purpose, and you have to catch the mistake and fix it. Friends can join your party before you pick the notes, or you can send a link and they race your recorded ship. If they got a question you missed, your results say who to ask.
+Some of the lesson cards lie to you on purpose, and you have to catch the mistake and fix it. Friends can join your party with a code before you pick the notes, or you can send a link and they race your recorded ship. If they got a question you missed, your results say who to ask.
 
 It runs in a browser, or as a Windows app. No account, no ads, no tracking.
 
@@ -65,7 +65,7 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 ## How we tested it
 
 - AI models solved 459 ready questions without seeing our answers. All but one matched, and there the model was wrong. A few questions have changed since.
-- 482 automatic tests cover the rules. Another 68 play the real game in a browser.
+- 484 automatic tests cover the rules. Another 68 play the real game in a browser.
 - In a simulation, a clearly better player wins 88% of races, and missing on purpose wins 8%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.

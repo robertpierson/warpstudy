@@ -23,7 +23,7 @@ No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safa
 
 - Your notes, photos and progress stay in your browser. **Play now** uses no AI and no server.
 - A better lesson can be written by an AI running on your own computer, or by copying a request into any AI chat. Both are optional.
-- **Friends** in the lobby starts a party, before or after you pick notes. Playing at the same time is off until you turn it on. Sending a race link always works.
+- **Invite** in the lobby opens the friends panel, where you start a party and get a code to share. Nothing connects until you press the button under the warning. Sending a race link always works.
 - To see what a later day looks like without waiting, open https://robertpierson.github.io/warpstudy/play.html#tomorrow
 - A Windows download is on the project's GitHub Releases page.
 - The menus come in 14 languages, under **Settings**. An AI translated them and no native speaker has checked them. Privacy and safety lines stay in English, except in Spanish.

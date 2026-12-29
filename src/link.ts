@@ -21,6 +21,12 @@ async function through(u: Uint8Array, t: GenericTransformStream, max: number) {
 const cleanName = (s: unknown) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 16) : '') || 'Pilot';
 export const newRoom = () => { const u = crypto.getRandomValues(new Uint8Array(4)); return b64(u); };
 /** The secret for one live race: 128 random bits, carried only in that race's link. */
+/** A party code you can read out loud: 12 letters and numbers, with no I, O, 0 or 1. Inside it is as long as any other room name. */
+const PARTY = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'warpstudy-';
+export const newParty = () => ROOM + [...crypto.getRandomValues(new Uint8Array(12))].map((b) => PARTY[b & 31]).join('');
+export const partyWords = (room: string) => room.slice(ROOM.length).replace(/(.{4})(?=.)/g, '$1-');
+/** The room a party link or a typed code means, or nothing. */
+export function partyCode(text: string): string | null { const m = /#p=([\w-]+)/.exec(text), t = m ? m[1] : text.trim(); if (m && /^[\w-]{22}$/.test(t)) return t; const c = t.toUpperCase().replace(/[\s-]/g, ''); return /^[2-9A-HJ-NP-Z]{12}$/.test(c) ? ROOM + c : null; }
 export const newSecret = () => b64(crypto.getRandomValues(new Uint8Array(16)));
 /** A run from outside: right shape, never falling, never past what an answer can fly. */
 export function mendRun(r: unknown): Run | null {
@@ -78,5 +84,5 @@ export const SITE = 'https://robertpierson.github.io/warpstudy/';
 const front = (base: string) => (base.startsWith('http') ? base : SITE).split('#')[0].split('?')[0].replace(/play\.html$/, '');
 export const linkFor = (code: string, base = location.href) => `${front(base)}#r=${code}`;
 /** A party link holds only the party's secret. The race comes later, from whoever picks the notes. */
-export const partyLink = (secret: string, base = location.href) => `${front(base)}#p=${secret}`;
+export const partyLink = (secret: string, base = location.href) => `${front(base)}#p=${secret.replace(ROOM, '')}`;
 export const fileFor = (title: string, link: string) => `A WarpStudy race: ${title}\nOpen the game, press Friends, then paste it. Or open this link:\n\n${link}\n`;

@@ -32,3 +32,10 @@ it('a party passes on the race someone picked, and ships only show in the race t
   const r = fake(), got: string[] = []; r.live.onOffer = (id, t) => got.push(id + t); r.live.offer('R1mine'); expect(r.sent).toContain('R1mine'); r.offers('a', 'R1abc'); r.offers('a', { evil: 1 }); r.offers('a', 'hello'); r.offers('a', 'R1' + 'x'.repeat(200000)); r.offers('a', null); expect(got).toEqual(['aR1abc']);
   r.says('a', { name: 'Maya', eq, d: [100], at: 'one' }); r.says('b', { name: 'Leo', eq, d: [] }); expect(liveRunners(r.live, 5, 'two').map((x) => x.name)).toEqual(['Leo']); expect(liveRunners(r.live, 5, 'one').length).toBe(2);
 });
+it('a party code can be typed any way, and nothing else counts as one', async () => {
+  const { newParty, partyCode, partyLink, partyWords } = await import('../src/link.ts'); const room = newParty(), words = partyWords(room); expect(room).toMatch(/^[\w-]{22}$/); expect(words).toMatch(/^(\w{4}-){2}\w{4}$/);
+  for (const t of [words, words.toLowerCase(), words.replace(/-/g, ' '), partyLink(room, 'https://x.y/play.html')]) expect(partyCode(t)).toBe(room); for (const t of ['', 'hello', 'O0I1-O0I1-O0I1', '<img src=x>', words + 'A']) expect(partyCode(t)).toBe(null);
+});
+it('a blocked name stays blocked when you meet it again', async () => {
+  const { S, blocked, meet } = await import('../src/save.ts'); S.pals = [{ name: 'Rude', eq: S.eq, when: 1, no: true }]; meet('Rude', S.eq); meet('Nice', S.eq); expect(blocked('Rude')).toBe(true); expect(blocked('Nice')).toBe(false); expect(S.pals).toHaveLength(2);
+});

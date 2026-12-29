@@ -1,6 +1,9 @@
+import { mendEq } from './items.ts';
 import { GRADES, LANGS, type Difficulty, type Learner } from './tuning.ts';
 import type { ClockSetting } from './clock.ts';
 import type { Deck } from './types.ts';
+/** Someone you flew with, kept on this device only. `no` means blocked. */
+export type Pal = { name: string; eq: Equip; when: number; no?: true };
 export type Equip = { ship: string; skin: string; trail: string; beam: string; launch: string; victory: string; banner: string };
 export type Run = { name: string; eq: Equip; d: number[]; own?: boolean; first?: number; fixed?: number }; // d: plain distance after each question, then the final one
 export type Idea = { seen: number; first: number; clues: number; slow: number; last: number };
@@ -14,7 +17,7 @@ export type Save = {
   v: 1; ask: boolean | null; coins: number; xp: number; owned: string[]; eq: Equip; name: string; races: number;
   set: { music: number; fx: number; mute: boolean; clock: ClockSetting; ready: boolean; motion: 'auto' | 'less' | 'full'; fewer: boolean; contrast: boolean; read: boolean; spelling: boolean; learner: Learner; diff: Difficulty; lang: string; live: boolean; still: boolean; power: 'auto' | 'low' | 'high'; quick: boolean; mode: 'quick' | 'full' | 'zen' | 'fix'; text: 'normal' | 'large' | 'huge'; roomy: boolean; voice: 'slow' | 'normal' | 'fast'; reasons: boolean; auto: boolean; tunes: 'all' | 'menu' | 'race'; names: boolean; grade: string };
   best: Record<string, { dist: number; run: Run }>; past: PastRace[]; resume: Resume | null; lessons: string[]; pick: string; ideas: Record<string, Idea>; pace: Record<string, number>; retired: string[];
-  review: Review[]; paid: Record<string, number>; paidDay: string; gifts: number; giftDay: string; missions: { day: string; list: string[]; got: Record<string, number>; done: string[] };
+  review: Review[]; paid: Record<string, number>; paidDay: string; gifts: number; giftDay: string; pals: Pal[]; missions: { day: string; list: string[]; got: Record<string, number>; done: string[] };
   decks: Record<string, Deck>; ai: { url: string; model: string; kind: 'ollama' | 'openai' } | null; launches: number; seen: string[];
   stars: Record<string, Star>; recall: Book['recall']; recallDay: string;
 };
@@ -22,7 +25,7 @@ export const fresh = (): Save => ({
   v: 1, ask: null, coins: 0, xp: 0, owned: ['ship:swift', 'skin:ember', 'trail:dust', 'beam:classic', 'launch:straight', 'victory:roll', 'banner:plain'],
   eq: { ship: 'swift', skin: 'ember', trail: 'dust', beam: 'classic', launch: 'straight', victory: 'roll', banner: 'plain' }, name: '', races: 0,
   set: { music: 0.5, fx: 0.7, mute: false, clock: 'normal', ready: false, motion: 'auto', fewer: false, contrast: false, read: false, spelling: false, learner: 'middle', diff: 'medium', lang: 'en', live: false, still: false, power: 'auto', quick: true, mode: 'quick', text: 'normal', roomy: false, voice: 'normal', reasons: true, auto: false, tunes: 'all', names: true, grade: '' },
-  best: {}, past: [], resume: null, lessons: [], pick: '', ideas: {}, pace: {}, retired: [], review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', missions: { day: '', list: [], got: {}, done: [] }, decks: {}, ai: null, launches: 0, seen: [], stars: {}, recall: { right: 0, tries: 0 }, recallDay: '',
+  best: {}, past: [], resume: null, lessons: [], pick: '', ideas: {}, pace: {}, retired: [], review: [], paid: {}, paidDay: '', gifts: 0, giftDay: '', pals: [], missions: { day: '', list: [], got: {}, done: [] }, decks: {}, ai: null, launches: 0, seen: [], stars: {}, recall: { right: 0, tries: 0 }, recallDay: '',
 });
 const KEY = 'warpstudy.v1', plain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 /** Copies only values whose shape matches, so an old, broken or edited save can never crash the game. */
@@ -53,6 +56,7 @@ export function clean(x: unknown): Save {
   if (!plain(x) || !plain(x.stars)) s.stars = Object.fromEntries(Object.entries(s.ideas).filter(([k, i]) => plain(i) && Number.isFinite(i.last) && !s.decks[k.split('#')[0]]?.plain).map(([k, i]) => [k, { last: i.last } as Star])); // a save from before the sky: what you flew is there as outlines
   s.stars = Object.fromEntries(Object.entries(s.stars).filter(([, r]) => plain(r) && Number.isFinite(r.last)).map(([k, r]) => [k, { last: r.last, step: whole(r.step, 3), days: whole(r.days, 9999), back: whole(r.back, 9999), lit: r.lit === true || r.bright === true, bright: r.bright === true, missed: r.missed === true, sure: r.sure === true, used: Array.isArray(r.used) ? r.used.filter((u) => typeof u === 'string').slice(-20) : [] }]));
   s.recall.tries = whole(s.recall.tries, 1e6); s.recall.right = whole(s.recall.right, s.recall.tries);
+  s.pals = (Array.isArray(s.pals) ? s.pals : []).filter((p) => p && typeof p.name === 'string' && p.name && typeof p.when === 'number').slice(0, 60).map((p) => ({ name: p.name.slice(0, 16), eq: mendEq(p.eq), when: p.when, ...(p.no ? { no: true as const } : {}) }));
   s.missions.list = s.missions.list.filter((m) => typeof m === 'string');
   if (s.ask !== true && s.ask !== false) s.ask = null;
   if (s.resume && (!plain(s.resume) || !Array.isArray(s.resume.order) || !Array.isArray(s.resume.events))) s.resume = null;
@@ -69,3 +73,6 @@ export function wipe() { try { localStorage.removeItem(KEY); } catch { /* nothin
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const lessMotion = () => S.set.motion === 'less' || (S.set.motion === 'auto' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (typeof addEventListener === 'function') { addEventListener('pagehide', flush); }
+export const blocked = (name: string) => S.pals.some((p) => p.no && p.name === name);
+/** Remembers someone you flew with. A blocked name stays blocked. */
+export function meet(name: string, eq: Equip) { name = name.slice(0, 16); if (!name || name === S.name) return; const old = S.pals.find((p) => p.name === name); if (old && Date.now() - old.when < 6e4) return; S.pals = [{ name, eq, when: Date.now(), ...(old?.no ? { no: true as const } : {}) }, ...S.pals.filter((p) => p !== old)].slice(0, 60); keep(); }

@@ -2,9 +2,9 @@
 import { img, screen, shipPic, show } from '../app.ts';
 import { btn, fill, h, say, toast } from './dom.ts';
 import { T } from '../i18n.ts';
-import { S, keep, type PastRace } from '../save.ts';
+import { S, keep, type PastRace, blocked, meet } from '../save.ts';
 import { CHEERS, join, liveRunners, type Live } from '../live.ts';
-import { newRoom, newSecret, pack, partyLink, unpack, type Shared } from '../link.ts';
+import { newRoom, newSecret, pack, partyLink, unpack, type Shared, newParty, partyCode, partyWords } from '../link.ts';
 import { pickQuestions, type RaceCtl } from '../racectl.ts';
 import { randomSeed } from '../rng.ts';
 import { extraLobby, lobby } from './lobby.ts';
@@ -12,7 +12,7 @@ import { nameBox } from './settings.ts';
 import { extraResults } from './results.ts';
 import { liveHook } from './raceview.ts';
 import { copyText, extraFriends, invited, sender } from './friends.ts';
-import { menu, tripFor } from './menu.ts';
+import { extra, menu, tripFor } from './menu.ts';
 import { topicById } from '../topics/index.ts';
 import type { Trip } from '../learn.ts';
 import { fx } from '../audio.ts';
@@ -28,7 +28,7 @@ let pick: { from: string; race: Shared } | null = null, state: HTMLElement | und
 const mySlot = (ctl?: RaceCtl, at?: string) => ({ name: S.name || T('Friend'), eq: S.eq, d: ctl ? ctl.runLine().map(Math.round) : [], done: !!ctl?.me.done, ...(at ? { at } : {}) });
 function enter(code: string, party = false) {
   if (room?.code === code) return; drop(); const mine = (room = { code, live: null as Live | null, since: Date.now(), party }); clearInterval(watch); watch = setInterval(() => { if (!party && !HERE.has(screen)) drop(); else if (!mine.live || mine.live.quiet) changed(); }, 2500) as unknown as number;
-  join(code).then((l) => { if (room !== mine) return l.leave(); mine.live = l; l.send(mySlot()); l.onChange = () => changed(); l.onOffer = (id, text) => { void unpack(text, ready).then((r) => { if (room !== mine || !r.ok || r.race.live !== code) return; const from = l.pilots.get(id)?.name ?? T('Friend'); pick = { from, race: { ...r.race, from } }; if (!HERE.has(screen)) toast(T('{n} picked {t}. Fly it from the lobby.', { n: from, t: r.race.title })); extraLobby.redraw?.(); }); }; changed(); }, () => { /* no network: recorded ships still fly */ });
+  join(code).then((l) => { if (room !== mine) return l.leave(); mine.live = l; l.send(mySlot()); l.onChange = () => changed(); l.onOffer = (id, text) => { void unpack(text, ready).then((r) => { if (room !== mine || !r.ok || r.race.live !== code) return; const who = l.pilots.get(id)?.name; if (who ? blocked(who) : S.pals.some((p) => p.no)) return; const from = who ?? T('Friend'); pick = { from, race: { ...r.race, from } }; if (!HERE.has(screen)) toast(T('{n} picked {t}. Fly it from the lobby.', { n: from, t: r.race.title })); extraLobby.redraw?.(); }); }; changed(); }, () => { /* no network: recorded ships still fly */ });
 }
 /** The switch with its warning beside it. */
 export function liveSwitch(then: () => void): HTMLElement {
@@ -36,17 +36,17 @@ export function liveSwitch(then: () => void): HTMLElement {
   return h('div', { class: 'col' }, h('h3', null, T('Live races are off')), h('p', null, T('Live lets friends fly at the same time. Players\' devices connect directly, so they can see each other\'s network address. That can show roughly where you are. Only use it with people you know.')), h('p', { style: 'font-weight:750' }, T('Ask a grown-up first if you\'re under 18.')), h('div', { class: 'row' }, btn(T('Turn live races on'), () => { S.set.live = true; keep(); then(); }, 'small')));
 }
 const words = () => { const n = here().map((p) => p.name).join(', '); return n ? T('In your party: {n}.', { n }) : Date.now() - (room?.since ?? 0) > 2e4 ? T('Nobody here yet. They need this link open. Some school networks block it.') : T('Waiting for friends...'); };
-const home = () => { extraLobby.redraw?.(); if (state?.isConnected) { const w = words(); if (state.textContent !== w) state.textContent = w; } };
+const home = () => { for (const p of here()) meet(p.name, p.eq); extraLobby.redraw?.(); if (state?.isConnected) { const w = words(); if (state.textContent !== w) state.textContent = w; } };
 /** Friends first, notes later: the link only opens the party. */
 function partyBox(again: () => void): HTMLElement {
-  if (!S.set.live) return liveSwitch(again);
-  if (!room?.party) return h('div', { class: 'col' }, h('h2', null, T('Your party')), h('p', null, T('Get everyone in first. Pick the notes after.')), h('div', { class: 'row' }, btn(T('Start a party'), () => { const code = newSecret(); agreed.add(code); changed = home; enter(code, true); again(); }, 'main')), h('details', null, h('summary', null, T('What friends can see')), liveSwitch(again)));
-  const box = h('input', { type: 'text', readonly: true, 'aria-label': T('The link') }), link = partyLink(room.code); box.value = link; const copy = btn(T('Copy the link'), () => copyText(copy, link, box), 'main'); state = h('p', { role: 'status', class: 'mint', style: 'font-weight:750' }, words());
-  return h('div', { class: 'col' }, h('h2', null, T('Your party')), state, box, h('div', { class: 'row' }, copy, btn(T('Leave the party'), () => { drop(); extraLobby.redraw?.(); again(); }, 'ghost')), h('p', { class: 'small dim' }, T('When anyone picks notes and presses Play, everyone gets the same race.')));
+  const start = () => { S.set.live = true; keep(); const code = newParty(); agreed.add(code); changed = home; enter(code, true); fx('cheer'); extraLobby.redraw?.(); again(); };
+  if (!room?.party) return h('div', { class: 'col' }, h('p', null, T('Get everyone in first. Pick the notes after.')), S.set.live ? null : [h('p', { class: 'small' }, T('Players\' devices connect directly, so they can see each other\'s network address. That can show roughly where you are. Only use it with people you know.')), h('p', { class: 'small', style: 'font-weight:750' }, T('Ask a grown-up first if you\'re under 18.'))], btn(T('Start a party'), start, 'main'), S.set.live && h('details', null, h('summary', null, T('What friends can see')), liveSwitch(again)));
+  const code = partyWords(room.code), box = h('input', { type: 'text', readonly: true, class: 'code', 'aria-label': T('Party code') }), link = partyLink(room.code); box.value = code; const copy = btn(T('Copy the link'), () => copyText(copy, link), 'main'), short = btn(T('Copy the code'), () => copyText(short, code, box), ''); state = h('p', { role: 'status', class: 'mint', style: 'font-weight:750' }, words());
+  return h('div', { class: 'col' }, state, box, h('div', { class: 'row' }, copy, short), h('p', { class: 'small dim' }, T('When anyone picks notes and presses Play, everyone gets the same race.')), btn(T('Leave the party'), () => { drop(); extraLobby.redraw?.(); again(); }, 'small ghost'));
 }
 /** What a party link opens. Nothing connects until the button is pressed. */
 export function joinParty(code: string) {
-  if (!/^[\w-]{22}$/.test(code)) return menu();
+  const room = partyCode('#p=' + code); if (!room) return menu(); code = room;
   show('joinparty', h('main', { class: 'page', style: 'max-width:680px' }, h('div', { class: 'top' }, h('h1', null, T('Join the party?'))), h('div', { class: 'panel col' }, nameBox(), h('p', null, T('Players\' devices connect directly, so they can see each other\'s network address. That can show roughly where you are. Only use it with people you know.')), h('p', { style: 'font-weight:750' }, T('Ask a grown-up first if you\'re under 18.')),
     h('div', { class: 'row' }, btn(T('Join the party'), () => { S.set.live = true; keep(); agreed.add(code); changed = home; enter(code, true); menu(); }, 'main big'), btn(T('Not now'), () => menu(), 'ghost')))), { scene: 'dock', tune: 'dock', title: T('Join the party?') });
 }
@@ -65,7 +65,7 @@ function lobbyBox(trip: Trip): HTMLElement | null {
   changed(); return fill(box, h('h2', null, T('Live race')), told, who, !room?.party && !trip.from && h('div', { class: 'col' }, h('p', null, T('Send this link. Anyone with it can read these questions and join.')), sender(race))), box;
 }
 export function plugLive() {
-  extraLobby.friends = lobbyBox; extraLobby.crew = here; extraLobby.host = hostRace; extraFriends.live = partyBox;
+  extraLobby.friends = lobbyBox; extraLobby.crew = here; extraLobby.host = hostRace; extraFriends.live = partyBox; extra.join = joinParty; extraFriends.inParty = (name) => !!room?.party && here().some((p) => p.name === name); extraFriends.block = (name) => { for (const [id, p] of room?.live?.pilots ?? []) if (p.name === name) room!.live!.pilots.delete(id); if (pick?.from === name) pick = null; extraLobby.redraw?.(); };
   extraLobby.home = () => { changed = home; const l = room?.live; if (l) { l.onChange = () => changed(); if (!S.past.some((r) => r.live === room!.code)) l.send(mySlot()); } };
   extraLobby.offer = () => (!pick || S.past.some((r) => r.id === pick!.race.room) ? null : btn([h('b', null, T('{n} picked {t}', { n: pick.from, t: pick.race.title })), h('span', null, T('Fly it together'))], () => { fx('cheer'); invited(pick!.race); }, 'main'));
   liveHook.start = (ctl, trip, redraw, cheer) => {

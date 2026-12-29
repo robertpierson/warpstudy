@@ -1,4 +1,5 @@
 // Live races, an extra that is off until someone turns it on. Each player owns one signed slot with their own distances, so nobody can move anyone else.
+import { blocked } from './save.ts';
 import type { Room } from 'trystero';
 import type { Runner } from './racectl.ts';
 import { mendEq } from './items.ts';
@@ -24,7 +25,7 @@ export function track(room: Pick<Room, 'makeUserState' | 'makeAction' | 'onUserL
   const live: Live = { pilots, quiet: true, send: (s) => { void slot.set(s as never); }, cheer: (i) => { void cheers.send(i); }, offer: (r) => { void races.set(r as never); }, leave: () => { live.onChange = live.onCheer = live.onOffer = undefined; void room.leave(); } };
   const gone = (id: string) => { const p = pilots.get(id); if (p && !p.away) { p.away = true; live.onChange?.(); } };
   slot.onChange((v: unknown, c: { userId: string; self: boolean; removed?: boolean }) => {
-    if (c.self) return; if (c.removed) return gone(c.userId); const s = readSlot(v); if (!s) return; if (!pilots.has(c.userId)) { if (pilots.size >= 6) { const old = [...pilots].find(([, p]) => p.away); if (!old) return; pilots.delete(old[0]); } for (const [id, p] of pilots) if (p.away && p.name === s.name) pilots.delete(id); } // the same nickname coming back takes its ship again
+    if (c.self) return; if (c.removed) return gone(c.userId); const s = readSlot(v); if (!s) return; if (blocked(s.name)) { pilots.delete(c.userId); return live.onChange?.(); } if (!pilots.has(c.userId)) { if (pilots.size >= 6) { const old = [...pilots].find(([, p]) => p.away); if (!old) return; pilots.delete(old[0]); } for (const [id, p] of pilots) if (p.away && p.name === s.name) pilots.delete(id); } // the same nickname coming back takes its ship again
     live.quiet = false; pilots.set(c.userId, { ...s, away: false }); live.onChange?.();
   });
   races.onChange((v: unknown, c: { userId: string; self: boolean }) => { if (!c.self && typeof v === 'string' && v.startsWith('R1') && v.length < 200000) live.onOffer?.(c.userId, v); }); // the race itself is checked when it is unpacked

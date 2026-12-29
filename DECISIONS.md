@@ -71,4 +71,6 @@
 - **The video is 2:41, not about 2 minutes.** The spoken jokes need the time. The test for its length now allows up to 3 minutes. I could not read the contest's own limit (Devpost refuses automated visits), so SUBMIT.md says to check it.
 - **The black hole.** The game was a quiz race like others, so forgetting became the villain. It uses the review dates the game already kept, and it changes no scores.
 - Blip, the season, skins, beams, launch styles, victory moves and banners were removed to keep the game simple. Each ship has its own colors now.
+- Party codes are 12 letters and numbers. A shorter one would be easier to type, and also easier for a stranger to guess.
+- All the art is pixel art now. The chest, present and icons are Blender pictures shrunk to a small grid by `tools/pixelart.py`.
 - The video's voice is now Chatterbox (MIT), run on this computer with torch and whisper. None of them are in the game.

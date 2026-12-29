@@ -25,11 +25,12 @@ export const pilotLevel = (xp = S.xp) => Math.floor(xp / XP.perPilot) + 1;
 export function gainXp(n: number): { from: number; to: number } { const from = pilotLevel(); S.xp += Math.max(0, Math.round(n)); return { from, to: pilotLevel() }; }
 export function lessonDone(topic: string): number { if (S.lessons.includes(topic)) return 0; S.lessons.push(topic); S.lessons = S.lessons.slice(-300); gainXp(XP.lesson); mission('lesson'); keep(); return XP.lesson; }
 export const MISSIONS: { id: string; text: string; need: number; on: string }[] = [
-  { id: 'fix3', text: 'Fix 3 mistakes', need: 3, on: 'fixed' }, { id: 'lesson1', text: 'Finish one lesson', need: 1, on: 'lesson' }, { id: 'race1', text: 'Finish a race', need: 1, on: 'race' },
-  { id: 'first5', text: 'Get 5 right on the first try', need: 5, on: 'first' }, { id: 'back2', text: 'Bring back 2 missed questions', need: 2, on: 'back' }, { id: 'clue2', text: 'Take a clue, then get it right, 2 times', need: 2, on: 'cluewin' },
-  { id: 'hard3', text: 'Get 3 hard questions right', need: 3, on: 'hard' }, { id: 'call1', text: 'Call one and land it', need: 1, on: 'call' }, { id: 'after1', text: 'Get an "after" question right', need: 1, on: 'after' }, { id: 'topics2', text: 'Race 2 different topics', need: 2, on: 'topic' },
+  { id: 'fix3', text: 'Repair crew: fix 3 mistakes', need: 3, on: 'fixed' }, { id: 'lesson1', text: 'Fuel up: finish one lesson', need: 1, on: 'lesson' }, { id: 'race1', text: 'Blast off: finish a race', need: 1, on: 'race' },
+  { id: 'first5', text: 'On fire: get 5 right on the first try', need: 5, on: 'first' }, { id: 'back2', text: 'Rob the black hole: take back 2 ideas', need: 2, on: 'back' }, { id: 'clue2', text: 'Phone a friend: take a clue, then get it right, 2 times', need: 2, on: 'cluewin' },
+  { id: 'hard3', text: 'Boss fight: beat 3 hard questions', need: 3, on: 'hard' }, { id: 'call1', text: 'Called it: call one and land it', need: 1, on: 'call' }, { id: 'after1', text: 'Big brain: get an "after" question right', need: 1, on: 'after' }, { id: 'topics2', text: 'Planet hopper: race 2 different topics', need: 2, on: 'topic' },
 ];
-export const MISSION_PAY = 50;
+/** Each mission pays this. All three in one day pay the loot too, which is the price of a crate. */
+export const MISSION_PAY = 50, MISSION_LOOT = 200;
 /** Three a day. Old ones simply change, and nothing is lost. */
 export function missionsToday(day = today()) {
   const m = S.missions; if (m.day === day && m.list.length === 3) return m;
@@ -39,7 +40,7 @@ export function missionsToday(day = today()) {
 export const missionNews: string[] = [];
 export function mission(on: string, n = 1) {
   if (n <= 0) return; const m = missionsToday();
-  for (const id of m.list) { const x = MISSIONS.find((y) => y.id === id); if (!x || x.on !== on || m.done.includes(id)) continue; m.got[id] = Math.min(x.need, (m.got[id] ?? 0) + n); if (m.got[id] >= x.need) { m.done.push(id); S.coins += MISSION_PAY; missionNews.push(x.text); } }
+  for (const id of m.list) { const x = MISSIONS.find((y) => y.id === id); if (!x || x.on !== on || m.done.includes(id)) continue; m.got[id] = Math.min(x.need, (m.got[id] ?? 0) + n); if (m.got[id] >= x.need) { m.done.push(id); S.coins += MISSION_PAY; missionNews.push(x.text); if (m.done.length === 3) { S.coins += MISSION_LOOT; missionNews.push('All three missions'); } } }
   keep();
 }
 export type Understood = { card: number; state: 'knew' | 'fixed' | 'shaky'; why: string; n: number; m: number };

@@ -27,8 +27,8 @@ export const save = (o: object = {}) => JSON.stringify({ v: 1, ask: true, races:
 export async function open(p: Page, o?: object, hash = '') { if (o) await p.addInitScript((s) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, save(o)); const errs: string[] = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('./play.html' + hash); if (!o && !hash) await p.getByRole('button', { name: 'Skip setup' }).click(); return errs; }
 /** Opens one part of Settings. */
 export async function part(p: Page, name: string) { await p.locator('[data-tab=settings]').click(); await p.locator('.parts').getByRole('button', { name, exact: true }).click(); }
-/** Opens the Friends page from the lobby. */
-export const friendsPage = (p: Page) => p.getByRole('button', { name: 'Friends', exact: true }).click();
+/** Opens the friends panel from the lobby. */
+export const friendsPage = (p: Page) => p.getByRole('button', { name: 'Invite a friend' }).first().click();
 /** Back to the lobby from any main page. */
 export const home = (p: Page) => p.locator('[data-tab=lobby], .top .btn').first().click();
 /** Picks a sample on the menu and stays in the lobby. */

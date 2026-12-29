@@ -26,7 +26,7 @@ export function setup(step = 0) {
   ];
   const pips = h('div', { class: 'pips3', role: 'img', 'aria-label': T('Step {a} of {b}', { a: step + 1, b: pages.length }) }, pages.map((_, i) => h('i', { class: i <= step ? 'on' : '' })));
   const fit = () => { const low = innerWidth <= 760, c = document.querySelector('.signup')?.getBoundingClientRect(); stage.setView(low ? { x: 0, y: 0, w: innerWidth, h: Math.max(160, c?.top ?? 200) } : { x: 0, y: 0, w: c?.left ?? innerWidth * 0.55, h: innerHeight }); };
-  stage.show({ ...S.eq }); show('setup', h('main', { class: 'hello' }, h('img', { class: 'brand', src: './logo.svg', alt: APP_NAME, width: '88', height: '52' }), h('section', { class: 'col signup' }, h('div', { class: 'row' }, step > 0 && btn(T('Back'), go(step - 1), 'small ghost'), h('span', { class: 'grow' }, pips), step < 2 && btn(T('Skip setup'), () => { menu(); dispatchEvent(new Event('warp-ready')); }, 'small ghost')), pages[step]())), { scene: 'show', tune: 'dock', leave: () => removeEventListener('resize', fit) }); addEventListener('resize', fit); fit();
+  stage.show({ ...S.eq }); show('setup', h('main', { class: 'hello' }, h('img', { class: 'brand', src: './logo.svg', alt: APP_NAME, width: '264', height: '30' }), h('section', { class: 'col signup' }, h('div', { class: 'row' }, step > 0 && btn(T('Back'), go(step - 1), 'small ghost'), h('span', { class: 'grow' }, pips), step < 2 && btn(T('Skip setup'), () => { menu(); dispatchEvent(new Event('warp-ready')); }, 'small ghost')), pages[step]())), { scene: 'show', tune: 'dock', leave: () => removeEventListener('resize', fit) }); addEventListener('resize', fit); fit();
   volumes();
 }
 /** Only for someone new who came in by the front door. A shared link goes straight to its race. */
