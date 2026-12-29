@@ -190,12 +190,10 @@ export class Stage {
       spots.push({ id: l.id, x: x * px.k, y: l.y * px.k, h: h * px.k, side, gap: Math.round(l.dd - me.dd), dist: l.dd, hidden: false });
     }
     if (this.beamT >= 0) this.beamT += dt; this.mend(me, t);
-    const signs: { v: number; x: number; y: number }[] = []; for (let s = Math.ceil((this.focusDist - 60) / 50) * 50; s <= this.focusDist + 130; s += 50) { if (s <= 0 || s > 1000) continue; const x = Math.round(mid + (s - this.focusDist) * ppu); if (x < v.x || x > v.x + v.w) continue; for (let yy = v.y + 9; yy < v.y + v.h; yy += 4) px.back.rect(x, yy, 1, 2, s % 100 ? C.dusk : C.steel); if (s % 100 === 0) this.gate(x, v, t); signs.push({ v: s, x: x * px.k, y: v.y * px.k }); }
+    const signs: { v: number; x: number; y: number }[] = []; for (let s = Math.ceil((this.focusDist - 60) / 50) * 50; s <= this.focusDist + 130; s += 50) { if (s <= 0 || s > 1000) continue; const x = Math.round(mid + (s - this.focusDist) * ppu); if (x < v.x || x > v.x + v.w) continue; signs.push({ v: s, x: x * px.k, y: v.y * px.k }); }
     for (const m of this.marks) { const x = Math.round(mid + (m.v - this.focusDist) * ppu); if (x > v.x && x < v.x + v.w) { px.back.rect(x, me.y + 2, 1, me.h - 4, m.c); px.back.poly([[x + 1, me.y + 3], [x + 9, me.y + 6], [x + 1, me.y + 9]], m.c); } }
     engine(calm ? 0.2 : me.dd / 1000 + Math.min(1, this.speed / 160)); this.onSpots?.(spots, signs);
   }
-  /** Glowing gate at every zone line. */
-  private gate(x: number, v: Rect, t: number) { const n = Math.floor(v.h / 6), k = this.calm ? 0 : Math.floor(t * 6); for (let i = 0; i < n; i++) { const b = Math.round(Math.sin((i / n) * Math.PI) * 5); this.px.back.rect(x + b, v.y + i * 6 + 1, 2, 4, (i + k) % 5 ? C.violet : C.cyan); } }
   /** Back up, charge, and get smaller on the far side of the hole. */
   private dash(p: Pose, v: Rect) { const e = this.edge, back = ease(e / 1.8) * v.w * 0.14, go = ease((e - 2.15) / 0.5), far = ease((e - 2.7) / 1.5), x = p.x - back; p.x = x + (v.x + v.w * 0.86 - x) * go; p.y += (v.y + v.h * 0.55 - p.y) * go + (e < 2.15 ? Math.sin(e * 60) * e * 0.5 : 0); p.size *= 1 - far * 0.92; }
   private drawEdge(dt: number, me: Lane) {
