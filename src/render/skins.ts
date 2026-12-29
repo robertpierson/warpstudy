@@ -48,7 +48,7 @@ export const SKINS: Skin[] = [
   s('nova', 'First Light', 'cosmic', [C.plum, C.gold, C.butter, C.mauve, C.white, C.ink], 15),
   s('void', 'Edge of Everything', 'cosmic', [C.dusk, C.indigo, C.cyan, C.violet, C.white, C.night], 12, C.violet, C.cyan, 1.5),
   s('gold', 'Solid Gold', 'legendary', [C.gold, C.butter, C.cream, C.orange, C.white, C.mauve], 14, C.butter, C.white),
-  s('prism', 'Prism', 'cosmic', [C.red, C.gold, C.mint, C.silver, C.white, C.deep], 15),
+  s('prism', 'Quicksilver', 'cosmic', [C.navy, C.silver, C.white, C.steel, C.white, C.ink], 15),
   s('cosmos', 'The Whole Sky', 'cosmic', [C.indigo, C.violet, C.pink, C.lilac, C.cyan, C.ink], 18, C.pink, C.cyan),
   s('dawn', 'Daybreaker', 'cosmic', [C.crimson, C.orange, C.gold, C.plum, C.white, C.deep], 19, C.butter, C.pink),
   s('frost', 'Snow Day', 'epic', [C.navy, C.cyan, C.ice, C.steel, C.white, C.ink], 20, C.white, C.ice),

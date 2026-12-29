@@ -5,7 +5,7 @@ import bpy, bmesh, json, math, os, random, sys
 from mathutils import Matrix, Quaternion, Vector as V
 A = sys.argv[sys.argv.index('--') + 1:]; NAME, MODE, REST = A[0], A[1], A[2:]
 DIR = 'tmp/film'; FPS = 30; BEAT = 60 / 104; SHIPS = json.load(open(f'{DIR}/ships.json')); META = json.load(open(f'{DIR}/cues.json'))[NAME]; LEN = META['len']
-TAPS = sorted(c['t'] for c in META['cues'] if c['k'] == 'key'); R = random.Random(7)
+TAPS = sorted(c['t'] for c in META['cues'] if c['k'] == 'key'); R = random.Random(7); BOOMS = sorted(c['t'] for c in META['cues'] if c['k'] == 'boom')
 bpy.ops.wm.read_factory_settings(use_empty=True); SC = bpy.context.scene; COL = SC.collection
 cl = lambda v: max(0.0, min(1.0, v)); mix = lambda a, b, f: a + (b - a) * f
 def ease(v): v = cl(v); return v * v * v * (v * (v * 6 - 15) + 10)
@@ -90,38 +90,66 @@ def paper_plane(parent=None):
         for q in [(0, 1, 2), (0, 2, 5), (0, 5, 3), (0, 3, 4)]: b.faces.new([p[i] for i in q])
     return add(mesh(f), parent=parent, m=mat(CREAM, 0.35, 0.8))
 
-# ---------------------------------------------------------------- the crew: one astronaut, and only the suit color changes
+# ---------------------------------------------------------------- the people: square heads, eyes that stick out, no thoughts
+SKINS = 'f2b48c c98258 8a5338 ffd2ac a5673f'.split(); HAIRS = '3a1f1a 161019 c9702e 5b3a86 e8b04a'.split()
+def dome(r, m, parent):
+    """The upper half of a ball: an eyelid."""
+    def f(b):
+        bmesh.ops.create_uvsphere(b, u_segments=28, v_segments=18, radius=r); bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z < -0.001], context='VERTS')
+    return add(mesh(f, True), parent=parent, m=m)
 class Person:
     def __init__(s, look, loc=(0, 0, 0), face=0.0, sit=False, parent=None):
-        s.root = empty(loc, parent, (0, 0, face)); suit, white, dark = mat(look['suit'], 0, 0.55), mat(PALE, 0, 0.4), mat(INK, 0, 0.12); s.body = b = empty((0, 0, 0), s.root)
-        box((0.64, 0.42, 0.68), (0, 0, 0.73), suit, b, 0.17, seg=6); box((0.5, 0.24, 0.6), (0, 0.29, 0.8), white, b, 0.09, seg=5); box((0.26, 0.04, 0.17), (0, -0.215, 0.8), white, b, 0.02); [ball(0.022, (x, -0.24, 0.8), mat(c, 3), b, n=8) for x, c in ((-0.06, CYAN), (0.06, GOLD))]
-        if sit: [box((0.24, 0.62, 0.24), (x, -0.2, 0.42), suit, b, 0.09) for x in (-0.17, 0.17)]
-        else: [box((0.25, 0.28, 0.46), (x, 0, 0.25), suit, s.root, 0.09) for x in (-0.16, 0.16)]; [box((0.28, 0.4, 0.16), (x, -0.05, 0.08), white, s.root, 0.07) for x in (-0.16, 0.16)]
-        ring(0.23, 0.05, (0, 0, 1.08), suit, b); s.head = h = empty((0, 0, 1.13), b); ball(0.43, (0, 0.02, 0.37), white, h, (1, 0.95, 0.94), 96); ball(0.37, (0, -0.12, 0.37), dark, h, (0.92, 0.86, 0.76), 96); s.eyes = [ball(0.07, (0, 0, 0), mat(WHITE, 2.2), h, (0.8, 0.22, 1.25), 20) for _ in range(2)]
+        s.root = empty(loc, parent, (0, 0, face)); suit, skin, dark = mat(look['suit'], 0, 0.8), mat(look['skin'], 0, 0.6), mat(INK, 0, 0.3); pants, shoe, hair = mat(SLATE, 0, 0.8), mat(PALE, 0, 0.5), mat(look['hair'], 0, 0.75); s.body = b = empty((0, 0, 0), s.root)
+        box((0.62, 0.42, 0.66), (0, 0, 0.73), suit, b, 0.15, seg=6); box((0.36, 0.05, 0.18), (0, -0.21, 0.58), suit, b, 0.03); [rod(0.012, 0.012, 0.2, (x, -0.222, 0.86), mat(CREAM), b, n=8) for x in (-0.07, 0.07)]
+        if sit: [box((0.24, 0.62, 0.24), (x, -0.2, 0.42), pants, b, 0.09) for x in (-0.17, 0.17)]
+        else: [box((0.24, 0.27, 0.46), (x, 0, 0.25), pants, s.root, 0.07) for x in (-0.16, 0.16)]; [box((0.27, 0.42, 0.15), (x, -0.06, 0.08), shoe, s.root, 0.06) for x in (-0.16, 0.16)]
+        ring(0.2, 0.075, (0, 0.02, 1.07), suit, b); s.head = h = empty((0, 0, 1.13), b); box((0.8, 0.7, 0.8), (0, 0.02, 0.37), skin, h, 0.2, seg=8); [ball(0.09, (x * 0.41, 0.03, 0.33), skin, h, (0.5, 0.9, 1.2)) for x in (-1, 1)]; ball(0.062, (0, -0.36, 0.31), mat(look['nose'], 0, 0.5), h, (1.2, 1, 0.85))
+        # eyes: a white ball, a black dot and a lid each. The dots never quite agree.
+        s.eyes = []
+        for x in (-1, 1):
+            e = empty((x * 0.165, -0.29, 0.5), h); ball(0.155, (0, 0, 0), mat(WHITE, 0.25, 0.25), e, n=40); s.eyes.append((x, e, ball(0.052 if x < 0 else 0.062, (0, 0, 0), mat('050308', 0, 0.15), e, (1, 0.5, 1)), dome(0.163, skin, e), box((0.24, 0.05, 0.055), (0, 0, 0), hair, h, 0.02)))
+            if look.get('tired'): [ball(0.13 - 0.012 * k, (x * 0.165, -0.325 - 0.006 * k, 0.375 - 0.03 * k), mat(c, 0, 0.8), h, (1.05, 0.35, 0.34)) for k, c in enumerate(('8a4f86', 'b9717f'))]
+        # mouths, one shown at a time
+        s.lips = {'flat': [box((0.2, 0.03, 0.026), (0.02, -0.335, 0.13), dark, h, 0.01, (0, 0.06, 0))], 'smirk': [box((0.24, 0.03, 0.03), (0.05, -0.335, 0.14), dark, h, 0.012, (0, -0.32, 0))], 'huss': [ball(0.066, (0, -0.33, 0.13), dark, h, (1, 0.3, 1.1)), ring(0.07, 0.02, (0, -0.335, 0.13), mat(look['nose'], 0, 0.5), h, (math.pi / 2, 0, 0))], 'o': [ball(0.12, (0, -0.32, 0.1), dark, h, (0.85, 0.3, 1.15)), ball(0.07, (0, -0.335, 0.03), mat(ROSE), h, (1, 0.3, 0.6))], 'grin': [ball(0.2, (0, -0.31, 0.13), dark, h, (1.15, 0.25, 0.62)), box((0.36, 0.03, 0.07), (0, -0.352, 0.185), mat(WHITE, 0.1, 0.3), h, 0.012), ball(0.09, (0.02, -0.345, 0.06), mat(ROSE), h, (1.1, 0.25, 0.5))]}
+        q = random.Random(5); style = look['style']
+        if style == 'mess':
+            box((0.84, 0.66, 0.2), (0, 0.07, 0.74), hair, h, 0.09)
+            for k in range(26): a = q.uniform(0, 6.28); d = q.uniform(0.05, 0.36); rod(0.085, 0.0, 0.3 + q.random() * 0.16, (math.cos(a) * d, 0.06 + math.sin(a) * d * 0.85, 0.86), hair, h, (-math.sin(a) * d * 2.4 + q.uniform(-0.3, 0.3), math.cos(a) * d * 2.4 + q.uniform(-0.3, 0.3), 0), 7)
+        if style == 'bowl': box((0.88, 0.78, 0.34), (0, 0.04, 0.7), hair, h, 0.13, seg=6); box((0.86, 0.3, 0.4), (0, 0.26, 0.45), hair, h, 0.1)
+        if style == 'mohawk': [box((0.13, 0.2, 0.36 - abs(k - 2) * 0.05), (0, -0.2 + k * 0.13, 0.88), hair, h, 0.04, (-0.25 + k * 0.16, 0, 0)) for k in range(5)]
+        if style == 'cap': c = mat(RED, 0, 0.7); box((0.86, 0.76, 0.26), (0, 0.03, 0.76), c, h, 0.12, seg=6); box((0.6, 0.36, 0.05), (0, -0.46, 0.7), c, h, 0.02); rod(0.12, 0.12, 0.03, (0, -0.36, 0.8), mat(GOLD), h, (math.pi / 2, 0, 0)); box((0.84, 0.2, 0.2), (0, 0.28, 0.5), hair, h, 0.08)
         if look.get('phones'):
-            c = mat(look['phones'], 1.2, 0.4); ring(0.47, 0.035, (0, 0.04, 0.4), mat(STEEL, 0, 0.3), h, (math.pi / 2, 0, 0), 0.5); [rod(0.17, 0.17, 0.12, (x * 0.45, 0.04, 0.36), mat(SLATE, 0, 0.4), h, (0, math.pi / 2, 0), 28) for x in (-1, 1)]; [ring(0.105, 0.02, (x * 0.515, 0.04, 0.36), c, h, (0, math.pi / 2, 0)) for x in (-1, 1)]
+            c = mat(look['phones'], 1.2, 0.4); ring(0.5, 0.04, (0, 0.06, 0.4), mat(STEEL, 0, 0.3), h, (math.pi / 2, 0, 0), 0.5); [rod(0.17, 0.17, 0.12, (x * 0.47, 0.05, 0.36), mat(SLATE, 0, 0.4), h, (0, math.pi / 2, 0), 28) for x in (-1, 1)]; [ring(0.105, 0.02, (x * 0.535, 0.05, 0.36), c, h, (0, math.pi / 2, 0)) for x in (-1, 1)]
         s.arms = []
         for x in (-1, 1):
-            u, f = (add(mesh(lambda b_, r=r: bmesh.ops.create_cone(b_, cap_ends=True, segments=16, radius1=r, radius2=r * 0.88, depth=1), True), parent=b, m=suit) for r in (0.105, 0.095)); j = ball(0.105, (0, 0, 0), suit, b, n=14); ball(0.12, (x * 0.33, 0, 0.95), suit, b, n=14); hd = empty((0, 0, 0), b); ball(0.105, (0, 0, 0), white, hd, n=16); s.arms.append((x, u, f, j, hd))
-    def pose(s, lid=0.0, gaze=(0, 0), brow=0.0, mouth='flat', tilt=0.0, nod=0.0, turn=0.0, bob=0.0, hands=((-0.42, -0.1, 0.5), (0.42, -0.1, 0.5)), lean=0.0, mad=0.0):
-        s.body.location.z = bob; s.body.rotation_euler = (lean, 0, 0); s.head.rotation_euler = (nod, tilt, turn); big = 1.35 if mouth == 'o' else 1.0; lid = max(lid, 0.5) if mouth == 'grin' else lid
-        for x, e in zip((-1, 1), s.eyes):
-            X, Z = x * 0.115 + gaze[0] * 0.05, 0.385 + gaze[1] * 0.07; e.location = (X, -0.125 - 0.318 * max(0, 1 - (X / 0.34) ** 2 - ((Z - 0.37) / 0.281) ** 2) ** 0.5, Z); e.scale = (big * (1.25 if mouth == 'grin' else 1), 1, max(0.08, 1 - lid) * big); e.rotation_euler = (0, x * (mad * 1.5 - brow * 0.08 - (0.3 if mouth == 'smirk' and x > 0 else 0)), 0)
+            u, f = (add(mesh(lambda b_, r=r: bmesh.ops.create_cone(b_, cap_ends=True, segments=16, radius1=r, radius2=r * 0.88, depth=1), True), parent=b, m=suit) for r in (0.105, 0.095)); j = ball(0.105, (0, 0, 0), suit, b, n=14); ball(0.12, (x * 0.33, 0, 0.95), suit, b, n=14); hd = empty((0, 0, 0), b); ball(0.1, (0, 0, 0), skin, hd, n=16); s.arms.append((x, u, f, j, hd))
+    def pose(s, lid=0.0, gaze=(0, 0), brow=0.0, mouth='flat', tilt=0.0, nod=0.0, turn=0.0, bob=0.0, hands=((-0.42, -0.1, 0.5), (0.42, -0.1, 0.5)), lean=0.0, mad=0.0, pop=1.0):
+        s.body.location.z = bob; s.body.rotation_euler = (lean, 0, 0); s.head.rotation_euler = (nod, tilt, turn); pop *= 1.22 if mouth == 'o' else 1.12 if mouth == 'grin' else 1.0
+        for k, parts in s.lips.items(): [setattr(o, 'hide_render', k != mouth) for o in parts]
+        for x, e, dot, lid_, br in s.eyes:
+            e.scale = (pop,) * 3; d = V((gaze[0] * 0.55 + x * 0.16, -1, gaze[1] * 0.55 + x * 0.05)).normalized(); dot.location = d * 0.143; dot.rotation_euler = d.to_track_quat('-Y', 'Z').to_euler(); lid_.rotation_euler = (mix(-0.75, 1.5, cl(lid + (0.1 if x > 0 else 0))), 0, 0)
+            br.location = (x * 0.17, -0.37, 0.69 + 0.045 * brow * (1.0 if x < 0 else 0.7) + 0.03 * (pop - 1)); br.rotation_euler = (0, x * (mad * 1.6 - brow * 0.1), 0)
         for (x, u, f, j, hd), t in zip(s.arms, hands):
             a, t = V((x * 0.34, 0, 0.94)), V(t); d = t - a; m = d.length; k = max(0, 0.33 ** 2 - (min(m, 0.65) / 2) ** 2) ** 0.5; bend = V((x * 0.75, 0.35, -0.75)); bend -= bend.project(d) if m > 0.01 else V(); el = (a + t) / 2 + bend.normalized() * k; limb(u, a, el); limb(f, el, t); j.location = el; hd.location = t
     @staticmethod
-    def mouthpos(): return (0, -0.5, 1.14)
-KID = dict(suit=VIOLET, phones=PINK); BORED = dict(suit=SEA); DJ = dict(suit=PINK, phones=GOLD); PIZZA = dict(suit=RED)
+    def mouthpos(): return (0, -0.5, 1.27)
+KID = dict(suit=VIOLET, phones=PINK, skin=SKINS[0], nose='e08a72', hair=HAIRS[0], style='mess', tired=True); BORED = dict(suit=SEA, skin=SKINS[3], nose='f0a088', hair=HAIRS[2], style='bowl'); DJ = dict(suit=PINK, phones=GOLD, skin=SKINS[2], nose='6d3f2a', hair=CYAN, style='mohawk'); PIZZA = dict(suit=RED, skin=SKINS[1], nose='a8603e', hair=HAIRS[1], style='cap')
 def crew_mesh(seed):
     """One party guest as a single light mesh, so there can be a hundred."""
-    suit = (RED, CYAN, GOLD, MINT, PINK, LILAC, ORANGE, SEA)[seed % 8]; up = seed % 3 == 0; b = bmesh.new()
+    suit = (RED, CYAN, GOLD, MINT, PINK, LILAC, ORANGE, SEA)[seed % 8]; up = seed % 3 == 0; q = random.Random(seed); b = bmesh.new()
     def join(t, mi): [setattr(f, 'material_index', mi) for f in t.faces]; me = bpy.data.meshes.new('t'); t.to_mesh(me); t.free(); b.from_mesh(me); bpy.data.meshes.remove(me)
     def put(size, at, mi, bev=0.05, rot=0.0): t = bmesh.new(); cube(t, size, bev=bev, seg=2); t.transform(Matrix.Translation(at) @ Matrix.Rotation(rot, 4, 'Y')); join(t, mi)
     def orb(r, at, mi, sc, n=16): t = bmesh.new(); bmesh.ops.create_uvsphere(t, u_segments=n, v_segments=n // 2 + 2, radius=r, matrix=Matrix.Translation(at) @ Matrix.Diagonal((*sc, 1))); join(t, mi)
-    put((0.6, 0.38, 0.64), (0, 0, 0.72), 0, 0.14); put((0.46, 0.22, 0.54), (0, 0.27, 0.78), 1, 0.07); [put((0.23, 0.26, 0.44), (x, 0, 0.24), 0, 0.07) for x in (-0.15, 0.15)]; [put((0.26, 0.36, 0.14), (x, -0.04, 0.07), 1, 0.05) for x in (-0.15, 0.15)]
-    orb(0.42, (0, 0.02, 1.48), 1, (1, 0.95, 0.94), 22); orb(0.36, (0, -0.12, 1.48), 2, (0.92, 0.86, 0.76), 20); [orb(0.06, (x, -0.41, 1.5), 3, (0.8, 0.3, 1.25), 8) for x in (-0.11, 0.11)]
+    put((0.6, 0.38, 0.64), (0, 0, 0.72), 0, 0.14); [put((0.23, 0.26, 0.44), (x, 0, 0.24), 5, 0.07) for x in (-0.15, 0.15)]; [put((0.26, 0.38, 0.14), (x, -0.05, 0.07), 3, 0.05) for x in (-0.15, 0.15)]
+    put((0.78, 0.68, 0.78), (0, 0.02, 1.48), 1, 0.19); a = q.uniform(0, 6.28)
+    for x in (-1, 1): orb(0.14, (x * 0.165, -0.29, 1.6), 3, (1, 1, 1), 18); orb(0.055, (x * 0.165 + math.cos(a + x * 0.7) * 0.045, -0.415, 1.6 + math.sin(a + x * 0.7) * 0.045), 2, (1, 0.5, 1), 10)
+    orb(0.1 if up else 0.05, (0, -0.31, 1.24), 2, (1.2, 0.3, 1.0 if up else 0.7), 12); st = seed % 4
+    if st == 0: put((0.86, 0.76, 0.3), (0, 0.04, 1.82), 4, 0.12)
+    if st == 1: [put((0.13, 0.2, 0.32), (0, -0.2 + k * 0.13, 1.98), 4, 0.04) for k in range(5)]
+    if st == 2: [orb(0.2, (math.cos(k * 1.05) * 0.3, 0.06 + math.sin(k * 1.05) * 0.26, 1.86), 4, (1, 1, 1), 10) for k in range(6)]; orb(0.26, (0, 0.06, 1.98), 4, (1, 1, 1), 12)
+    if st == 3: orb(0.13, (0, 0.05, 2.0), 4, (1, 1, 1), 10); put((0.84, 0.74, 0.18), (0, 0.04, 1.84), 4, 0.08)
     for x in (-1, 1): put((0.18, 0.2, 0.56), (x * 0.38, 0, 1.08 if up else 0.74), 0, 0.08, x * (0.35 if up else -0.2)); orb(0.1, (x * (0.48 if up else 0.43), 0, 1.37 if up else 0.44), 1, (1, 1, 1), 8)
-    me = bpy.data.meshes.new('crew'); b.to_mesh(me); b.free(); [me.materials.append(m) for m in (mat(suit, 0, 0.55), mat(PALE, 0, 0.4), mat(INK, 0, 0.12), mat(WHITE, 2.2))]; me.shade_smooth(); return me
+    me = bpy.data.meshes.new('crew'); b.to_mesh(me); b.free(); [me.materials.append(m) for m in (mat(suit, 0, 0.75), mat(SKINS[(seed * 3) % 5], 0, 0.6), mat(INK, 0, 0.3), mat(WHITE, 0.25, 0.4), mat(HAIRS[(seed * 7) % 5], 0, 0.75), mat(SLATE, 0, 0.8))]; me.shade_smooth(); return me
 
 # ---------------------------------------------------------------- places
 def planet(loc, r, tilt=(0.35, -0.42, 0)):
@@ -247,9 +275,12 @@ def build_shot(r, total=1.0):
         holo.rotation_euler = (0.16, 0.12, 2.7 + t * 0.34); holo.location.z = 1.58 + math.sin(t * 1.6) * 0.015; ringo.hide_render = beam.hide_render = show <= 0; glow(wire, 1.4 + 3 * max(0, 1 - age / 0.25)); li.data.energy = 5 * show * (0.4 + n / 24)
     f.holo = holo; return f
 OVER = (V((1.4, 0.5, 1.9)), V((0.05, -0.95, 1.36)))
+CUT = 5.4
 def build():
     r = Room(3); h = build_shot(r)
-    def f(t): r.tick(t); n, age = r.type(t, TAPS, lid=0.25, nod=0.02, tilt=0.03 * math.sin(t)); h(n, age, t); g = ease(t / LEN); cam(OVER[0] + V((mix(0.2, 0, g), mix(0.25, 0, g), mix(0.1, 0, g))) + sway(t) * (1 - g), OVER[1], 30, (0, -0.8, 1.6), 4)
+    def f(t):
+        r.tick(t); n, age = r.type(t, TAPS, lid=0.25, nod=0.02, tilt=0.03 * math.sin(t)); h(n, age, t); g = ease(t / LEN); cam(OVER[0] + V((mix(0.2, 0, g), mix(0.25, 0, g), mix(0.1, 0, g))) + sway(t) * (1 - g), OVER[1], 30, (0, -0.8, 1.6), 4)
+        if CUT <= t < 8.1: r.type(t, TAPS, lid=0, gaze=(0, -0.2), brow=0.9, nod=0.02); h(n, 9, t, 0); cam((0.12, -1.75, 1.62), (0, -0.05, 1.5), 34)
     return f
 def dive():
     r = Room(3); h = build_shot(r); pic = picture(f'{DIR}/first.png'); dark = r.scr.data.materials[0]; btn = empty((0, 0.012, 0.31), r.lid); box((0.5, 0.03, 0.17), (0, 0, 0), mat(GOLD, 0.75), btn, 0.02); c = bpy.data.curves.new('t', 'FONT'); c.body = 'Launch'; c.size = 0.115; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = 0.004; tx = bpy.data.objects.new('t', c); COL.objects.link(tx); c.materials.append(mat(INK)); tx.parent = btn; tx.location = (0, 0.02, 0); tx.rotation_euler = (math.pi / 2, 0, math.pi); n = 24
@@ -329,5 +360,10 @@ pose = {'phone': phone_}.get(NAME, globals().get(NAME))(); last = round(LEN * FP
 if MODE == 'still': shots = [(f'tmp/s3-{NAME}-{t}.jpg', float(t)) for t in REST]; r.resolution_percentage = 50
 else: part, of = (int(REST[0]), int(REST[1])) if REST else (0, 1); shots = [(f'{DIR}/3d/{NAME}-{i:04d}.jpg', i / FPS) for i in range(last * part // of, last * (part + 1) // of)]
 import time; t0 = time.time()
-for path, t in shots: pose(t); r.filepath = os.path.abspath(path); bpy.ops.render.render(write_still=True)
+def punch(t):
+    """Each boom jumps closer in one frame and shakes, the way a bad meme edit does. A new boom starts from closer still."""
+    past = [b for b in BOOMS if b <= t]
+    if not past: return
+    age = t - past[-1]; d = CAM.data; d.lens *= 1.0 + 0.42 * len(past) + 0.05 * age; k = max(0, 1 - age / 0.45) * 0.03; CAM.location += V((math.sin(t * 91) * k, 0, math.cos(t * 77) * k)); CAM.rotation_quaternion = CAM.rotation_quaternion @ Quaternion((0, 0, 1), (0.07 if len(past) % 2 else -0.07) * min(1, age * 20) + math.sin(t * 60) * k)
+for path, t in shots: pose(t); punch(t); r.filepath = os.path.abspath(path); bpy.ops.render.render(write_still=True)
 print(f'DONE {NAME} {len(shots)} pictures, {(time.time() - t0) / len(shots):.2f} s each')

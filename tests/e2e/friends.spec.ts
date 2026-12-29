@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { answer, choose, flyAll, part, lastOne as finish, open } from './help.ts';
+import { answer, choose, flyAll, part, lastOne as finish, open, friendsPage } from './help.ts';
 /** Everything outside the page's own address is blocked, like a strict school network. */
 const wall = async (p: Page) => { const out: string[] = []; await p.route((u) => u.hostname !== '127.0.0.1' && /^(http|ws)/.test(u.protocol), (r) => { out.push(r.request().url()); return r.abort(); }); return out; };
 const save = (name: string) => ({ name, set: { mute: true, quick: true, clock: 'off' } });
@@ -25,5 +25,5 @@ test('a broken link, a hostile paste and a stray code each get one plain line', 
   for (const [t, say] of [['<img src=x onerror=alert(1)>', 'I could not find a race in that'], ['F1' + 'a'.repeat(60), 'That code got cut off']]) { await box.fill(t); await page.getByRole('button', { name: 'Open it' }).click(); await expect(page.getByText(say)).toBeVisible(); } expect(errs).toEqual([]);
 });
 test('friends screens have no serious accessibility problem and fit 360 px', async ({ browser }) => {
-  const p = await (await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' })).newPage(); await open(p, save('A')); await part(p, 'Friends'); await p.waitForTimeout(500); const r = await new AxeBuilder({ page: p }).analyze(); expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id + ' ' + v.nodes[0].target)).toEqual([]); expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const p = await (await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' })).newPage(); await open(p, save('A')); await friendsPage(p); await p.waitForTimeout(500); const r = await new AxeBuilder({ page: p }).analyze(); expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id + ' ' + v.nodes[0].target)).toEqual([]); expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

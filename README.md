@@ -1,6 +1,6 @@
 # WarpStudy
 
-Learn it, then fly it. WarpStudy turns a topic, or your own notes, into a short lesson and then a spaceship race. The less help you need, the farther your ship goes, all the way to the edge of the universe. Nobody gets knocked out, and speed never scores.
+A black hole eats what you forget. WarpStudy turns your notes into a short lesson and then a spaceship race, and the hole behind you swallows every idea you miss. You fly in and take them back. The less help you need, the farther your ship goes. Nobody gets knocked out, and speed never scores.
 
 It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**, or get the [Windows app](https://github.com/robertpierson/warpstudy/releases/latest). To see a star light up right away, open [the preview that pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
 
@@ -16,13 +16,13 @@ The front page is `index.html` and the game is `play.html`. `npm run build` make
 ## How it works
 
 - **Lesson first.** A guess before the lesson, one big idea, 3 to 5 small cards, then the race.
-- **Teach your co-pilot.** Blip is sure of everything and often wrong. You decide if Blip is right and set it straight. After a race, Blip only knows what you know. Teaching someone else is a real way to learn: in a [2009 study](https://purl.stanford.edu/zm369yx3532), eighth graders who taught a computer character spent more time learning and learned more. I read the summary of that study, not the whole paper, and this version of the idea has not been tested.
+- **Right or wrong?** Near the end of a lesson the game shows an answer that is sometimes wrong. You decide, and fix it if it is.
 - **A wrong guess turns into a clue.** You drop one level and keep going. The first clue is a nudge, the second is the next step, and the third gets you most of the way. None of them gives the answer.
 - **Still stuck? You get an example.** The line in the notes that explains it, then a similar problem solved one step per tap, then your own question again. The clock waits.
 - **"What went wrong?"** After a known mistake you pick from three reasons, twice a race at most. It costs nothing.
-- **The fix-it lap.** Each idea you missed comes back once with new facts, three at most. Getting it right wins back half of what you lost on it.
+- **The black hole.** It trails your ship and grows with every idea you miss. At the end you fly in: each idea comes back once with new facts, three at most. Getting it right wins back half of what you lost on it.
 - **New world questions.** The last question puts an idea somewhere it never appeared. There is one for each of the 43 lesson cards.
-- **Still know it?** Ideas come back after 1, 3, 7 and 14 days. A right first answer on a later day lights that idea's star. A lit star never goes out, and there is no streak.
+- **It gets hungry overnight.** Ideas go back in the hole after 1, 3, 7 and 14 days, and the lobby shows how many it has. A right first answer on a later day lights that idea's star. A lit star never goes out, and there is no streak.
 - **Look-alikes.** Each ready lesson ends on two things that are easy to mix up, side by side. No score.
 - **Ask someone who got it.** In a friend race, if a friend got a question you missed, your results name them and copy a message for you. The game sends nothing.
 - **Call your flight.** Before launch you can guess how many you'll get with no clue. It pays nothing.
@@ -53,15 +53,17 @@ The menus come in 14 languages: English, Spanish, French, Portuguese, German, It
 
 The whole race is inside the link: the questions, the settings and up to 6 recorded ships. No server holds anything. A friend's run comes back as a code under 150 characters. Links have a checksum, so a cut-off one says so instead of breaking.
 
-Live races are off until you turn them on in Settings, because players' devices connect directly and can see each other's network address. Turn it on and friends with the same link fly at the same time, with four set cheers and no chat. If a network blocks it, nothing breaks and the recorded ships fly as usual.
+**Parties.** Press Friends or Invite in the lobby to start one before you have picked any notes. When someone in the party picks notes and presses Play, everyone gets the same race.
 
-## Ships, coins and the season
+Live races are off until you turn them on on the Friends page, because players' devices connect directly and can see each other's network address. Turn it on and friends with the same link fly at the same time, with four set cheers and no chat. If a network blocks it, nothing breaks and the recorded ships fly as usual.
 
-Nothing you wear changes who wins, and nothing costs real money. Coins come from distance flown, a new best and fixed mistakes. They buy ships, skins, trails, beams, launch styles, victory moves and name banners: 155 things in all, drawn by code in this repository. A few only come from the season or the daily gifts. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
+## Ships and coins
+
+Nothing you fly changes who wins, and nothing costs real money. Coins come from distance flown, a new best, fixed mistakes and three small missions a day. They buy ships and trails: 23 ships, each with its own colors, and 28 trails, all drawn by code in this repository. Things you don't have yet show only as a gray shadow in the hangar. Two ships and one trail only come from the daily gifts. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
 
 Crates cost 200 coins. The odds are printed on the page and never change: 42% common, 28% uncommon, 18% rare, 8% epic, 3% legendary, 1% cosmic. A test opens 100,000 of them and compares. The prize is saved before the animation starts, so skipping it is always safe.
 
-XP comes from learning, never from winning. The season has 40 levels and no end date, and the daily gift counts the days you came, so missing one loses nothing.
+The daily gift counts the days you came, so missing one loses nothing.
 
 Judges: the hangar has an "Unlock everything for this visit" switch.
 

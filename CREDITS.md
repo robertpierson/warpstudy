@@ -13,7 +13,8 @@ The lessons and questions were written by Claude Code (Anthropic) for this game.
 | [PP-OCRv5 latin mobile](https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx) by PaddlePaddle | Apache-2.0 | The model that reads letters in a scan, on your device |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT | Runs that model in the browser |
 | [PDF.js](https://github.com/mozilla/pdf.js) | Apache-2.0 | Opens PDF notes on your device |
-| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | The AI voice in the video. Not in the game |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | Made the short sample that the friend's voice in the video copies. Not in the game |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) | MIT | The AI voice in the video, by Resemble AI. Not in the game |
 | [misaki](https://github.com/hexgrad/misaki) | MIT | Turns the video's script into sounds for that voice. Not in the game |
 | [trystero](https://github.com/dmotz/trystero) | MIT | Connecting players in a live race |
 
@@ -27,4 +28,4 @@ The app is the same game inside [Electron](https://github.com/electron/electron)
 
 ## The video
 
-The story scenes were modelled and animated by code in [Blender](https://www.blender.org/) (`tools/story3d.py`). Every model in them was made for this film, and the ships are the game's own. The sound is the game's own.
+The menu icons, coins, chest and present were modelled by code in Blender too (`tools/props3d.py`). The story scenes were modelled and animated by code in [Blender](https://www.blender.org/) (`tools/story3d.py`). Every model in them was made for this film, and the ships are the game's own. The sound is the game's own.

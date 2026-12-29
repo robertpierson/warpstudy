@@ -8,3 +8,5 @@ cover.png       Cover: the page of notes, halfway to being a ship.
 7-results.png   What you understand now comes first. A fixed idea gets the crew cheering.
 8-sky.png       Still know it on another day? Its star lights. This is the preview, which pretends it is tomorrow.
 fold.gif        The page folding into the ship.
+9-hole.png      Inside the black hole, taking a missed idea back.
+10-shop.png     The shop. It can't take real money.

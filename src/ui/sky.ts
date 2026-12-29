@@ -11,7 +11,7 @@ import { T } from '../i18n.ts';
 import { RECALL_PAY } from '../tuning.ts';
 import { deal, randomSeed } from '../rng.ts';
 import { S, keep, today, type Book } from '../save.ts';
-import { alikeFor, copyOf, flight, groups, ideasIn, light, note, whole, type Group, type Item, type Shelf } from '../sky.ts';
+import { alikeFor, copyOf, flight, groups, ideasIn, light, note, ready, whole, type Group, type Item, type Shelf } from '../sky.ts';
 import { TOPICS } from '../topics/index.ts';
 import { Layer } from '../render/layer.ts';
 import { layerUrl } from '../render/pixel.ts';
@@ -30,6 +30,9 @@ const past: number[] = [];
 type Flight = { book: Book; items: Item[]; now: () => number; preview?: boolean; back: () => void };
 const real = (): Flight => ({ book: S, items: flight(S, shelf(), Date.now(), randomSeed(), { skip: S.retired, seen }), now: Date.now, back: menu });
 /** The tile on the topics page, or a small button on the menu. It never says how many are waiting. */
+/** Ideas you missed or have not seen for a while: what the black hole holds. */
+export const eaten = (now = Date.now()) => shelf().flatMap(([id, d]) => ideasIn(id, d)).filter((i) => S.stars[i.key] && (S.stars[i.key].missed || ready(S.stars[i.key], now))).length;
+export const takeBack = () => { const f = real(); return f.items.length ? () => fly(f) : null; };
 export function stillKnow(small = false) { const f = real(); return f.items.length > 0 && btn(small ? T('Still know it?') : [img(skyPic(mySky()[0]), 'pix', 64, 48), h('h2', null, T('Still know it?')), h('span', null, T('Ideas you flew before, on another day.')), h('span', { class: 'small dim' }, T('Up to 6 questions, about 3 minutes.'))], () => { fx('tap'); fly(f); }, small ? 'small' : 'topic first still'); }
 /** The same flight as if a day had passed, on a copy that is thrown away. */
 export function tomorrow(keys: string[], back: () => void) { const book = copyOf(S), now = () => Date.now() + DAY; fly({ book, items: flight(book, shelf(), now(), randomSeed(), { keys, skip: S.retired, seen }), now, preview: true, back }); }

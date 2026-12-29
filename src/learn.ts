@@ -21,7 +21,6 @@ export function wants(topic: string, deck: Deck, seed: number, now = Date.now())
   return [...due, ...deck.questions.filter((q) => !q.twinOf && !due.includes(q.id) && r() < p[ideaState(S.ideas[ideaKey(topic, q.card)])]).map((q) => q.id)];
 }
 export const pilotLevel = (xp = S.xp) => Math.floor(xp / XP.perPilot) + 1;
-export const seasonLevel = (xp = S.xp) => Math.min(XP.seasonLevels, Math.floor(xp / XP.perSeason));
 /** XP only ever goes up. */
 export function gainXp(n: number): { from: number; to: number } { const from = pilotLevel(); S.xp += Math.max(0, Math.round(n)); return { from, to: pilotLevel() }; }
 export function lessonDone(topic: string): number { if (S.lessons.includes(topic)) return 0; S.lessons.push(topic); S.lessons = S.lessons.slice(-300); gainXp(XP.lesson); mission('lesson'); keep(); return XP.lesson; }
@@ -30,18 +29,17 @@ export const MISSIONS: { id: string; text: string; need: number; on: string }[] 
   { id: 'first5', text: 'Get 5 right on the first try', need: 5, on: 'first' }, { id: 'back2', text: 'Bring back 2 missed questions', need: 2, on: 'back' }, { id: 'clue2', text: 'Take a clue, then get it right, 2 times', need: 2, on: 'cluewin' },
   { id: 'hard3', text: 'Get 3 hard questions right', need: 3, on: 'hard' }, { id: 'call1', text: 'Call one and land it', need: 1, on: 'call' }, { id: 'after1', text: 'Get an "after" question right', need: 1, on: 'after' }, { id: 'topics2', text: 'Race 2 different topics', need: 2, on: 'topic' },
 ];
-export const MISSION_PAY = { coins: 30, xp: 40 };
+export const MISSION_PAY = 50;
 /** Three a day. Old ones simply change, and nothing is lost. */
 export function missionsToday(day = today()) {
   const m = S.missions; if (m.day === day && m.list.length === 3) return m;
   const r = rng('m' + day), all = MISSIONS.map((x) => x.id), list: string[] = []; while (list.length < 3) { const x = all.splice(Math.floor(r() * all.length), 1)[0]; list.push(x); }
-  S.missions = { day, list, got: {}, swapped: false, done: [] }; keep(); return S.missions;
+  S.missions = { day, list, got: {}, done: [] }; keep(); return S.missions;
 }
-export const swapMission = (id: string) => { const m = missionsToday(); if (m.swapped || m.done.includes(id)) return; const free = MISSIONS.filter((x) => !m.list.includes(x.id)), r = rng(m.day + id); m.list = m.list.map((x) => (x === id ? free[Math.floor(r() * free.length)].id : x)); m.swapped = true; keep(); };
 export const missionNews: string[] = [];
 export function mission(on: string, n = 1) {
   if (n <= 0) return; const m = missionsToday();
-  for (const id of m.list) { const x = MISSIONS.find((y) => y.id === id); if (!x || x.on !== on || m.done.includes(id)) continue; m.got[id] = Math.min(x.need, (m.got[id] ?? 0) + n); if (m.got[id] >= x.need) { m.done.push(id); S.coins += MISSION_PAY.coins; gainXp(MISSION_PAY.xp); missionNews.push(x.text); } }
+  for (const id of m.list) { const x = MISSIONS.find((y) => y.id === id); if (!x || x.on !== on || m.done.includes(id)) continue; m.got[id] = Math.min(x.need, (m.got[id] ?? 0) + n); if (m.got[id] >= x.need) { m.done.push(id); S.coins += MISSION_PAY; missionNews.push(x.text); } }
   keep();
 }
 export type Understood = { card: number; state: 'knew' | 'fixed' | 'shaky'; why: string; n: number; m: number };

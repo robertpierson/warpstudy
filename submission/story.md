@@ -8,19 +8,19 @@ I run a nonprofit that teaches AI literacy. I wanted something where the AI does
 
 ## What it does
 
-WarpStudy teaches you one idea in a few minutes, then you race a spaceship with it.
+WarpStudy turns your notes into a short lesson, then a spaceship race with a black hole behind you. The black hole eats what you forget. You fly in and take it back.
 
 You guess first, before you know anything. Then come a few small cards, each with a real example and a choice. After that, your page of notes lifts off, folds into a paper plane, and opens into your ship.
 
-Every right answer flies you farther. A clue or a wrong guess means you fly less, but you are never knocked out. If three clues aren't enough, you get a solved problem like yours, one step per tap, and then your own question again.
+Every right answer flies you farther. Miss an idea and the black hole swallows it and grows. A clue or a wrong guess means you fly less, but you are never knocked out. If three clues aren't enough, you get a solved problem like yours, one step per tap, and then your own question again.
 
-What you missed comes back once in a fix-it lap, with new facts. Then one last question puts an idea somewhere it has never been.
+At the end you fly into the black hole. Each idea it ate comes back once with new facts, and a right answer pulls it out. Then one last question puts an idea somewhere it has never been.
 
-On another day, "Still know it?" brings your ideas back. Remember one and its star lights up in your sky. You can see that now: [this link pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
+It gets hungry overnight too. Ideas you haven't used in a while drift back toward it. Remember one and its star lights up in your sky. [This link pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
 
-It starts with your notes. Point your camera at the page, or open a PDF, a Word file or slides, and the game builds a lesson and a race from them on your own device. If your handwriting is too messy, it says so instead of guessing. There are nine samples too, from adding past ten to derivatives.
+It starts with your notes. Point your camera at the page, or open a PDF, a Word file or slides, and the game builds a lesson and a race from them on your own device. If your handwriting is too messy, it says so.
 
-You also get a co-pilot, Blip, who is very sure and often wrong. You have to set Blip straight, because explaining something is a good way to find out if you know it. Send a friend a link and they race your recorded ship. If they got a question you missed, your results say who to ask.
+Some of the lesson cards lie to you on purpose, and you have to catch the mistake and fix it. Friends can join your party before you pick the notes, or you can send a link and they race your recorded ship. If they got a question you missed, your results say who to ask.
 
 It runs in a browser, or as a Windows app. No account, no ads, no tracking.
 
@@ -46,15 +46,13 @@ These methods have evidence behind them. The game itself has not been tested wit
 
 I designed the game and directed Claude Code, which wrote the code, the art, the music and the questions.
 
-It is plain TypeScript. The ships are real 3D shapes drawn very small in 32 colors, so they look like pixel art but can still turn and fold. All the words are normal HTML, so a keyboard can reach them. The story in the video was built by a script in Blender, and the voice is a free AI voice.
+It is plain TypeScript. The ships are real 3D shapes drawn very small in 32 colors, so they look like pixel art but can still turn and fold. All the words are normal HTML, so a keyboard can reach them. The story in the video and the shop's chest and present were built by scripts in Blender, and the voice in the video is a free AI voice.
 
 An AI never decides if you are right. Code does. It knows x(3x + 2) equals 3x² + 2x because it compares them at 18 points.
 
 ## Challenges we ran into
 
-**Folding paper.** Cutting the page along its creases first is what made it look like paper.
-
-**Making help cost something, but not too much.** The fix-it lap first made missing on purpose a decent plan. I changed the numbers until it wasn't.
+**Making help cost something, but not too much.** Taking ideas back from the black hole first made missing on purpose a decent plan. I changed the numbers until it wasn't.
 
 ## Accomplishments that we're proud of
 
@@ -66,8 +64,8 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 
 ## How we tested it
 
-- AI models solved 459 ready questions without seeing our answers. All but one matched, and there the model was wrong. Loose wording was rewritten, and a few questions have changed since.
-- 480 automatic tests cover the rules. Another 66 play the real game in a browser.
+- AI models solved 459 ready questions without seeing our answers. All but one matched, and there the model was wrong. A few questions have changed since.
+- 482 automatic tests cover the rules. Another 68 play the real game in a browser.
 - In a simulation, a clearly better player wins 88% of races, and missing on purpose wins 8%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.

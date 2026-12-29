@@ -23,4 +23,6 @@ export const TOPICS: Topic[] = [
   { id: 'ten', icon: '+', deck: ten, blurb: 'Fill the box of ten. Then count the rest.', about: 'Early grades' },
 ];
 for (const { id, deck } of TOPICS) { deck.examples = EXAMPLES[id]; deck.alike = ALIKE[id]; newWorlds(id, deck.notesText!).forEach((n, i) => Object.assign(deck.lesson.cards[i], { newWorld: n.q, same: n.same })); }
+/** The order the samples are shown in: by subject, easy to hard. */
+export const SHELF = ['ten', 'fractions', 'percent', 'deriv', 'photo', 'cells', 'ww1', 'supply', 'llm'].map((id) => TOPICS.find((t) => t.id === id)!);
 export const topicById = (id: string) => TOPICS.find((t) => t.id === id);

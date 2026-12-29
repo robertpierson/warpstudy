@@ -6,7 +6,7 @@ const probe = (f: string) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', 
 test('every file is there and fits', () => {
   for (const f of ['story.md', 'tagline.txt', 'built-with.txt', 'links.txt', 'SUBMIT.md', 'gallery/cover.png', 'gallery/captions.txt', 'video/demo.mp4', 'video/captions.srt', 'video/thumbnail.png', 'video/youtube.txt']) expect(existsSync(D + f), f).toBe(true);
   expect(text('tagline.txt').trim().length).toBeLessThan(140); expect(text('built-with.txt').trim().split('\n').length).toBeLessThanOrEqual(25);
-  const pics = readdirSync(D + 'gallery').filter((f) => /^\d.*\.png$/.test(f)); expect(pics.length).toBe(8);
+  const pics = readdirSync(D + 'gallery').filter((f) => /^\d.*\.png$/.test(f)); expect(pics.length).toBe(10);
   for (const f of [...pics, 'cover.png']) { const b = readFileSync(D + 'gallery/' + f); expect([b.readUInt32BE(16), b.readUInt32BE(20)], f).toEqual([1500, 1000]); expect(b.length).toBeLessThan(5e6); expect(text('gallery/captions.txt')).toContain(f); }
   for (const f of readdirSync(D + 'gallery').filter((f) => f.endsWith('.gif'))) expect(statSync(D + 'gallery/' + f).size).toBeLessThan(5e6);
 });

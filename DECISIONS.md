@@ -69,3 +69,6 @@
 - Blip was added because kids asked to teach tend to take it more seriously than kids asked to study. The study behind that is linked in the README. It gives no score.
 - The video's voice is Kokoro-82M, run on this computer. Its usual text-to-sound step uses eSpeak NG, which is GPL, so misaki alone does that step instead. None of it is in the game.
 - **The video is 2:41, not about 2 minutes.** The spoken jokes need the time. The test for its length now allows up to 3 minutes. I could not read the contest's own limit (Devpost refuses automated visits), so SUBMIT.md says to check it.
+- **The black hole.** The game was a quiz race like others, so forgetting became the villain. It uses the review dates the game already kept, and it changes no scores.
+- Blip, the season, skins, beams, launch styles, victory moves and banners were removed to keep the game simple. Each ship has its own colors now.
+- The video's voice is now Chatterbox (MIT), run on this computer with torch and whisper. None of them are in the game.

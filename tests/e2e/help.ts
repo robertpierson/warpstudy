@@ -27,10 +27,12 @@ export const save = (o: object = {}) => JSON.stringify({ v: 1, ask: true, races:
 export async function open(p: Page, o?: object, hash = '') { if (o) await p.addInitScript((s) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, save(o)); const errs: string[] = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto('./play.html' + hash); if (!o && !hash) await p.getByRole('button', { name: 'Skip setup' }).click(); return errs; }
 /** Opens one part of Settings. */
 export async function part(p: Page, name: string) { await p.locator('[data-tab=settings]').click(); await p.locator('.parts').getByRole('button', { name, exact: true }).click(); }
+/** Opens the Friends page from the lobby. */
+export const friendsPage = (p: Page) => p.getByRole('button', { name: 'Friends', exact: true }).click();
 /** Back to the lobby from any main page. */
 export const home = (p: Page) => p.locator('[data-tab=lobby], .top .btn').first().click();
 /** Picks a sample on the menu and stays in the lobby. */
-export async function sample(p: Page, topic = 0) { await p.locator('.pickt').click(); await p.locator('.samples .topic:not(.still)').nth(topic).click(); }
+export async function sample(p: Page, topic = 0) { await p.locator('.pickt').click(); await p.locator('.samples .topic:not(.still)').filter({ hasText: TOPICS[topic].deck.title }).first().click(); }
 /** Picks a sample and presses Play: the lesson if it is new, or else the race. */
 export async function choose(p: Page, topic = 0) { await sample(p, topic); await p.getByRole('button', { name: 'Play', exact: true }).click(); }
 export async function toRace(p: Page, topic = 0) { await choose(p, topic); await expect(p.locator('.race')).toBeVisible(); }

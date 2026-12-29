@@ -75,5 +75,8 @@ export function readRun(text: string): { ok: true; room: string; run: Run } | { 
 }
 /** The desktop app has no address of its own, so its links open the website. The front page passes them on to the game. */
 export const SITE = 'https://robertpierson.github.io/warpstudy/';
-export const linkFor = (code: string, base = location.href) => `${(base.startsWith('http') ? base : SITE).split('#')[0].split('?')[0].replace(/play\.html$/, '')}#r=${code}`;
-export const fileFor = (title: string, link: string) => `A WarpStudy race: ${title}\nOpen the game, choose Friends, then Paste a race. Or open this link:\n\n${link}\n`;
+const front = (base: string) => (base.startsWith('http') ? base : SITE).split('#')[0].split('?')[0].replace(/play\.html$/, '');
+export const linkFor = (code: string, base = location.href) => `${front(base)}#r=${code}`;
+/** A party link holds only the party's secret. The race comes later, from whoever picks the notes. */
+export const partyLink = (secret: string, base = location.href) => `${front(base)}#p=${secret}`;
+export const fileFor = (title: string, link: string) => `A WarpStudy race: ${title}\nOpen the game, press Friends, then paste it. Or open this link:\n\n${link}\n`;

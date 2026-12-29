@@ -1,7 +1,7 @@
 import { Pixel, ShipView, type Pose } from '../render/pixel.ts';
 import { trailById } from '../render/trails.ts';
 import { BAYER, C } from '../render/palette.ts';
-import { skinById } from '../render/skins.ts';
+import { skinById, type Skin } from '../render/skins.ts';
 import { rng } from '../rng.ts';
 import { zoneIndex } from '../tuning.ts';
 import { S, lessMotion, type Equip } from '../save.ts';
@@ -9,6 +9,7 @@ import { engine, fx, type Fx } from '../audio.ts';
 import { fps, now, onFrame } from '../time.ts';
 import { Dock, type Rect } from './dock.ts';
 import { Launch, LAUNCH_LEN } from './launch.ts';
+import { drawHole } from './hole.ts';
 import { ambient, drawBeam, sway } from './show.ts';
 import { victoryById, type Path } from './moves.ts';
 import { drawCrew } from './crew.ts';
@@ -22,6 +23,8 @@ type Bit = { x: number; y: number; vx: number; vy: number; g: number; life: numb
 const ease = (v: number) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
 
 /** Runs the one canvas behind the page: the dock, the launch, the race, the end, and a turntable for ships. */
+/** A ship nobody has shown you yet. */
+const SHADOW: Skin = { id: 'shadow', name: '', rarity: 'common', cols: [C.dusk, C.slate, C.slate, C.dusk, C.slate, C.ink] };
 export class Stage {
   px: Pixel; mode: 'dock' | 'launch' | 'race' | 'show' | 'sky' | 'none' = 'dock'; view: Rect = { x: 0, y: 0, w: 1, h: 1 }; private css = { x: 0, y: 0, w: 0, h: 0 }; dock!: Dock; private bare = false; private parked?: ShipView; private shipPoke = -99; private arrive = 0;
   launch?: Launch; private launchT = 0; private launchRate = 1; private launchDone?: () => void; private stills = false;
@@ -74,7 +77,7 @@ export class Stage {
   }
   skipLaunch() { if (this.mode === 'launch') { const d = this.launchDone; this.launchDone = undefined; d?.(); } }
   // ---- race ----
-  startRace(racers: Racer[], me: string, from = 0) {
+  startRace(racers: Racer[], me: string, from = 0) { this.hole = this.holeR = 0; this.near = false;
     this.setMode('race'); this.px.clearShips(); this.me = me; this.focus = me; this.focusDist = from; this.zone = zoneIndex(from); this.zoneT = 9; this.px.zoneA = this.px.zoneB = this.zone; this.px.mix = 0; this.px.bodyOff = [0, 0]; this.bits = [];
     this.lanes = racers.map((r) => ({ ...r, view: this.px.add(new ShipView(r.eq.ship, r.eq.skin, r.kind === 'best')), dd: r.dist, y: 0, h: 0, push: 0, roll: 0, wob: 0, hidden: false, beam: 0 })); this.onZone?.(this.zone);
   }
@@ -112,6 +115,15 @@ export class Stage {
     if (e >= end && e < end + 1.1) { const g = (e - end) / 1.1, R = s * (0.5 + g * 1.7), m = 90; for (let i = 0; i < m; i++) { const a = (i / m) * 6.283; f.rect(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R * 0.72, g < 0.5 ? 3 : 2, g < 0.5 ? 3 : 2, [C.white, C.gold, C.mint][i % 3]); } }
     if (e >= end && this.fixDone) { const d = this.fixDone; this.fixDone = undefined; for (const dx of [-0.6, 0, 0.6]) this.spark(q.x + dx * s, q.y - s * 0.2, 120, [C.gold, C.mint, C.cyan, C.pink, C.white], 150, 70, 1.9, 2); d(); }
   }
+  /** How many ideas the black hole holds. In a race it trails the ship. On the lobby it hangs in the sky. */
+  hole = 0; near = false; private holeR = 0; private holeAt = { x: 0, y: 0 };
+  /** An idea falls in, or comes back out. */
+  eat(n: number) { const l = this.lane(this.me), was = this.hole; this.hole = n; if (!l || this.calm || n === was) return; const p = l.view.pose, h = this.holeAt, inn = n > was, a = inn ? p : h, b = inn ? h : p;
+    for (let i = 0; i < 70; i++) { const life = 0.5 + this.rnd() * 0.6, s = p.size * 0.3; this.bits.push({ x: a.x + (this.rnd() - 0.5) * s, y: a.y + (this.rnd() - 0.5) * s, vx: (b.x - a.x) / life, vy: (b.y - a.y) / life, g: 0, life, age: 0, c: (inn ? [C.cyan, C.ice, C.violet] : [C.gold, C.butter, C.white])[i % 3], s: i % 4 ? 1 : 3 }); } }
+  private chase(dt: number, t: number, me: Lane) {
+    const v = this.view, want = this.hole ? me.h * Math.min(0.34, 0.13 + this.hole * 0.05) * (this.near ? 1.35 : 1) : 0; this.holeR += (want - this.holeR) * (this.calm ? 1 : Math.min(1, dt * 2.5));
+    this.holeAt = { x: v.x + v.w * (this.near ? 0.16 : 0.07) + (this.calm ? 0 : Math.sin(t * 0.9) * 3), y: me.y + me.h * 0.54 }; drawHole(this.px.back, this.holeAt.x, this.holeAt.y, this.holeR, this.calm ? 1 : t);
+  }
   openEdge() { this.edgeOn = true; this.edge = 0; }
   spark(x: number, y: number, n: number, cols: number[], v = 40, g = 0, life = 0.8, s = 1) { if (this.calm) return; if (this.low) n = Math.ceil(n / 2); for (let i = 0; i < n && this.bits.length < 700; i++) { const a = this.rnd() * 6.283, q = v * (0.3 + this.rnd() * 0.7); this.bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, g, life: life * (0.5 + this.rnd() * 0.5), age: 0, c: cols[i % cols.length], s }); } }
   private arriveFx(z: number) {
@@ -136,16 +148,17 @@ export class Stage {
   private drawBits(dt: number) { const f = this.px.front; this.bits = this.bits.filter((b) => (b.age += dt) < b.life); for (const b of this.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += b.g * dt; if (b.age / b.life > 0.7 && Math.floor(b.age * 20) % 2) continue; f.rect(b.x, b.y, b.s, b.s, b.c); } }
   private drawDock(t: number) {
     const { px, dock } = this, still = px.still, p = dock.pad; px.zoneA = px.zoneB = 0; px.scroll = 0;
-    if (this.parked) this.parked.shown = !this.bare; if (this.bare) return; dock.draw(px.back, t, 0, still, skinById(S.eq.skin).cols[0]);
+    if (this.parked) this.parked.shown = !this.bare; if (this.bare) return; dock.draw(px.back, t, 0, still);
     if (!still) ambient(px.back, { x: 0, y: 0, w: px.W, h: px.H * 0.42 }, t, 'dock');
     if (this.over && this.heaven.length) { const k = px.k, r = this.over; for (const p of place(this.heaven, { x: r.x / k, y: r.y / k, w: r.w / k, h: r.h / k })) drawGroup(px.back, p.g, p.x, p.y, p.s, still ? 1 : t); }
+    if (this.hole) { const tall = px.W < px.H; drawHole(px.back, px.W * (tall ? 0.2 : 0.36), px.H * (tall ? 0.17 : 0.24), Math.min(px.W, px.H) * (tall ? 0.05 : 0.045) * (1 + Math.min(8, this.hole) * 0.12), still ? 1 : t); }
     if (this.parked) { const q = t - this.shipPoke, on = q < 1.2, up = on ? Math.sin((q / 1.2) * Math.PI) : 0, land = this.calm ? 0 : 1 - ease((t - this.arrive) / 0.9), bob = still ? 0 : Math.round(Math.sin(t * 1.4) * 1.4); this.parked.pose = { x: p.x, y: p.y + bob - up * 26 - land * 40, size: p.size, roll: 0.45 + (on ? ease(q / 1.2) * Math.PI * 2 : 0) + (still ? 0 : Math.sin(t * 0.7) * 0.06), yaw: 0.5, pitch: up * 0.25 };
       if (on || land > 0.05) for (const j of this.parked.jets) trailById(S.eq.trail).draw(px.back, j.x, j.y, 26, t, 5, trailById(S.eq.trail).c, 2); }
   }
   private drawLaunch(t: number, dt: number) {
     const L = this.launch!, { px } = this; this.launchT += dt * (this.stills ? 1 : this.launchRate); let T = this.launchT, end = LAUNCH_LEN;
     if (this.stills) { const i = Math.min(3, Math.floor(this.launchT / 0.9)); T = [1.0, 2.2, 3.0, 6.1][i]; end = this.launchT >= 3.6 ? 0 : 99; }
-    const alt = L.draw(T, this.stills ? 1 : t) * px.H; px.zoneA = px.zoneB = 0; px.scroll += dt * 20; px.back.d.length && this.dock.draw(px.back, t, alt * 0.9, px.still, skinById(S.eq.skin).cols[0]);
+    const alt = L.draw(T, this.stills ? 1 : t) * px.H; px.zoneA = px.zoneB = 0; px.scroll += dt * 20; px.back.d.length && this.dock.draw(px.back, t, alt * 0.9, px.still);
     if (T > 5.1) L.draw(T, this.stills ? 1 : t);
     if (T >= end) this.skipLaunch();
   }
@@ -164,6 +177,7 @@ export class Stage {
     this.zoneT += dt; const zt = calm ? 1 : ease(this.zoneT / 1.1); px.mix = px.zoneA === px.zoneB ? 0 : zt; const dir = px.zoneB >= px.zoneA ? 1 : -1; px.bodyOff = [-dir * zt * 1.3, dir * (1 - zt) * 1.3]; px.bodyFx = calm ? 0 : Math.max(0, 1 - this.zoneT / 2.2); if (zt >= 1) { px.zoneA = px.zoneB; px.mix = 0; px.bodyOff = [0, 0]; }
     this.rush(dt, t); if (this.edgeOn) this.drawEdge(dt, me); if (!calm && !this.low) ambient(px.back, v, t, 'space', z);
     if (this.stretch > 0) for (let i = 0; i < 46; i++) { const y = v.y + ((i * 61) % 100) / 100 * v.h, x = v.x + v.w - (((t * (240 + (i % 5) * 90) + i * 83) % (v.w + 80))), len = 14 + (i % 4) * 16; px.back.rect(x, y, len * Math.min(1, this.stretch * 1.4), 1, i % 4 === 0 ? C.white : i % 3 ? C.violet : C.ice); }
+    if (me.h) this.chase(dt, t, me);
     // lanes
     let y = v.y; const spots: Spot[] = [], mid = v.x + v.w * this.midF;
     for (const l of this.lanes) {
@@ -195,7 +209,9 @@ export class Stage {
     if (was < 5.2 && e >= 5.2) this.onEnd?.();
   }
   // ---- turntable for the hangar and prizes ----
-  show(eq: Equip) { const was = this.showEq; this.setMode('show'); if (this.showShip && was && was.ship === eq.ship && was.skin === eq.skin) { this.showEq = { ...eq }; return; } if (this.showShip) this.px.remove(this.showShip); this.showEq = { ...eq }; this.showShip = this.px.add(new ShipView(eq.ship, eq.skin)); }
+  /** dark: only the shape of it, in grays. */
+  show(eq: Equip, dark = false) { const was = this.showEq, same = this.showShip && was && was.ship === eq.ship && this.dark === dark; this.setMode('show'); document.documentElement.classList.toggle('shadow', dark); this.dark = dark; this.showEq = { ...eq }; if (same) return; if (this.showShip) this.px.remove(this.showShip); this.showShip = this.px.add(new ShipView(eq.ship, dark ? SHADOW : eq.skin)); }
+  private dark = false;
   private drawShow(t: number, dt: number) {
     const { px } = this, v = this.view, s = this.showShip, e = this.showEq; if (!s || !e) return; px.zoneA = px.zoneB = 7; px.mix = 0; px.scroll += this.calm ? 0 : dt * 16; this.spinA += this.calm ? 0 : dt * 0.6;
     const size = Math.min(v.w * 0.72, v.h * 0.9), x = v.x + v.w * 0.52, y = v.y + v.h * 0.5, tr = trailById(e.trail), f = t - this.showFire; s.pose = { x, y, size, roll: 0.75 + Math.sin(this.spinA) * 0.5, yaw: 0.5 + Math.sin(this.spinA * 0.7) * 0.45 }; const mv = this.flourish(t); if (mv) { const q = s.pose; q.x += (mv.x ?? 0) * size; q.y += (mv.y ?? 0) * size; q.roll! += mv.roll ?? 0; q.pitch! += mv.pitch ?? 0; q.yaw! += mv.yaw ?? 0; q.size *= mv.size ?? 1; } s.update(t, px.H, px.still);

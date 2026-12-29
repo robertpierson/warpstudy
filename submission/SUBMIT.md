@@ -8,7 +8,7 @@ Open the Devpost page for ConstructEd 2026, press "Enter a submission", and fill
 4. **About the project:** paste all of `story.md`
 5. **Built with:** paste the tags from `built-with.txt`, one at a time
 6. **Try it out links:** paste the first three links from `links.txt`
-7. **Image gallery:** upload `gallery/cover.png`, then `1-` to `8-` in order, then `fold.gif`. Captions are in `gallery/captions.txt`
+7. **Image gallery:** upload `gallery/cover.png`, then `9-hole.png`, `1-` to `8-` in order and `10-shop.png`, then `fold.gif`. Captions are in `gallery/captions.txt`
 8. **Video demo link:** upload `video/demo.mp4` to YouTube first, then paste its link. The video is 2:41 long. Check the contest page for a video length limit first: I could not read it
 
 ## Sentences to check, because only you know if they are true

@@ -6,7 +6,6 @@ import { layerUrl } from './render/pixel.ts';
 import { C } from './render/palette.ts';
 import { SUITS, drawCrew } from './scene/crew.ts';
 import { trailById } from './render/trails.ts';
-import { drawBanner } from './render/banners.ts';
 import { S, type Equip } from './save.ts';
 import { T } from './i18n.ts';
 import { music } from './audio.ts';
@@ -30,7 +29,6 @@ export const looks = () => { const c = document.documentElement.classList; c.tog
 const pics = new Map<string, string>();
 export const cached = (key: string, make: () => string) => { let u = pics.get(key); if (!u) { u = make(); if (pics.size > 600) pics.clear(); pics.set(key, u); } return u; };
 /** The player's real ship and skin as a tiny picture. */
-export const bannerPic = (id: string) => cached('b' + id, () => layerUrl(drawBanner(id)));
 export const shipPic = (eq: Equip, w = 44, hh = 26, ghost = false, trail = false) => cached(`s${eq.ship}|${eq.skin}|${w}|${hh}|${ghost}|${trail ? eq.trail : ''}`, () => stage.px.snapshot(eq.ship, eq.skin, w, hh, { size: trail && hh > 40 ? w * 0.6 : Math.min(w * 0.86, hh * (hh > 40 ? 1.2 : 1.75)), x: w / 2 + (trail ? w * (hh > 40 ? 0.17 : 0.12) : 1), roll: 0.8, yaw: 0.5 }, trail ? (l, v) => { const t = trailById(eq.trail); for (const [i, j] of v.jets.entries()) t.draw(l, j.x, j.y, w * 0.4, 1.3, 4, t.c, i + 1); } : undefined, ghost));
 export const crewPic = (i: number, k = 3) => cached(`f${i}|${k}`, () => { const l = new Layer(14 * k, 14 * k); drawCrew(l, SUITS[i % SUITS.length], k, 13 * k, k); return layerUrl(l); });
 export const img = (src: string, cls = 'pix', w?: number, hh?: number) => h('img', { src, alt: '', class: cls, width: w === undefined ? undefined : String(w), height: hh === undefined ? undefined : String(hh) });
@@ -52,4 +50,4 @@ export const zonePic = (i: number) => cached('z' + i, () => {
 });
 export const cluePic = () => cached('clue', () => { const l = new Layer(16, 13); l.rect(0, 4, 5, 5, C.navy); l.rect(1, 5, 3, 3, C.cyan); l.rect(11, 4, 5, 5, C.navy); l.rect(12, 5, 3, 3, C.cyan); l.rect(5, 3, 6, 7, C.silver); l.rect(6, 4, 4, 2, C.white); l.rect(7, 0, 2, 3, C.gold); l.rect(5, 6, 1, 1, C.steel); l.rect(7, 10, 2, 2, C.red); return layerUrl(l); });
 export const toolPic = (k: 'read' | 'on' | 'off' | 'pause') => cached('t' + k, () => { const l = new Layer(11, 11); if (k === 'pause') { l.rect(2, 1, 3, 9, C.white); l.rect(6, 1, 3, 9, C.white); } else if (k === 'read') { l.rect(1, 1, 9, 6, C.white); l.rect(3, 7, 2, 2, C.white); l.rect(3, 3, 5, 1, C.indigo); l.rect(3, 5, 3, 1, C.indigo); } else { l.rect(1, 4, 2, 3, C.white); l.rect(3, 3, 1, 5, C.white); l.rect(4, 2, 1, 7, C.white); if (k === 'on') { l.rect(6, 4, 1, 3, C.cyan); l.rect(8, 2, 1, 7, C.cyan); } else { l.line(6, 4, 9, 7, C.red); l.line(9, 4, 6, 7, C.red); } } return layerUrl(l); });
-export const coinPic = () => cached('coin', () => { const l = new Layer(11, 11); l.disc(5, 5, 5, C.red); l.disc(5, 5, 4, C.gold); l.rect(4, 2, 2, 7, C.butter); l.px(3, 3, C.white); return layerUrl(l); });
+export const coinPic = () => './art/coin.webp';

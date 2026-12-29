@@ -23,7 +23,7 @@ export function pickRow<A extends string>(label: string, list: [A, string][], ge
   const bs = list.map(([v, t]) => btn(t, () => { set(v); keep(); draw(); }, 'small')); draw();
   return h('div', { class: 'col', style: 'gap:.25rem' }, h('h2', { class: 'h3' }, label), h('div', { class: 'row', role: 'group', 'aria-label': label }, bs), note && small);
 }
-export const extraLobby: { friends?: (trip: Trip) => HTMLElement | null; crew?: () => { name: string; eq: Equip }[]; redraw?: () => void } = {};
+export const extraLobby: { friends?: (trip: Trip) => HTMLElement | null; crew?: () => { name: string; eq: Equip }[]; redraw?: () => void; home?: () => void; offer?: () => HTMLElement | null; host?: (topic: string) => boolean } = {};
 const optedOut = (id: string) => S.retired.filter((r) => r.startsWith(id + '/')).map((r) => r.slice(id.length + 1));
 const opt = (label: string, list: [string, string][], now: string, set: (v: string) => void, cls = '') => { const s = h('select', { onchange: () => { set(s.value); keep(); } }, list.map(([v, t]) => h('option', { value: v, selected: v === now }, t))) as HTMLSelectElement; return h('label', { class: `opt ${cls}` }, h('span', null, label), s); };
 /** Everything you choose before a race, in one block, and the way to start it. The menu and the launch pad both use it. */

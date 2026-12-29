@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07061a">
-<meta name="description" content="WarpStudy turns your notes into a short lesson, then a spaceship race. Free, in your browser, with no account.">
+<meta name="description" content="WarpStudy turns your notes into a spaceship race with a black hole behind you. It eats what you forget, and you fly in to take it back. Free, no account.">
 <meta property="og:title" content="WarpStudy">
-<meta property="og:description" content="Your notes, as a spaceship race. Learn it, then fly it to the edge of the universe.">
+<meta property="og:description" content="A black hole eats what you forget. Fly in and take it back.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://robertpierson.github.io/warpstudy/">
 <meta property="og:image" content="https://robertpierson.github.io/warpstudy/site/race.png">
@@ -22,8 +22,8 @@
 <section class="hero">
   <div class="pitch">
     <img class="biglogo" src="./logo.svg" alt="WarpStudy" width="445" height="204">
-    <h1>Your notes, as a spaceship&nbsp;race.</h1>
-    <p>A short lesson first. Then a race where every right answer flies you farther. Free, no account.</p>
+    <h1>A black hole eats what you&nbsp;forget.</h1>
+    <p>Turn your notes into a spaceship race. Miss an idea and the hole behind you swallows it. Fly in and take it back. Free, no account.</p>
     <div class="go"><a class="btn main big" href="./play.html">Play in your browser</a><a class="btn ghost" href="#download">Get the Windows app</a></div>
   </div>
   <div class="flight" id="flight"></div>
@@ -32,37 +32,40 @@
 
 <section class="film" id="film">
   <h2>&ldquo;One more race.&rdquo;</h2>
-  <p>A short film about one worksheet, taken far too seriously. The party is a cartoon and the voice is an AI. Every bit of the game in it is the real thing.</p>
+  <p>A short, dumb film about studying. The people are cartoons and the voice is an AI. The game in it is the real game.</p>
   <video controls preload="none" playsinline poster="./site/film.jpg" width="1280" height="640"><source src="./site/film.mp4" type="video/mp4"><track kind="captions" src="./site/film.vtt" srclang="en" label="English" default></video>
 </section>
 
-<section class="log">
-  <h2>One flight, start to finish</h2>
-  <article><i class="zone" data-zone="0"></i><div><h3>You guess before you're taught</h3><p>It starts with a question you'll probably miss. Then one idea in small cards, and every wrong choice tells you why it's wrong.</p></div><img src="./site/lesson.png" alt="A lesson card asks how many dollars the second cut takes off. The wrong choice is crossed out with its reason." width="1200" height="800" loading="lazy"></article>
-  <article><i class="zone" data-zone="1"></i><div><h3>Your page folds into a ship</h3><p>The sheet of notes you just learned creases itself into a paper plane, and the plane becomes your ship.</p></div><img src="./site/fold.gif" alt="A page of notes folds into a paper plane and then a spaceship." width="720" height="480" loading="lazy"></article>
-  <article><i class="zone" data-zone="4"></i><div><h3>Nobody crashes out</h3><p>Get one wrong and you get a clue, then a bigger one. Still stuck? You see one like it solved, step by step, and try yours again. You keep flying the whole time, and being fast never scores extra.</p></div><img src="./site/race.png" alt="The race. Your ship flies past a planet with a question below it." width="1200" height="800" loading="lazy"></article>
-  <article><i class="zone" data-zone="10"></i><div><h3>Then you fix what you missed</h3><p>Each idea you missed comes back once with new numbers. Get it this time and the ship is repaired, the crew cheers, and you win back some distance.</p></div><img src="./site/results.png" alt="The results page lists each idea as fixed, known or still shaky, with the cheering crew above it." width="1200" height="800" loading="lazy"></article>
-  <article><i class="zone" data-zone="2"></i><div><h3>Do you still know it tomorrow?</h3><p>Your ideas come back on another day. Remember one, and its star lights in your sky. A lit star never goes out, and there is no streak to lose. <a href="./play.html#tomorrow">Pretend it is tomorrow</a></p></div><img src="./site/sky.png" alt="A ship flies past a lit star in the night sky. Below it, the game says you still know it." width="1200" height="800" loading="lazy"></article>
+<section class="log" id="log">
+  <h2>How a flight goes</h2>
+  <div class="path"><span class="pilot" id="pilot" aria-hidden="true"></span>
+  <article><i class="zone" data-zone="0"></i><div><h3>Guess first. Miss it. That's fine.</h3><p>You start with a question you'll probably get wrong. Then it explains one small idea at a time, and every wrong choice tells you why it's wrong.</p></div><img src="./site/lesson.png" alt="A lesson card asks how many dollars the second cut takes off. The wrong choice is crossed out with its reason." width="1200" height="800" loading="lazy"></article>
+  <article><i class="zone" data-zone="1"></i><div><h3>Your notes fold into a ship</h3><p>The page you just learned creases itself into a paper plane. Then the plane turns into your ship.</p></div><img src="./site/fold.gif" alt="A page of notes folds into a paper plane and then a spaceship." width="720" height="480" loading="lazy"></article>
+  <article><i class="zone" data-zone="4"></i><div><h3>Nobody crashes out</h3><p>Get one wrong and you get a clue, then a bigger one. Still stuck? Watch one like it get solved, then try yours again. You never stop flying, and rushing scores nothing.</p></div><img src="./site/race.png" alt="The race. Your ship flies past a planet with a question below it." width="1200" height="800" loading="lazy"></article>
+  <article><i class="zone" data-zone="7"></i><div><h3>Then you fly into the black hole</h3><p>It ate the ideas you missed, and it got bigger every time. Answer each one again with new numbers and it has to spit it out.</p></div><img src="./site/hole.png" alt="A black hole with a glowing ring right behind the ship. The question below it says: In the black hole, 1 of 2." width="1200" height="800" loading="lazy"></article>
+  <article><i class="zone" data-zone="10"></i><div><h3>It gets hungry overnight</h3><p>Come back another day and the hole has pulled in ideas you haven't used in a while. Remember one and its star lights up in your sky for good. There's no streak to lose. <a href="./play.html#tomorrow">Pretend it's tomorrow</a></p></div><img src="./site/sky.png" alt="A ship flies past a lit star in the night sky. Below it, the game says you still know it." width="1200" height="800" loading="lazy"></article>
+  </div>
 </section>
 
 <section class="topics">
-  <h2>No notes with you? Nine samples are ready</h2>
+  <h2>Forgot your notes? Fly one of these</h2>
   <ul id="topics"></ul>
 </section>
 
 <section class="notes">
   <div><h2>Bring the notes for Friday's test</h2><p>Point your camera at the page, open a PDF, Word file or slides, or paste the text. Reading happens on your own device. If the writing is too messy to read, it tells you instead of guessing.</p></div>
+  <div class="who"><h3>Who writes the questions? You pick.</h3>
   <dl>
-    <div><dt>Nobody</dt><dd>The game makes the questions from your own words. No AI, nothing leaves your device.</dd></div>
+    <div><dt>The game</dt><dd>It builds them from your own words. No AI, and nothing leaves your device.</dd></div>
     <div><dt>The AI chat you already use</dt><dd>Copy a request, paste the reply back. The game checks it.</dd></div>
-    <div><dt>An AI on your own computer</dt><dd>Connect MoonlightC or Ollama, and your notes stay on your computer.</dd></div>
-  </dl>
+    <div><dt>An AI on your computer</dt><dd>Connect MoonlightC or Ollama, and your notes stay on your computer.</dd></div>
+  </dl></div>
   <p class="small dim">An AI can be wrong. Code checks every question it writes against your notes and throws out the ones that fail, but a check can't prove a question is right. You can look each one over before you fly.</p>
 </section>
 
 <section class="friends">
-  <h2>Race a friend with a link</h2>
-  <p>The link holds the whole race, so there's no server and no sign-up. They open it whenever they want and fly against your recorded ship.</p>
+  <h2>Get your friends in first</h2>
+  <p>Start a party from the lobby, then pick the notes together. Or send a race link. The link holds the whole race, so there's no server and no sign-up. They open it whenever they want and fly against your recorded ship.</p>
   <div id="ships" class="ships" aria-hidden="true"></div>
 </section>
 

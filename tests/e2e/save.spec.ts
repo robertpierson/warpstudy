@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { answer, flyAll, home, lastOne, open, part, toRace, choose } from './help.ts';
 test('export, delete everything, then import brings it all back', async ({ page }) => {
-  await open(page, { coins: 321, name: 'Captain Noodle' }); await part(page, 'Save file');
+  await open(page, { coins: 321, name: 'Captain Noodle' }); await part(page, 'Account');
   const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export', exact: true }).click()]); const file = await d.path();
   await page.getByRole('button', { name: 'Delete everything' }).click(); await page.getByRole('button', { name: 'Press again to delete it all' }).click(); await page.waitForTimeout(500); expect(JSON.stringify(await page.evaluate(() => Object.values(localStorage)))).not.toContain('321');
-  await page.goto('./play.html'); await part(page, 'Save file'); await page.setInputFiles('input[type=file]', file); await page.waitForTimeout(600); expect(JSON.stringify(await page.evaluate(() => Object.values(localStorage)))).toContain('Captain Noodle');
+  await page.goto('./play.html'); await part(page, 'Account'); await page.setInputFiles('input[type=file]', file); await page.waitForTimeout(600); expect(JSON.stringify(await page.evaluate(() => Object.values(localStorage)))).toContain('Captain Noodle');
 });
 test('a broken or hostile save never breaks the game', async ({ page }) => {
   const errs = await open(page); for (const bad of ['{', '[]', 'null', '{"v":1,"coins":"<img src=x onerror=alert(1)>","best":5,"set":7,"eq":{"ship":"nope"},"neighbors":-4}']) { await page.evaluate((s) => localStorage.setItem('warpstudy.v1', s), bad); await page.goto('./play.html'); await expect(page.getByRole('button', { name: /^(Skip setup|Upload my notes)$/ })).toBeVisible(); } expect(errs).toEqual([]);

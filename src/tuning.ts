@@ -68,10 +68,10 @@ export const MONEY = {
   crate: 200, repeat: 80,
   odds: { common: 0.42, uncommon: 0.28, rare: 0.18, epic: 0.08, legendary: 0.03, cosmic: 0.01 },
   /** How many of each the shop puts out every day. */
-  shelf: { common: 3, uncommon: 3, rare: 3, epic: 2, legendary: 1, cosmic: 1 },
+  shelf: { common: 1, uncommon: 1, rare: 2, epic: 1, legendary: 1, cosmic: 1 },
 };
 export type Rarity = keyof typeof MONEY.price;
-export const XP = { race: 100, lesson: 50, fixed: 15, returned: 10, perSeason: 250, seasonLevels: 40, perPilot: 300 };
+export const XP = { race: 100, lesson: 50, fixed: 15, returned: 10, perPilot: 300 };
 /** For one "Still know it?" flight a day. The same for any score, so there is nothing to farm. */
 export const RECALL_PAY = { coins: 25, xp: 40 };
 export const REVIEW_DAYS = [1, 3, 7, 14];
