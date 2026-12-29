@@ -21,12 +21,12 @@ Open the Devpost page for ConstructEd 2026, press "Enter a submission", and fill
 
 ## The link that shows the best part fast
 
-https://robertpierson.github.io/warpstudy/play.html#tomorrow
+https://warpstudy.netlify.app/play.html#tomorrow
 
 It pretends it is tomorrow, so a judge can light a star with one right answer. Nothing is saved. The star in the video and in gallery picture 8 comes from this preview.
 
 ## Worth doing if you have 30 minutes
 
 - Get 3 friends to play and write what happened in `FRIENDS.md`. Then change the "Real students have not tested it yet" line.
-- Record your own run: open https://robertpierson.github.io/warpstudy/play.html#record and fly. The page tells you what to do with the code it gives you.
+- Record your own run: open https://warpstudy.netlify.app/play.html#record and fly. The page tells you what to do with the code it gives you.
 - Upload the video to YouTube, with the title and text from `video/youtube.txt`.

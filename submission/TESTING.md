@@ -2,7 +2,7 @@
 
 No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safari, on a computer or a phone.
 
-1. **Open** https://robertpierson.github.io/warpstudy/play.html
+1. **Open** https://warpstudy.netlify.app/play.html
    The first visit asks for a nickname and grade. **Skip setup** goes straight in.
 2. **Give it notes.** Press **Upload my notes** and open a PDF, Word file, slides or photo, scan a page with your camera, or paste a few lines. No notes with you? Press **No notes with you? Try a sample**, or paste this and press **Play now**:
 
@@ -24,6 +24,6 @@ No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safa
 - Your notes, photos and progress stay in your browser. **Play now** uses no AI and no server.
 - A better lesson can be written by an AI running on your own computer, or by copying a request into any AI chat. Both are optional.
 - **Invite** in the lobby opens the friends panel, where you start a party and get a code to share. Nothing connects until you press the button under the warning. Sending a race link always works.
-- To see what a later day looks like without waiting, open https://robertpierson.github.io/warpstudy/play.html#tomorrow
+- To see what a later day looks like without waiting, open https://warpstudy.netlify.app/play.html#tomorrow
 - The menus come in 14 languages, under **Settings**. An AI translated them and no native speaker has checked them. Privacy and safety lines stay in English, except in Spanish.
 - Not tested with real students yet. Lessons made by AI can be wrong, so there is a **This question is wrong** button after every answer.

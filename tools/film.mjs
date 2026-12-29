@@ -1,7 +1,7 @@
 // Makes submission/video/demo.mp4. node --experimental-transform-types tools/film.mjs [segments to redo]  ('mix' only redoes sound, captions and joining).
 import { chromium } from 'playwright'; import { execFileSync, spawn } from 'node:child_process'; import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { askOnPage, answer, past } from './solve.mjs'; import { SLIPS } from '../src/topics/slips.ts'; import { slipGuess } from '../src/racectl.ts';
 const FPS = 30, W = 1920, H = 960, out = 'submission/video', dir = 'tmp/film', only = process.argv.slice(2), base = 'http://127.0.0.1:5197/'; mkdirSync(dir, { recursive: true }); mkdirSync(out, { recursive: true });
-const LINK = 'robertpierson.github.io/warpstudy', NAME = /APP_NAME = '([^']+)'/.exec(readFileSync('src/app-name.ts', 'utf8'))[1];
+const LINK = 'warpstudy.netlify.app', NAME = /APP_NAME = '([^']+)'/.exec(readFileSync('src/app-name.ts', 'utf8'))[1];
 const want = (n) => !only.length || only.includes(n) || !existsSync(`${dir}/${n}.mp4`);
 const { createServer } = await import('vite'), server = await createServer({ server: { host: '127.0.0.1', port: 5197, strictPort: true, hmr: false, watch: null }, logLevel: 'error' }); await server.listen(); // its own server, so saving a file can't reload a take
 // the page the camera sees: drawn here, then played to the browser as a pretend camera

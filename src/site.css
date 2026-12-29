@@ -37,3 +37,4 @@
 @media (max-width:900px){.hero{grid-template:auto 150px auto/minmax(0,1fr);grid-template-areas:"pitch" "flight" "try";min-height:0;padding-bottom:36px}.biglogo{width:min(86%,340px)}.pitch{gap:.8rem}.pitch p{font-size:1.08rem}.flight{min-height:150px}.try{min-height:0}.go .main{min-height:64px;font-size:1.3rem}
 .site .path::before,.pilot{left:32px}.site .path article,.site .path article:nth-of-type(even){grid-template:auto auto/64px minmax(0,1fr);grid-template-areas:"zone text" "zone shot";gap:16px 18px}.path .zone img{width:64px;height:64px}.path .zone{align-self:start}.pilot img{width:88px;height:auto;margin-left:-44px}}
 @media (prefers-reduced-motion:reduce){.topics a,.topics .art img{transition:none}.ships img{animation:none!important}}
+.get .btn{margin-top:1.2rem}

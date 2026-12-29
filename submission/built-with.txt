@@ -11,6 +11,6 @@ vitest
 playwright
 axe-core
 claude-code
-github-pages
+netlify
 ffmpeg
 blender

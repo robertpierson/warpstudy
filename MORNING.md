@@ -2,7 +2,7 @@
 
 Written December 28, 2026. Both sets of five changes, the front page and the new video are in. It is ready to submit.
 
-**Play it:** https://robertpierson.github.io/warpstudy/
+**Play it:** https://warpstudy.netlify.app/
 **Code:** https://github.com/robertpierson/warpstudy
 
 ## Do this before 11:45 PM Central, in order
@@ -12,13 +12,13 @@ Written December 28, 2026. Both sets of five changes, the front page and the new
 3. Open `submission/SUBMIT.md`. It says what to paste in each Devpost box.
 4. Check the sentences listed there that only you can confirm. Change any that are not true.
 5. Press submit on Devpost.
-6. If you have 30 minutes left: get 3 friends to play, and fly your own run at https://robertpierson.github.io/warpstudy/play.html#record
+6. If you have 30 minutes left: get 3 friends to play, and fly your own run at https://warpstudy.netlify.app/play.html#record
 
 `NEEDS-SHAWN.md` has the smaller things that need you.
 
 ## See the new part in ten seconds
 
-https://robertpierson.github.io/warpstudy/play.html#tomorrow pretends it is tomorrow. Get one question right and a star lights. Nothing is saved. Every star in the video and pictures comes from this preview.
+https://warpstudy.netlify.app/play.html#tomorrow pretends it is tomorrow. Get one question right and a star lights. Nothing is saved. Every star in the video and pictures comes from this preview.
 
 ## The add-on
 

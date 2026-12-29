@@ -2,7 +2,7 @@
 
 A black hole eats what you forget. WarpStudy turns your notes into a short lesson and then a spaceship race, and the hole behind you swallows every idea you miss. You fly in and take them back. The less help you need, the farther your ship goes. Nobody gets knocked out, and speed never scores.
 
-It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**. To see a star light up right away, open [the preview that pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
+It runs in a browser with no account, no ads and no tracking. **[Play it](https://warpstudy.netlify.app/)**. To see a star light up right away, open [the preview that pretends it is tomorrow](https://warpstudy.netlify.app/play.html#tomorrow).
 
 ## Run it
 

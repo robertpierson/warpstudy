@@ -16,7 +16,7 @@ Every right answer flies you farther. Miss one and the black hole eats that idea
 
 At the end you fly into the black hole. Every idea it ate comes back once with new facts, and if you get it right you pull it out. Then there's one last question that puts an idea somewhere you've never seen it.
 
-It gets hungry overnight too. Stuff you haven't used in a while drifts back toward it. Remember one and its star lights up in your sky. [This link pretends it's tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
+It gets hungry overnight too. Stuff you haven't used in a while drifts back toward it. Remember one and its star lights up in your sky. [This link pretends it's tomorrow](https://warpstudy.netlify.app/play.html#tomorrow).
 
 You don't pick from a list of topics. You use your own notes. Point your camera at the page, or open a PDF, a Word file or slides, and it builds the lesson and the race on your own device. If your handwriting is too messy, it tells you.
 

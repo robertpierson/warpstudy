@@ -1,4 +1,4 @@
-Play it: https://robertpierson.github.io/warpstudy/
-See a star light up (pretends it is tomorrow): https://robertpierson.github.io/warpstudy/play.html#tomorrow
+Play it: https://warpstudy.netlify.app/
+See a star light up (pretends it is tomorrow): https://warpstudy.netlify.app/play.html#tomorrow
 Code: https://github.com/robertpierson/warpstudy
 Every question and answer: https://github.com/robertpierson/warpstudy/blob/main/QUESTIONS.md
