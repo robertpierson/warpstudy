@@ -9,3 +9,5 @@ export function found() {
   return { out, odd: [...odd] };
 }
 if (process.argv[1]?.endsWith('strings.mjs')) { const { out, odd } = found(), { lines: ES } = await import('../src/lang/es.ts'), miss = [...out.keys()].filter((k) => !(k in ES)); console.log(miss.map((k) => JSON.stringify(k)).join('\n')); console.log('--- not plain text:\n' + odd.join('\n')); console.log(`${out.size} lines, ${miss.length} missing`); }
+/** Privacy, consent, saving and deleting. A small AI once turned "if you join" into "if you leave", so these lines stay English in its languages until a speaker has read them. */
+export const SAFE = /network address|\blive races?\b|see each other|grown-up|real name|anyone with|\b(sent|sends?) (there|to|this|your|my notes|anywhere|or)|never sent|before sending|link holds|(stays?|leaves|on|from) this device|on your device|tracking|\bprivacy\b|private|can be wrong|can't prove|allow\b|delete|erase|\bsav(e|ed|ing)\b|this browser|real money|\bcamera\b|on your own computer|this computer|your computer|has your notes|address you chose|website host|OLLAMA|no account|is recorded|not a trained model|not proof/i;

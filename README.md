@@ -47,7 +47,7 @@ The hidden page at `play.html#maker` shows every check for your own notes.
 
 ## Languages
 
-The menus come in 14 languages: English, Spanish, French, Portuguese, German, Italian, Vietnamese, Filipino, Russian, Arabic, Hindi, Chinese, Japanese and Korean. The ready samples are in English.
+The menus come in 14 languages: English, Spanish, French, Portuguese, German, Italian, Vietnamese, Filipino, Russian, Arabic, Hindi, Chinese, Japanese and Korean. The ready samples are in English. So are the privacy and safety lines, except in Spanish, because a wrong translation there could mislead someone.
 
 ## Racing a friend
 

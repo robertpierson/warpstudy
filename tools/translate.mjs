@@ -1,6 +1,6 @@
 // Fills in the menu languages with a local AI (Ollama, qwen3.5:9b), then checks every line in code. Lines that fail stay English.
 // node --experimental-transform-types --no-warnings tools/translate.mjs fr de ...   (es writes only what is missing, to tmp/es.json, for a person to look over)
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'; import { found } from './strings.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'; import { found, SAFE } from './strings.mjs';
 const NAMES = { es: 'Spanish (Latin America)', fr: 'French', de: 'German', pt: 'Brazilian Portuguese', it: 'Italian', ru: 'Russian', ar: 'Modern Standard Arabic', hi: 'Hindi', zh: 'Simplified Chinese', ja: 'Japanese', ko: 'Korean', vi: 'Vietnamese', tl: 'Filipino (Tagalog)' };
 const { lines: ES } = await import('../src/lang/es.ts'), keys = [...new Set([...found().out.keys(), ...Object.keys(ES)])], marks = (s) => (s.match(/\{\w+\}|#/g) ?? []).sort().join(), script = { ru: /[а-я]/i, ar: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, zh: /[\u4e00-\u9fff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/ };
 const fine = (en, out, l) => typeof out === 'string' && out.trim() && marks(en) === marks(out) && out.length < en.length * 2.6 + 14 && !/[<>]/.test(out.replace(/[<>]/g, (c) => (en.includes(c) ? '' : c))) && !(en.length > 18 && out.trim() === en) && !(script[l] && en.replace(/\{\w+\}/g, '').match(/[a-z]{4}/) && !script[l].test(out) && en.length > 14) && !(l !== 'zh' && l !== 'ja' && /[\u4e00-\u9fff]/.test(out));
@@ -17,11 +17,11 @@ async function recheck(l, got) {
 }
 const check = process.argv.includes('--check'), WORDS = JSON.parse(readFileSync('tools/words.json', 'utf8')); // words.json: the buttons and names people see most, chosen by hand
 for (const l of process.argv.slice(2).filter((x) => x !== '--check')) {
-  const file = `tmp/lang-${l}.json`, got = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, t0 = Date.now(), redo = check ? await recheck(l, got) : [];
-  for (const [size, heat] of [[24, 0.2], [8, 0.4], [1, 0.6]]) { const todo = keys.filter((k) => !(k in got) && !(l === 'es' && k in ES)); if (check && size > 1) continue; if (size === 1 && todo.length > 160) todo.length = 160;
+  const file = `tmp/lang-${l}.json`, got = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, t0 = Date.now(), skip = (k) => l !== 'es' && SAFE.test(k); for (const k of Object.keys(got)) if (skip(k)) delete got[k]; const redo = check ? await recheck(l, got) : [];
+  for (const [size, heat] of [[24, 0.2], [8, 0.4], [1, 0.6]]) { const todo = keys.filter((k) => !(k in got) && !skip(k) && !(l === 'es' && k in ES)); if (check && size > 1) continue; if (size === 1 && todo.length > 160) todo.length = 160;
     const groups = Array.from({ length: Math.ceil(todo.length / size) }, (_, i) => todo.slice(i * size, (i + 1) * size)), run = async () => { for (let g; (g = groups.shift()); ) { const a = await ask(l, g, heat).catch(() => ({})); g.forEach((s, i) => { const o = a[i + 1]; if (fine(s, o, l)) got[s] = o.trim().replace(/—/g, ','); }); writeFileSync(file, JSON.stringify(got)); } }; await Promise.all([run(), run()]); }
   for (const k of redo) if (!(k in got)) console.log(l, 'left in English:', k.slice(0, 60)); 
-  if (l !== 'es') Object.assign(got, WORDS[l]);
-  if (l !== 'es') writeFileSync(`src/lang/${l}.ts`, `// ${NAMES[l]}. Written by a local AI and checked only by code. No speaker has read it yet.\nexport const lines: Record<string, string> = ${JSON.stringify(got, null, 1)};\nexport const odd: [RegExp, string][] = [];\n`);
+  if (l !== 'es') for (const [k, v] of Object.entries(WORDS[l])) if (!skip(k)) got[k] = v;
+  if (l !== 'es') writeFileSync(`src/lang/${l}.ts`, `// ${NAMES[l]}. Written by a local AI and checked only by code. No speaker has read it yet, so privacy and safety lines are left out and stay English.\nexport const lines: Record<string, string> = ${JSON.stringify(got, null, 1)};\nexport const odd: [RegExp, string][] = [];\n`);
   console.log(l, `${Object.keys(got).length} of ${keys.length}`, Math.round((Date.now() - t0) / 1000) + 's');
 }

@@ -26,5 +26,5 @@ No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safa
 - Racing a friend works by sending a link. Live races are off until you turn them on.
 - To see what a later day looks like without waiting, open https://robertpierson.github.io/warpstudy/play.html#tomorrow
 - A Windows download is on the project's GitHub Releases page.
-- The menus come in 14 languages, under **Settings**. An AI translated them and no native speaker has checked them.
+- The menus come in 14 languages, under **Settings**. An AI translated them and no native speaker has checked them. Privacy and safety lines stay in English, except in Spanish.
 - Not tested with real students yet. Lessons made by AI can be wrong, so there is a **This question is wrong** button after every answer.
