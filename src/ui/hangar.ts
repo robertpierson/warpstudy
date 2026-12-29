@@ -68,4 +68,4 @@ export function shop() {
     h('div', { class: 'head' }, h('h2', null, T('Today')), clock), shelf, h('p', { class: 'dim' }, T('Everything comes back, so there is no rush.'), ' ', T('{n} left to find.', { n: left })), h('div', { class: 'boxes' }, card('gifted', 'Daily gift', present, gift), card('', 'Mystery crate', chest, crate))));
   show('shop', el, { scene: 'dock', tune: 'dock', title: T('Shop'), leave: () => { forget(); clearInterval(timer); } }); tick(); draw(); list();
 }
-export function plugHangar() { extra.hangar = () => hangar(); extra.shop = shop; extra.badge = () => (giftWaiting() ? h('span', { class: 'pill' }, T('Gift')) : null); }
+export function plugHangar() { extra.hangar = () => hangar(); extra.shop = shop; }

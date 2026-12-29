@@ -21,7 +21,7 @@ export const tripFor = (id: string, title: string, deck: Deck): Trip => ({ topic
 export function openTopic(id: string, title: string, deck: Deck) { S.pick = id; keep(); const t = tripFor(id, title, deck); if (S.lessons.includes(id)) menu(); else lesson(t); }
 /** What the lobby has loaded: the notes picked last, or the newest ones. Nothing until there are notes or a sample. */
 function picked(): Trip | null { const id = S.pick, deck = TOPICS.find((t) => t.id === id)?.deck ?? S.decks[id]; if (deck) return tripFor(id, deck.title, deck); const last = Object.keys(S.decks).at(-1); return last ? tripFor(last, S.decks[last].title, S.decks[last]) : null; }
-export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; hangar?: () => void; shop?: () => void; badge?: () => Node | null; scan?: () => Node; party?: (trip: Trip | null) => void; join?: (code: string) => void; friends?: () => void } = {};
+export const extra: { play?: () => void; notes?: () => void; deck?: (id: string) => void; hangar?: () => void; shop?: () => void; scan?: () => Node; party?: (trip: Trip | null) => void; join?: (code: string) => void; friends?: () => void } = {};
 const bubbles = h('div', { style: 'position:absolute;inset:0;pointer-events:none;overflow:hidden' });
 function pokeables(): HTMLElement[] {
   const k = stage.px.k, out: HTMLElement[] = [], bubble = (x: number, y: number, t: string) => { const b = h('div', { class: 'bubble' }, t); b.style.left = `${Math.min(innerWidth - 100, Math.max(100, x))}px`; b.style.top = `${y}px`; bubbles.append(b); setTimeout(() => b.remove(), 1700); say(t); };
@@ -33,9 +33,9 @@ function pokeables(): HTMLElement[] {
 type Tab = 'lobby' | 'hangar' | 'shop' | 'settings';
 /** The bar across the top of every main page. On a phone the places sit at the bottom, under your thumb. */
 export function tabs(now: Tab, purse?: HTMLElement) {
-  const one = (id: Tab, name: string, f: () => void, more?: Node | null) => btn([img(art(id), '', 48, 48), h('span', null, name), more ?? null], () => { fx('tap'); f(); }, 'place', { 'data-tab': id, 'aria-current': now === id ? 'page' : undefined });
+  const one = (id: Tab, name: string, f: () => void) => btn([img(art(id), '', 48, 48), h('span', null, name)], () => { fx('tap'); f(); }, 'place', { 'data-tab': id, 'aria-current': now === id ? 'page' : undefined });
   return h('header', { class: 'bar' }, h('img', { class: 'brand', src: './logo.svg', alt: APP_NAME, width: '264', height: '30' }),
-    h('nav', { class: 'dock', 'aria-label': T('Main menu') }, one('lobby', T('Lobby'), menu), one('hangar', T('Hangar'), () => extra.hangar?.()), one('shop', T('Shop'), () => extra.shop?.(), extra.badge?.()), one('settings', T('Settings'), () => settings())),
+    h('nav', { class: 'dock', 'aria-label': T('Main menu') }, one('lobby', T('Lobby'), menu), one('hangar', T('Hangar'), () => extra.hangar?.()), one('shop', T('Shop'), () => extra.shop?.()), one('settings', T('Settings'), () => settings())),
     h('div', { class: 'row purse' }, purse ?? h('span', { class: 'wallet' }, coins(S.coins)), soundButton()));
 }
 type Mode = { id: Save['set']['mode']; name: string; say: string };
