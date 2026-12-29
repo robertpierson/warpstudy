@@ -35,8 +35,8 @@
 - Lesson text carries its own language mark, so a Spanish menu with an English lesson is read in the right voice.
 - The website has a front page (`index.html`) and the game sits one click behind it (`play.html`). Links made before the move still work: the front page passes them on. Looking at 12 study games and game sites, the good ones showed the real product and one big button at once, and the weak ones covered it with popups and cookie bars. So the top of the page is the real game with a real question, and there is no popup.
 - Logo: flat letters on one line, with the paper plane as the A. The first redraw had stripes, shadows and two rows, and was too busy.
-- The Windows app is Electron, packed with electron-builder (new package, only used to build). It loads the same files from inside the app and lets the page do nothing else on the computer. It is not signed, so Windows shows a warning, and the page says so.
-- Links made in the Windows app point to the website, because the app has no address of its own.
+- There was a Windows app for a day. It was removed: the game is a web page, and one thing to open is simpler.
+- The site is on GitHub Pages. Vercel was tried on December 28 and refused, because the account is over its free limits.
 - The story scenes of the video are real 3D scenes, modelled and animated by a script in Blender. The gameplay in the middle is still the real game.
 - Clues: every ready question's three clues were read again in order. Each must add a step the one before didn't have, and none may contain the answer. A test checks the answer part.
 - Example, then your own question: 30 when you get it after the example, 20 when you are shown the answer, 40 with all three clues. The clock waits while an example is open.

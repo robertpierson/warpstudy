@@ -1,6 +1,6 @@
 # Good morning
 
-Written December 28, 2026. Both sets of five changes, the front page, the Windows app and the new video are in. It is ready to submit.
+Written December 28, 2026. Both sets of five changes, the front page and the new video are in. It is ready to submit.
 
 **Play it:** https://robertpierson.github.io/warpstudy/
 **Code:** https://github.com/robertpierson/warpstudy
@@ -42,6 +42,5 @@ Bigger hints, a solved example after three clues, "What went wrong?", the fix-it
 - The MoonlightC app itself. I tested with the engine it uses. See `NEEDS-SHAWN.md`.
 - Live races were tested with two browsers on this computer, not in two homes.
 - The online AI helper is built but off. It needs a host and your own key.
-- The Windows app is not signed, so Windows shows a warning.
 - With no AI, a lesson from your notes is only your own lines with a word missing. The page says so.
 - Scores in `IMPROVE.md` and `shots/SCORES.md` are my own opinion, not a player's.

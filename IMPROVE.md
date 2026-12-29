@@ -123,7 +123,6 @@ These are Shawn's own complaints, not mine.
 | The menu looked bad: a stack of plain buttons over the town | One big Play button, and five places along the bottom with their own small pictures |
 | The site dropped you straight into the game | A front page where you can answer four real questions and fly before you press Play |
 | The video's story was flat | The story is now 3D, with the real game in the middle |
-| Playing meant using the browser | There is a Windows app too |
 | A connected AI showed its file path as its name | It says "The model loaded there" |
 
 ## Round 9: understanding, not scores

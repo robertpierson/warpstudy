@@ -20,11 +20,7 @@ The lessons and questions were written by Claude Code (Anthropic) for this game.
 
 ## Packages used to build and test it
 
-vite, typescript, vitest, @playwright/test, @axe-core/playwright and electron-builder (MIT, Apache-2.0 and MPL-2.0). They are not part of the game that is served.
-
-## The Windows app
-
-The app is the same game inside [Electron](https://github.com/electron/electron) (MIT), which contains Chromium. Their full license texts are packed with it.
+vite, typescript, vitest, @playwright/test and @axe-core/playwright (MIT, Apache-2.0 and MPL-2.0). They are not part of the game that is served.
 
 ## The video
 

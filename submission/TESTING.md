@@ -25,6 +25,5 @@ No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safa
 - A better lesson can be written by an AI running on your own computer, or by copying a request into any AI chat. Both are optional.
 - **Invite** in the lobby opens the friends panel, where you start a party and get a code to share. Nothing connects until you press the button under the warning. Sending a race link always works.
 - To see what a later day looks like without waiting, open https://robertpierson.github.io/warpstudy/play.html#tomorrow
-- A Windows download is on the project's GitHub Releases page.
 - The menus come in 14 languages, under **Settings**. An AI translated them and no native speaker has checked them. Privacy and safety lines stay in English, except in Spanish.
 - Not tested with real students yet. Lessons made by AI can be wrong, so there is a **This question is wrong** button after every answer.

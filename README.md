@@ -2,7 +2,7 @@
 
 A black hole eats what you forget. WarpStudy turns your notes into a short lesson and then a spaceship race, and the hole behind you swallows every idea you miss. You fly in and take them back. The less help you need, the farther your ship goes. Nobody gets knocked out, and speed never scores.
 
-It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**, or get the [Windows app](https://github.com/robertpierson/warpstudy/releases/latest). To see a star light up right away, open [the preview that pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
+It runs in a browser with no account, no ads and no tracking. **[Play it](https://robertpierson.github.io/warpstudy/)**. To see a star light up right away, open [the preview that pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-The front page is `index.html` and the game is `play.html`. `npm run build` makes a `dist` folder of plain files that works from any address or sub-folder. `node tools/desktop.mjs` packs that folder into one Windows program. `npm test` checks the types, runs the unit tests, builds the game and plays it in a real browser.
+The front page is `index.html` and the game is `play.html`. `npm run build` makes a `dist` folder of plain files that works from any address or sub-folder. `npm test` checks the types, runs the unit tests, builds the game and plays it in a real browser.
 
 ## How it works
 

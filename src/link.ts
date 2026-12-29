@@ -79,8 +79,8 @@ export function readRun(text: string): { ok: true; room: string; run: Run } | { 
   const bad = (say: string) => ({ ok: false as const, say }), m = text.match(/F1([0-9a-z]{7})([\w-]{16,190})/); if (!m) return bad('I could not find a run code in that. It starts with F1.'); if (sum(m[2]) !== m[1]) return bad('That code got cut off. Ask for it again.');
   try { const u = unb64(m[2]); let at = 0; const n = u[at++], room = b64(u.slice(at, at + n)); at += n; const eq = Object.fromEntries(KINDS.map((k) => [k, ITEMS[k][u[at++]]?.id])), f = u[at++], x = u[at++], d = Array.from({ length: f & 127 }, () => { const v = (u[at] << 8) | u[at + 1]; at += 2; return v; }), run = mendRun({ name: new TextDecoder().decode(u.slice(at)), eq, d, own: f > 127, first: x >> 4, fixed: x & 15 }); return run ? { ok: true, room, run } : bad('That code does not hold a real run.'); } catch { return bad('That code got cut off. Ask for it again.'); }
 }
-/** The desktop app has no address of its own, so its links open the website. The front page passes them on to the game. */
-export const SITE = 'https://robertpierson.github.io/warpstudy/';
+/** A copy opened from somewhere without a web address makes links to the website. The front page passes them on to the game. */
+export const SITE = 'https://warpstudy.netlify.app/';
 const front = (base: string) => (base.startsWith('http') ? base : SITE).split('#')[0].split('?')[0].replace(/play\.html$/, '');
 export const linkFor = (code: string, base = location.href) => `${front(base)}#r=${code}`;
 /** A party link holds only the party's secret. The race comes later, from whoever picks the notes. */
