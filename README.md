@@ -83,7 +83,7 @@ A college senior designed WarpStudy and directed Claude Code, which wrote the co
 - Real phones. Phone sizes were tested in a desktop browser.
 - Live races between two different networks. Two separate browsers on one computer found each other, raced and cheered over the real internet service.
 - Real handwriting through a real camera. The scanner read seven made pages (one printed, five in handwriting-style fonts, one scribble) and refused the scribble, as it should. Real handwriting is harder.
-- The menus in 13 languages other than English. AI wrote them all and no native speaker has read them. Lessons stay in the language of your notes.
+- The menus in 13 languages other than English. AI wrote them all and no native speaker has read them. Safety lines, and lines a second check doubted, show in English: about 1 in 10 in most languages, 1 in 6 in Chinese and 1 in 3 in Hindi. Lessons stay in the language of your notes.
 - The online helper with a real AI service. It is off, and it was tested with a pretend one.
 - A real screen reader. Keyboard play, labels and spoken messages were tested by code.
 
