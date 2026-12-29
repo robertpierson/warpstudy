@@ -65,7 +65,7 @@ def puffs(parent, m): return [ball(0.05, (0, 0, 0), m, parent, n=12) for _ in ra
 def puff(ps, at, age, d=(0, -1, 0)):
     f = age / 0.55
     for i, p in enumerate(ps):
-        p.hide_render = not 0 <= f < 1; g = 0.35 + f; p.location = V(at) + V(d) * (0.08 + f * (0.16 + i * 0.05)) + V(((i - 1.5) * 0.045 * g, 0, 0.02 + f * 0.07 * (1 + i % 2))); s = math.sin(math.pi * min(1, f * 1.1 + 0.12)) * (0.7 + 0.2 * (i % 3)); p.scale = (s, s, s)
+        p.hide_render = True; g = 0.35 + f; p.location = V(at) + V(d) * (0.08 + f * (0.16 + i * 0.05)) + V(((i - 1.5) * 0.045 * g, 0, 0.02 + f * 0.07 * (1 + i % 2))); s = math.sin(math.pi * min(1, f * 1.1 + 0.12)) * (0.7 + 0.2 * (i % 3)); p.scale = (s, s, s)
 
 # ---------------------------------------------------------------- the game's own ships
 def ship(i, parent=None, loc=(0, 0, 0), size=1.0, parts=0, flat=None):
@@ -232,7 +232,7 @@ class Room:
     def type(s, t, taps, **k):
         past = [x for x in taps if x <= t]; n = len(past); age = t - past[-1] if past else 9; d = max(0, 1 - age / 0.14); left = n % 2; hs = [[-0.2, -0.9, 0.9], [0.2, -0.9, 0.9]]; idle = math.sin(t * 7) * 0.008; hs[left][2] -= d * 0.05; hs[1 - left][2] += d * 0.03 + idle; hs[left][0] += math.sin(n * 2.4) * 0.09; hs[1 - left][0] += math.sin(n * 1.7 + 1) * 0.07
         if 'hands' not in k: k['hands'] = hs
-        k.setdefault('mouth', 'huss' if age < 0.2 else 'flat'); k.setdefault('nod', 0.1 + d * 0.05); k.setdefault('lean', 0.1); s.kid.pose(bob=-d * 0.022 + math.sin(t * 2) * 0.006, **k); puff(s.puff, s.kid.mouthpos(), age)
+        k.setdefault('mouth', 'flat' if age < 0.2 else 'flat'); k.setdefault('nod', 0.1 + d * 0.05); k.setdefault('lean', 0.1); s.kid.pose(bob=-d * 0.022 + math.sin(t * 2) * 0.006, **k); puff(s.puff, s.kid.mouthpos(), age)
         for i, o in enumerate(s.keys): o.location.z = 0.052 - (0.018 * d if (i * 7 + n * 5) % 24 == 0 else 0)
         return n, age
 
@@ -255,7 +255,7 @@ def party():
     [box((0.14, 2.3, 0.1), (F, wy, wz + z), fr) for z in (-0.77, 0.77)]; [box((0.14, 0.1, 1.6), (F, wy + y, wz), fr) for y in (-1.08, 1.08)]
     k = Person(KID, (F - 0.72, wy + 0.1, wz - 1.36), math.pi / 2); k.root.scale = (0.72,) * 3; box((0.5, 2.1, 0.08), (F - 0.27, wy, wz - 0.7), mat('8a5a55')); lp = empty((F - 0.3, wy + 0.1, wz - 0.64)); box((0.03, 0.52, 0.3), (0.12, 0, 0.13), mat(SILVER, 0, 0.3), lp, 0.01, (0, 0.2, 0)); lamp('AREA', (F - 0.2, wy + 0.1, wz - 0.4), CYAN, 7, 0.4, (F - 0.8, wy + 0.1, wz)); lamp('AREA', (F + 1.6, wy - 0.8, wz + 0.9), BUTTER, 32, 0.6, (F - 0.7, wy, wz)); ps = puffs(k.body, mat(WHITE, 0.6, 1))
     def f(t):
-        s.tick(t, light=1); g = ease((t - 0.7) / 4.4); past = [x for x in TAPS if x <= t]; age = t - past[-1] if past else 9; d = max(0, 1 - age / 0.14); k.pose(mouth='huss' if age < 0.2 else 'flat', nod=0.12, lid=0.25, bob=-0.03 * d, hands=((-0.2, -0.5, 0.82), (0.2, -0.5, 0.82 - d * 0.06))); puff(ps, k.mouthpos(), age)
+        s.tick(t, light=1); g = ease((t - 0.7) / 4.4); past = [x for x in TAPS if x <= t]; age = t - past[-1] if past else 9; d = max(0, 1 - age / 0.14); k.pose(mouth='flat' if age < 0.2 else 'flat', nod=0.12, lid=0.25, bob=-0.03 * d, hands=((-0.2, -0.5, 0.82), (0.2, -0.5, 0.82 - d * 0.06))); puff(ps, k.mouthpos(), age)
         a, z = V((1.2, -19.5, 4.2)), V((F + 2.0, wy - 0.95, wz + 0.2)); p = a.lerp(z, g) + V((0, 0, math.sin(g * math.pi) * 1.2)); cam(p + sway(t), V((0, 8, 2.6)).lerp(V((F - 0.6, wy + 0.08, wz - 0.12)), ease((t - 0.7) / 3.4)), mix(26, 42, g))
     return f
 def face():
@@ -299,7 +299,7 @@ def phone_():
 def bored():
     s = Party(46, False, [(0, 2, 1.0, 2.6)], seed=8, near=2.6); b = Person(BORED, (0, 1, 0)); ph = phone(b.root, (0, -0.66, 1.08), (0.42, 0, 0), True); fc = lamp('AREA', (0, 0.36, 1.05), ICE, 9, 0.5, (0, 1, 1.6)); lamp('AREA', (-2.5, -1.5, 3), PINK, 110, 1.5, (0, 1, 1.3)); lamp('AREA', (2.4, 2.6, 2.6), CYAN, 120, 1.2, (0, 1, 1.4)); ps = puffs(b.body, mat(WHITE, 0.5, 1)); hu = [1.5, 1.8, 2.1]
     def f(t):
-        s.tick(t); up, joy = ease((t - 1.05) / 0.25), t > 2.45; past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; hop = abs(math.sin((t - 2.45) * 7)) * 0.13 if joy else 0; k = 0.02 * math.sin(t * 24) * up * (not joy); b.pose(lid=0.05 if joy else mix(0.55, 0.08, up), gaze=(0, -0.7), brow=1.5 if joy else mix(-0.6, 0.6, up), mouth='grin' if joy else 'huss' if age < 0.2 else 'flat', tilt=mix(0.13, 0, up) + (0.08 * math.sin(t * 9) if joy else 0), nod=0.12, bob=hop, hands=((-0.33, -0.66, 1.05 + k), (0.33, -0.66, 1.05 - k))); ph.location.z = 1.08 + hop; puff(ps, b.mouthpos(), age); fc.data.energy = 7 + 4 * up; g = t / LEN; cam(V((mix(0.5, 0.25, g), mix(-1.5, -1.1, ease(g)), 1.6)) + sway(t), (0, 1, 1.5), 34, (0, 0.7, 1.5), 1.6)
+        s.tick(t); up, joy = ease((t - 1.05) / 0.25), t > 2.45; past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; hop = abs(math.sin((t - 2.45) * 7)) * 0.13 if joy else 0; k = 0.02 * math.sin(t * 24) * up * (not joy); b.pose(lid=0.05 if joy else mix(0.55, 0.08, up), gaze=(0, -0.7), brow=1.5 if joy else mix(-0.6, 0.6, up), mouth='grin' if joy else 'flat' if age < 0.2 else 'flat', tilt=mix(0.13, 0, up) + (0.08 * math.sin(t * 9) if joy else 0), nod=0.12, bob=hop, hands=((-0.33, -0.66, 1.05 + k), (0.33, -0.66, 1.05 - k))); ph.location.z = 1.08 + hop; puff(ps, b.mouthpos(), age); fc.data.energy = 7 + 4 * up; g = t / LEN; cam(V((mix(0.5, 0.25, g), mix(-1.5, -1.1, ease(g)), 1.6)) + sway(t), (0, 1, 1.5), 34, (0, 0.7, 1.5), 1.6)
     return f
 def dj():
     s = Party(26, True, [(0, 6, 1.7, 4)], seed=5, near=8.4); d = Person(DJ, (0, 14.15, 0.88)); box((2.7, 0.75, 0.95), (0, 13.3, 1.36), mat(DUSK, 0, 0.4), None, 0.06); pads = [box((0.16, 0.03, 0.08), (-1.1 + i * 0.275, 12.915, 1.25), mat((PINK, GOLD, CYAN)[i % 3], 3, key=f'pad{i % 3}'), None, 0.01) for i in range(9)]; dk = []
@@ -308,7 +308,7 @@ def dj():
     def f(t):
         stop = t > 1.9; s.tick(1.9 if stop else t, 0.02 if stop else 1, 0 if stop else 1, 0.35 if stop else 1); b = abs(math.sin(t / BEAT * math.pi)) * (not stop); past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; look = ease((t - 1.0) / 0.4); up = ease((t - 1.35) / 0.35)
         for i, p in enumerate(dk): p.rotation_euler.z = -(min(t, 1.9) * 4.5 + (math.sin(min(max(t - 1.75, 0), 0.25) * 25) * 0.6 if t > 1.75 else 0))
-        a = V((-0.62, -0.62, 1.02)); L = a.lerp(V((-0.33, -0.66, 1.1)), up) + V((math.sin(t * 9) * 0.07 * (1 - up), 0, 0)); r_ = V((0.5, -0.4, 1.55 + b * 0.18)).lerp(V((0.33, -0.66, 1.1)), up); d.pose(lid=0 if stop else 0.35, gaze=(0, -0.7 * look), brow=1.7 if stop else 0, mouth='huss' if stop and age < 0.2 else 'o' if stop and t < 2.4 else 'flat' if stop else 'smirk', nod=0.1 + b * 0.12 * (1 - look), tilt=0.1 * math.sin(t / BEAT * math.pi) * (not stop), bob=b * 0.07, hands=(L, r_)); ph.location.z = mix(0.55, 1.12, up); [setattr(c, 'hide_render', up < 0.05) for c in ph.children]; puff(ps, d.mouthpos(), age); fc.data.energy = 14 * up; keyl.data.energy = 60 if stop else 260
+        a = V((-0.62, -0.62, 1.02)); L = a.lerp(V((-0.33, -0.66, 1.1)), up) + V((math.sin(t * 9) * 0.07 * (1 - up), 0, 0)); r_ = V((0.5, -0.4, 1.55 + b * 0.18)).lerp(V((0.33, -0.66, 1.1)), up); d.pose(lid=0 if stop else 0.35, gaze=(0, -0.7 * look), brow=1.7 if stop else 0, mouth='flat' if stop and age < 0.2 else 'o' if stop and t < 2.4 else 'flat' if stop else 'smirk', nod=0.1 + b * 0.12 * (1 - look), tilt=0.1 * math.sin(t / BEAT * math.pi) * (not stop), bob=b * 0.07, hands=(L, r_)); ph.location.z = mix(0.55, 1.12, up); [setattr(c, 'hide_render', up < 0.05) for c in ph.children]; puff(ps, d.mouthpos(), age); fc.data.energy = 14 * up; keyl.data.energy = 60 if stop else 260
         for i in range(3): glow(pads[i].data.materials[0], 0.4 if stop else (6 if int(t / BEAT * 2) % 3 == i else 1.2))
         g = t / LEN; cam(V((mix(-0.9, -0.3, ease(g)), mix(9.7, 10.7, ease(g)), 2.35)) + sway(t), (0, 14, 2.32), 33, (0, 13.6, 2.4), 2.4)
     return f
@@ -318,7 +318,7 @@ def pizza():
     sl = empty(); tri = mesh(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=3, radius1=0.3, radius2=0.3, depth=0.05)); a_ = add(tri, (0, 0, 0), sl, (0, 0, 0), mat(BUTTER, 0.05)); a_.scale = (0.7, 1, 1); [rod(0.055, 0.055, 0.02, (x, y, 0.035), mat(CRIMSON), sl, n=14) for x, y in ((0, 0.08), (0.07, -0.06), (-0.08, -0.04))]; box((0.09, 0.44, 0.08), (0.14, 0, 0.01), mat(ORANGE), sl, 0.035)
     [setattr(g_[0].rotation_euler, 'z', g_[1]) for g_ in s.g]; phones = [phone(o, (0, -0.42, 1.0), (0.4, 0, 0)) for o, *_ in s.g]; ps = puffs(p.body, mat(WHITE, 0.5, 1)); hu = [0.4, 0.7, 1.0]
     def f(t):
-        s.tick(4 + t * 0.15, 0.03, 0, 0.75); past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; oh = t > 1.85; tip = ease((t - 0.2) / 1.5) * 0.5; k = 0.015 * math.sin(t * 22) * (not oh); p.pose(lid=0 if oh else 0.12, gaze=(0.9, -0.5) if oh else (-0.5, -0.7), brow=1.8 if oh else 0.4, mouth='o' if oh else 'huss' if age < 0.2 else 'flat', nod=0.08, turn=0.3 if oh else -0.12, hands=((-0.3, -0.58, 1.02 + k), (0.62, -0.34, 1.0))); hold.location = (0.62, 0.52, 1.14); hold.rotation_euler = (0.1, tip, 0); puff(ps, p.mouthpos(), age); f_ = max(0, t - 1.15); g = min(f_, 0.95); a = V((0.78, 0.4, 1.24)); sl.location = a + V((g * 0.85, -0.12 * g, -0.1 * g - max(0, g - 0.25) ** 2 * 2.6)); sl.rotation_euler = (0.1, tip + g * 1.7, 0.2); q = t / LEN; cam(V((mix(0.65, 0.5, q), -1.65, 1.62)) + sway(t), (0.24, 1, 1.38), 32, (0.1, 0.6, 1.45), 2.0)
+        s.tick(4 + t * 0.15, 0.03, 0, 0.75); past = [x for x in hu if x <= t]; age = t - past[-1] if past else 9; oh = t > 1.85; tip = ease((t - 0.2) / 1.5) * 0.5; k = 0.015 * math.sin(t * 22) * (not oh); p.pose(lid=0 if oh else 0.12, gaze=(0.9, -0.5) if oh else (-0.5, -0.7), brow=1.8 if oh else 0.4, mouth='o' if oh else 'flat' if age < 0.2 else 'flat', nod=0.08, turn=0.3 if oh else -0.12, hands=((-0.3, -0.58, 1.02 + k), (0.62, -0.34, 1.0))); hold.location = (0.62, 0.52, 1.14); hold.rotation_euler = (0.1, tip, 0); puff(ps, p.mouthpos(), age); f_ = max(0, t - 1.15); g = min(f_, 0.95); a = V((0.78, 0.4, 1.24)); sl.location = a + V((g * 0.85, -0.12 * g, -0.1 * g - max(0, g - 0.25) ** 2 * 2.6)); sl.rotation_euler = (0.1, tip + g * 1.7, 0.2); q = t / LEN; cam(V((mix(0.65, 0.5, q), -1.65, 1.62)) + sway(t), (0.24, 1, 1.38), 32, (0.1, 0.6, 1.45), 2.0)
     return f
 def crowd():
     s = Party(74, False, [(0, 16, 0, 0)], seed=3, near=-7); [phone(o, (0, -0.42, 1.0), (0.45, 0, 0)) for o, *_ in s.g]; r = random.Random(4); fly = []

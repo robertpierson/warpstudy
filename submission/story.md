@@ -8,21 +8,27 @@ I run a nonprofit that teaches AI literacy. I wanted something where the AI does
 
 ## What it does
 
-WarpStudy turns your notes into a short lesson, then a spaceship race with a black hole behind you. The black hole eats what you forget. You fly in and take it back.
+WarpStudy turns your notes into a short lesson, then a spaceship race with a black hole behind you.
 
-You guess first, before you know anything. You'll probably be wrong, and that's fine. Then you get a few cards with real examples, and your page of notes folds into a paper plane, and the plane turns into your ship.
+You guess first. You'll probably be wrong, and that's fine. Then you get a few cards with real examples, and your page of notes folds into a paper plane, and the plane turns into your ship.
 
 Every right answer flies you farther. Miss one and the black hole eats that idea and gets bigger. Clues and wrong guesses mean you fly less, but you never get knocked out. If three clues still don't help, it solves a problem like yours one step at a time, then gives you your question again.
-
-At the end you fly into the black hole. Every idea it ate comes back once with new facts, and if you get it right you pull it out. Then there's one last question that puts an idea somewhere you've never seen it.
 
 It gets hungry overnight too. Stuff you haven't used in a while drifts back toward it. Remember one and its star lights up in your sky. [This link pretends it's tomorrow](https://warpstudy.netlify.app/play.html#tomorrow).
 
 You don't pick from a list of topics. You use your own notes. Point your camera at the page, or open a PDF, a Word file or slides, and it builds the lesson and the race on your own device. If your handwriting is too messy, it tells you.
 
-Some of the lesson cards lie to you on purpose, and you have to catch it and fix it. Friends can join your party with a code, or you can send a link and they race your recorded ship. If a friend got a question you missed, it tells you who to ask.
+Some of the lesson cards lie to you on purpose, and you have to catch it and fix it. Friends can join your party with a code, or you can send a link and they race your recorded ship.
 
 It runs in your browser. No account, no ads, no tracking.
+
+## What makes it different
+
+Most study games reward what you already know. WarpStudy is built around what you got wrong.
+
+Every idea you miss feeds the black hole behind your ship. To finish, you fly into it and try to win each idea back with new facts, so memorizing the old answer won't save you. Then one last question puts an idea somewhere you've never seen it.
+
+Your mistakes aren't a penalty at the end. They are the last level.
 
 ## How we teach (and why it works)
 
@@ -56,7 +62,7 @@ An AI never decides if you're right. Code does. It knows x(3x + 2) equals 3x² +
 
 ## Accomplishments that we're proud of
 
-The launch. The page that folds into your ship has the real words from your lesson on it.
+The page that folds into your ship has your lesson's real words on it.
 
 ## What we learned
 
