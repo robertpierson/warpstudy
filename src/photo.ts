@@ -16,6 +16,8 @@ export function inkOnly(rgba: Uint8ClampedArray, w: number, h: number): Uint8Cla
   }
   return out;
 }
+/** Does the next scanned line go on with this one? On paper c, o, s, v and their kind look the same big or small, so those need a word that can't end a line of notes. */
+export const goesOn = (last: string, next: string) => /^\p{Ll}/u.test(next) && !/[.:;!?]$/.test(last) && (!/^[ckopsuvwxz]/.test(next) || /(,|\b(the|an?|of|and|or|to|is|are|from|with|by|for))$/i.test(last));
 /** A sentence that wraps on paper becomes one line again: join when a line has no end mark and the next one starts small. */
 export function unwrap(text: string): string {
   const out: string[] = [];
@@ -59,7 +61,7 @@ export async function readSheets(sheets: Sheet[], onStep: (f: number, page: numb
     const ink = inkOnly(s.data, s.w, s.h); unrule(ink, s.w, s.h); const spots = columns(ink, s.w, s.h).flatMap((c) => { const all = rows(ink, s.w, s.h, c), wide = Math.max(0, ...all.map((r) => r.x1)) - (c[1] - c[0]) * 0.14; return all.map((r) => ({ ...r, full: r.x1 > wide })); }); let full = false;
     for (const [i, r] of spots.entries()) {
       stop.throwIfAborted(); onStep((page + i / spots.length) / sheets.length, page); const l = await read(s, r); await new Promise((ok) => setTimeout(ok)); if (l.text.replace(/[^\p{L}\p{N}]/gu, '').length < 2) continue;
-      total++; if (l.sure < 0.76) { bad++; continue; } if (full && texts.length && /^\p{Ll}/u.test(l.text) && !/[.:;!?]$/.test(texts.at(-1)!)) texts.push(`${texts.pop()} ${l.text}`); else texts.push(l.text); full = r.full; for (const [w, v] of l.words) if (v < 0.8 && w.length > 2) unsure.add(w);
+      total++; if (l.sure < 0.76) { bad++; continue; } if (full && texts.length && goesOn(texts.at(-1)!, l.text)) texts.push(`${texts.pop()} ${l.text}`); else texts.push(l.text); full = r.full; for (const [w, v] of l.words) if (v < 0.8 && w.length > 2) unsure.add(w);
     } texts.push('');
   }
   const text = texts.join('\n').trim().slice(0, 20000); if (text.replace(/\W/g, '').length < 12 || bad > total * 0.5) throw new TooMessy('messy');

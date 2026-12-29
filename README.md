@@ -16,6 +16,7 @@ The front page is `index.html` and the game is `play.html`. `npm run build` make
 ## How it works
 
 - **Lesson first.** A guess before the lesson, one big idea, 3 to 5 small cards, then the race.
+- **Teach your co-pilot.** Blip is sure of everything and often wrong. You decide if Blip is right and set it straight. After a race, Blip only knows what you know. Teaching someone else is a real way to learn: in a [2009 study](https://purl.stanford.edu/zm369yx3532), eighth graders who taught a computer character spent more time learning and learned more. I read the summary of that study, not the whole paper, and this version of the idea has not been tested.
 - **A wrong guess turns into a clue.** You drop one level and keep going. The first clue is a nudge, the second is the next step, and the third gets you most of the way. None of them gives the answer.
 - **Still stuck? You get an example.** The line in the notes that explains it, then a similar problem solved one step per tap, then your own question again. The clock waits.
 - **"What went wrong?"** After a known mistake you pick from three reasons, twice a race at most. It costs nothing.
@@ -31,7 +32,10 @@ The front page is `index.html` and the game is `play.html`. `npm run build` make
 
 ## Your own notes
 
-- **Play now** makes a race out of pasted notes with no AI. It only asks what the notes say, in their own words.
+- **Scan them.** Point a camera at the page. The game finds the edges, takes the picture when you hold still, flattens it and reads it. If most of it can't be read, it says so and makes nothing up.
+- **Open a file.** PDF, Word, slides, photos or plain text. It works out a title and the questions. All of the reading happens on your device.
+
+- **Play now** makes a race out of your notes with no AI chat. It only asks what the notes say, in their own words.
 - **Use any AI chat**: copy the request, paste it into the chat you already use, and bring the reply back.
 - **Connect my AI** talks to an AI on your own computer (MoonlightC, Ollama, or any server that speaks the OpenAI style). Nothing leaves your computer.
 
@@ -41,6 +45,10 @@ I ran this for real on December 28, 2026 with a local model (qwen3.5:9b through 
 
 The hidden page at `play.html#maker` shows every check for your own notes.
 
+## Languages
+
+The menus come in 14 languages: English, Spanish, French, Portuguese, German, Italian, Vietnamese, Filipino, Russian, Arabic, Hindi, Chinese, Japanese and Korean. The ready samples are in English.
+
 ## Racing a friend
 
 The whole race is inside the link: the questions, the settings and up to 6 recorded ships. No server holds anything. A friend's run comes back as a code under 150 characters. Links have a checksum, so a cut-off one says so instead of breaking.
@@ -49,9 +57,9 @@ Live races are off until you turn them on in Settings, because players' devices 
 
 ## Ships, coins and the season
 
-Nothing you wear changes who wins, and nothing costs real money. Coins come from distance flown, a new best and fixed mistakes. They buy ships, skins, trails, beams, launch styles, victory moves and name banners: 139 things in all, drawn by code in this repository. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
+Nothing you wear changes who wins, and nothing costs real money. Coins come from distance flown, a new best and fixed mistakes. They buy ships, skins, trails, beams, launch styles, victory moves and name banners: 155 things in all, drawn by code in this repository. A few only come from the season or the daily gifts. A question already paid twice in one day pays nothing more, so repeating easy ones doesn't earn.
 
-Crates cost 200 coins. The odds are printed on the page and never change: 60% common, 28% rare, 10% epic, 2% cosmic. A test opens 100,000 of them and compares. The prize is saved before the animation starts, so skipping it is always safe.
+Crates cost 200 coins. The odds are printed on the page and never change: 42% common, 28% uncommon, 18% rare, 8% epic, 3% legendary, 1% cosmic. A test opens 100,000 of them and compares. The prize is saved before the animation starts, so skipping it is always safe.
 
 XP comes from learning, never from winning. The season has 40 levels and no end date, and the daily gift counts the days you came, so missing one loses nothing.
 
@@ -74,7 +82,8 @@ A college senior designed WarpStudy and directed Claude Code, which wrote the co
 - Real students. Nobody has used this in a class yet.
 - Real phones. Phone sizes were tested in a desktop browser.
 - Live races between two different networks. Two separate browsers on one computer found each other, raced and cheered over the real internet service.
-- Photos of real handwriting. The photo reader is made for printed or typed pages, and it was tested on a made picture of one.
+- Real handwriting through a real camera. The scanner read seven made pages (one printed, five in handwriting-style fonts, one scribble) and refused the scribble, as it should. Real handwriting is harder.
+- The menus in 13 languages other than English. AI wrote them all and no native speaker has read them. Lessons stay in the language of your notes.
 - The online helper with a real AI service. It is off, and it was tested with a pretend one.
 - A real screen reader. Keyboard play, labels and spoken messages were tested by code.
 

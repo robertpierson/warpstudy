@@ -28,6 +28,9 @@ export function runOn(s: string): string[] {
   for (const m of s.matchAll(/(?:,\s*|\s)(?:and then|and|but|so|then|y|pero)\s+/gi)) { const next = m.index! + m[0].length, rest = words(s.slice(next, next + 200)).slice(0, 5); if (words(s.slice(from, Math.min(m.index!, from + 200))).length < 4 || rest.length < 5 || !(rest.slice(1).some((w) => VERB.test(w)) || /^(the|an?|when|if|el|la|los|las|cuando)$/i.test(rest[0]))) continue; out.push(s.slice(from, m.index).trim()); from = m.index! + m[0].length; }
   return [...out, s.slice(from).trim()];
 }
+/** School verbs. "Ribosomes build proteins" is a fact, however short, and never a heading. */
+const DOES = /^(is|are|was|were|has|have|(make|build|store|hold|release|carr[yi]|produce|contain|control|protect|turn|change|convert|absorb|break|form|move|send|use|need|eat|live|cause|give|take|measure|mean|become|create|support|allow|keep|transport|digest|pump|help|lead|start|begin|happen|cover|connect|grow|equal|lose|orbit|melt|freeze|boil)(s|es|d|ed)?|held|built|made|led|won|lost|began|became|took|gave|kept|sent)$/;
+const tells = (w: string[]) => w.length > 2 && w.slice(1, -1).some((x) => DOES.test(x));
 type Fact = { line: string; head: string; prev: string; kind: 'line' | 'pair' | 'math'; a?: string; b?: string };
 /** With no heading, the notes are named after the word they use most. Never after a whole line, which would give an answer away. */
 const topWord = (facts: Fact[]) => { const n = new Map<string, number>(); for (const f of facts) for (const w of new Set(words(f.line).map((x) => x.toLowerCase()))) if (w.length > 3 && !FILLER.has(w) && !/\d/.test(w)) n.set(w, (n.get(w) ?? 0) + 1); const top = [...n].sort((a, b) => b[1] - a[1])[0]; return top && top[1] > 1 ? `My notes: ${top[0]}` : 'My notes'; };
@@ -37,14 +40,14 @@ export function readNotes(raw: string): Read {
   const put = (f: Fact) => { const k = f.line.toLowerCase().replace(/\W+/g, ' '); if (!seen.has(k)) { seen.add(k); facts.push(f); } };
   rows.forEach((row, i) => {
     if (!row) return; const bullet = /^([-*•–▪◦]|\d{1,2}[.)])\s+/.test(row), l = row.replace(/^([-*•–▪◦]|\d{1,2}[.)])\s+/, '').replace(/\*\*|__|`/g, '').replace(/^[*_~=\s]+|[*_~\s]+$/g, '').trim(); if (!l) return;
-    const next = rows.slice(i + 1).find(Boolean) ?? '', short = words(l).length <= 5 && !/[.!?,;=]$|[=–—-]/.test(l) && !bullet;
+    const next = rows.slice(i + 1).find(Boolean) ?? '', short = words(l).length <= 5 && !/[.!?,;=]$|[=–—-]/.test(l) && !bullet && !tells(words(l));
     if (/^#+\s/.test(l) || (/:$/.test(l) && words(l).length <= 12) || (short && !/:\s/.test(l) && next && (/^([-*•–▪◦]|\d{1,2}[.)])\s+/.test(next) || next.length > l.length))) { head = l.replace(/^#+\s*/, '').replace(/:$/, ''); if (!looksLikeCode(head)) { heads.push(head); title ||= head; } prev = ''; return; }
     if (SKIP.test(l)) return;
     if (/=/.test(l) && /\d/.test(l)) { const m = readMath(l); if (m !== 'none') { if (m) put({ line: l, head, prev, kind: 'math' }); return; } }
     const way = /^([\p{L}][^\d<>→=(){};]{1,48}?)\s*(?:-{1,2}>|→)\s*([^<>→=(){};]{6,200})$/u.exec(l); if (!way && looksLikeCode(l)) return;
     const p = way ?? /^([\p{L}\p{N}][^:=]{1,48}?)\s*(?::\s+|\s[-–—]\s|\s=\s)(\S.{5,200})$/u.exec(l);
     if (p && words(p[1]).length <= 5 && words(p[2]).length >= 2 && !/^(note|remember|example|important|tip|e\.g|warning|nota|ejemplo)$/i.test(p[1].trim())) { put({ line: l, head, prev, kind: 'pair', a: p[1].trim(), b: p[2].trim().replace(/[.;]$/, '') }); prev = l; return; }
-    for (const s of sentences(l).flatMap(runOn)) { const n = words(s).length; if (n >= 4 && n <= 28 && !SKIP.test(s) && !looksLikeCode(s)) put({ line: s, head, prev, kind: 'line' }); prev = s; }
+    for (const s of sentences(l).flatMap(runOn)) { const n = words(s).length; if ((n >= 4 || tells(words(s))) && n <= 28 && !SKIP.test(s) && !looksLikeCode(s)) put({ line: s, head, prev, kind: 'line' }); prev = s; }
   });
   return { text, title: (title || topWord(facts)).slice(0, 60), facts: facts.slice(0, 80), heads };
 }

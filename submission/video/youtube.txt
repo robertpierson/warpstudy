@@ -9,7 +9,7 @@ It runs in a browser, or as a Windows app. No account, no ads, no tracking.
 Play it: https://robertpierson.github.io/warpstudy/
 Code: https://github.com/robertpierson/warpstudy
 
-Made for ConstructEd 2026. I designed it and directed Claude Code, which wrote the code, the art, the music and the questions. All gameplay in the video is the real game. The star that lights up is from the game's preview, which pretends it is tomorrow: https://robertpierson.github.io/warpstudy/play.html#tomorrow The story scenes are a cartoon made in Blender: the crowd is a joke, not real users.
+Made for ConstructEd 2026. I designed it and directed Claude Code, which wrote the code, the art, the music and the questions. All gameplay in the video is the real game. The star that lights up is from the game's preview, which pretends it is tomorrow: https://robertpierson.github.io/warpstudy/play.html#tomorrow The story scenes are a cartoon made in Blender: the crowd is a joke, not real users. The voice is an AI voice (Kokoro-82M).
 
 SETTINGS
 Audience: not "made for kids" unless you decide it is. Upload captions.srt as English subtitles. Use thumbnail.png.

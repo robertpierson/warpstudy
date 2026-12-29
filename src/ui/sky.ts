@@ -44,7 +44,7 @@ const frame = (tall: boolean) => { const top = h('div', { class: `skyview${tall 
 function fly(f: Flight) {
   const { book, items } = f, { top, fit } = frame(false), box = h('div', { class: 'panel' }), got: { item: Item; right: boolean; news: ReturnType<typeof note> }[] = [], before = mySky(book), group = (id: string): Group => mySky(book).find((g) => g.id === id)!; if (!items.length) return f.back();
   const count = h('span', { class: 'dim small' }), tag = h('span', { class: 'tag' });
-  const el = h('main', { class: 'lesson recall' }, bar(f), h('h1', { class: 'sr' }, T('Still know it?')), top, h('div', { class: 'row under' }, btn(f.preview ? T('Leave the preview') : T('Menu'), f.back, 'ghost small'), tag, count), box);
+  const el = h('main', { class: 'lesson recall' }, bar(f), h('h1', { class: 'sr' }, T('Still know it?')), top, h('div', { class: 'row below' }, btn(f.preview ? T('Leave the preview') : T('Menu'), f.back, 'ghost small'), tag, count), box);
   const ask = () => {
     const item = items[got.length], { idea, q } = item, s = book.stars[idea.key], perm = deal(q.choices?.length ?? 0, q.choices?.indexOf(q.answer) ?? -1, Math.random, past), fb = h('div', { class: 'fb' }), hint = h('div', { class: 'col' }); let tries = 0, wrong = -1; talk.lang = idea.deck.lang;
     fill(tag, idea.title); fill(count, T('Question {a} of {b}', { a: got.length + 1, b: items.length })); stage.showSky([group(idea.topic)], ideasIn(idea.topic, idea.deck).findIndex((i) => i.key === idea.key));

@@ -8,10 +8,20 @@ async function ask(l, list, heat) {
   const body = { model: 'qwen3.5:9b', stream: false, think: false, format: 'json', keep_alive: '10m', options: { temperature: heat, num_ctx: 8192 }, messages: [{ role: 'system', content: `You translate short lines of a playful space racing study game for school kids into ${NAMES[l]}. Friendly, simple, natural, informal words. Keep {blanks} in braces and # signs exactly as they are. Do not translate WarpStudy, Blip, XP, AI app names or file names. "Ship" is a spaceship, "race" is a spaceship race, "notes" are school notes, "deck" is a set of questions, "beam" is light. Reply with one JSON object that has the same number keys and only the translations as values.` }, { role: 'user', content: JSON.stringify(Object.fromEntries(list.map((s, i) => [i + 1, s]))) }] };
   const r = await (await fetch('http://localhost:11434/api/chat', { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(180000) })).json(); try { return JSON.parse(r.message.content); } catch { return {}; }
 }
-for (const l of process.argv.slice(2)) {
-  const file = `tmp/lang-${l}.json`, got = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, t0 = Date.now();
-  for (const [size, heat] of [[24, 0.2], [8, 0.4], [1, 0.6]]) { const todo = keys.filter((k) => !(k in got) && !(l === 'es' && k in ES)); if (size === 1 && todo.length > 60) todo.length = 60;
+/** A second look: the model says which lines mean something else (a skipped line shifts the rest), and those are dropped and asked again one at a time. */
+async function recheck(l, got) {
+  const all = Object.entries(got).filter(([k]) => !(k in WORDS[l])), groups = Array.from({ length: Math.ceil(all.length / 30) }, (_, i) => all.slice(i * 30, (i + 1) * 30)), bad = [], run = async () => { for (let g; (g = groups.shift()); ) {
+    const body = { model: 'qwen3.5:9b', stream: false, think: false, format: { type: 'object', properties: { wrong: { type: 'array', items: { type: 'integer' } } }, required: ['wrong'] }, options: { temperature: 0, num_ctx: 8192 }, messages: [{ role: 'user', content: `Each line has a number, an English text and its ${NAMES[l]} translation. List the numbers where the translation says something clearly different from the English, for example because it belongs to another line. Style does not matter. Most lines are fine.\n${g.map(([k, v], i) => `${i + 1}. ${JSON.stringify(k)} => ${JSON.stringify(v)}`).join('\n')}` }] };
+    try { const r = await (await fetch('http://localhost:11434/api/chat', { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(120000) })).json(); for (const i of JSON.parse(r.message.content).wrong) if (g[i - 1]) bad.push(g[i - 1][0]); } catch { /* this group stays as it is */ } } };
+  await Promise.all([run(), run()]); for (const k of bad) delete got[k]; console.log(l, 'asked again:', bad.length); return bad;
+}
+const check = process.argv.includes('--check'), WORDS = JSON.parse(readFileSync('tools/words.json', 'utf8')); // words.json: the buttons and names people see most, chosen by hand
+for (const l of process.argv.slice(2).filter((x) => x !== '--check')) {
+  const file = `tmp/lang-${l}.json`, got = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, t0 = Date.now(), redo = check ? await recheck(l, got) : [];
+  for (const [size, heat] of [[24, 0.2], [8, 0.4], [1, 0.6]]) { const todo = keys.filter((k) => !(k in got) && !(l === 'es' && k in ES)); if (check && size > 1) continue; if (size === 1 && todo.length > 160) todo.length = 160;
     const groups = Array.from({ length: Math.ceil(todo.length / size) }, (_, i) => todo.slice(i * size, (i + 1) * size)), run = async () => { for (let g; (g = groups.shift()); ) { const a = await ask(l, g, heat).catch(() => ({})); g.forEach((s, i) => { const o = a[i + 1]; if (fine(s, o, l)) got[s] = o.trim().replace(/—/g, ','); }); writeFileSync(file, JSON.stringify(got)); } }; await Promise.all([run(), run()]); }
+  for (const k of redo) if (!(k in got)) console.log(l, 'left in English:', k.slice(0, 60)); 
+  if (l !== 'es') Object.assign(got, WORDS[l]);
   if (l !== 'es') writeFileSync(`src/lang/${l}.ts`, `// ${NAMES[l]}. Written by a local AI and checked only by code. No speaker has read it yet.\nexport const lines: Record<string, string> = ${JSON.stringify(got, null, 1)};\nexport const odd: [RegExp, string][] = [];\n`);
   console.log(l, `${Object.keys(got).length} of ${keys.length}`, Math.round((Date.now() - t0) / 1000) + 's');
 }

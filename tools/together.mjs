@@ -1,10 +1,10 @@
 // Two separate browsers fly one race together over the real internet. node --experimental-strip-types --no-warnings tools/together.mjs [address]
-import { chromium } from '@playwright/test'; import { answer, save } from '../tests/e2e/help.ts';
+import { chromium } from '@playwright/test'; import { answer, sample, save } from '../tests/e2e/help.ts';
 const base = process.argv[2] ?? 'http://127.0.0.1:5199/', t0 = Date.now(), log = (s) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', s), bs = await Promise.all([0, 1].map(() => chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] })));
 const open = async (b, name) => { const c = await b.newContext({ viewport: { width: 1366, height: 768 } }), p = await c.newPage(); p.setDefaultTimeout(20000); await p.addInitScript(([s]) => { if (!localStorage.getItem('warpstudy.v1')) localStorage.setItem('warpstudy.v1', s); }, [save({ name, set: { mute: true, live: true, quick: true } })]); p.on('pageerror', (e) => log(name + ' PAGE ERROR ' + e.message)); return p; };
 let ok = true; const need = (c, s) => { ok &&= !!c; log((c ? 'ok   ' : 'FAIL ') + s); };
 try {
-  const a = await open(bs[0], 'Ana'), b = await open(bs[1], 'Ben'); await a.goto(base + 'play.html'); await a.getByRole('button', { name: 'Friends', exact: true }).click(); await a.getByRole('button', { name: 'Start a live race' }).click();
+  const a = await open(bs[0], 'Ana'), b = await open(bs[1], 'Ben'); await a.goto(base + 'play.html'); await sample(a); await a.getByRole('button', { name: 'Invite a friend' }).first().click(); await a.getByRole('button', { name: 'Start a party' }).click();
   const link = await a.getByLabel('The link').inputValue(); await b.goto(base + 'play.html' + link.slice(link.indexOf('#'))); await b.getByRole('button', { name: 'I know this. Go to the race' }).click(); await b.waitForTimeout(6000); need(await a.getByText('Here now: Ben').count() === 0, 'the link alone connects no one'); await b.getByRole('button', { name: 'Join the live race' }).click(); log('both in the lobby');
   await a.getByText('Here now: Ben').waitFor({ timeout: 40000 }); await b.getByText('Here now: Ana').waitFor(); log('they see each other'); await a.screenshot({ path: 'tmp/live-lobby.png' });
   for (const p of [a, b]) { await p.getByRole('button', { name: 'Launch', exact: true }).click(); await p.locator('.race').waitFor(); }

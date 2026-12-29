@@ -160,5 +160,15 @@ Then random players flew 37 races through the real screens at three sizes. No cr
 |---|---|
 | The right answer was second on four of the five questions in the first lesson, in the same place every time | The order is new each time a page opens, and the right answer never sits in one place three times running. The race was already even: over 1,071 test races each place came up about equally often |
 | The race settings were a long page after you had already pressed Play | They are on the menu, next to your ship: topic, length, difficulty, level, clock and your guess. Play starts right away |
-| Reading a photo of your notes was hidden inside "Use my notes" | "Scan my notes" is a big button under Play |
+| Scanning wanted a photo file, and guessed at messy writing | A live camera finds the page, takes the picture by itself, and says so when it can't read it |
 | The front page's four sample questions always showed answers in the same order | They move too |
+| The game opened on ready topics, not on your notes | The lobby asks for your notes first. Samples are one small button |
+| The shop looked like a locker | A daily shop with six rarities that go in order, and a clock until the next one |
+| Daily gifts were dull, and ships were all named alike | Things you can only get from gifts or the season, and a name for each ship, like XR-7 Swiftwing |
+| Friends had its own page, and settings were thin | Three party places in the lobby with an invite button. Settings fill the screen, in eight parts |
+| There was no first visit | A name, a grade that sets the difficulty, and a first paint job. All of it can be skipped |
+| Menus came in two languages | 14, written by an AI on this computer and not yet read by native speakers |
+| The question box covered too much of the race | It is smaller and sits lower |
+| The music sounded like a speech was coming | Bouncy arcade music |
+| A strange beam came out of the ship at the end | The ship dashes through a tear at the edge instead |
+| It was good, but not something kids would pick | Blip, a co-pilot who is sure and often wrong. You teach it |

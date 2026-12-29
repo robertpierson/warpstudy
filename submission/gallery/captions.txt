@@ -1,10 +1,10 @@
 cover.png       Cover: the page of notes, halfway to being a ship.
-1-menu.png      The menu. Nothing starts until you choose.
+1-menu.png      The lobby. It asks for your notes, and nothing starts until you press Play.
 2-lesson.png    A lesson card. A wrong choice explains itself.
 3-calculus.png  Typing real math. The game shows what it read.
 4-race.png      Racing your own best run.
 5-example.png   Still stuck? The line in the notes, then one like it, solved a step at a time.
-6-edge.png      The beam at the edge of the universe.
+6-edge.png      The edge of the universe.
 7-results.png   What you understand now comes first. A fixed idea gets the crew cheering.
 8-sky.png       Still know it on another day? Its star lights. This is the preview, which pretends it is tomorrow.
 fold.gif        The page folding into the ship.

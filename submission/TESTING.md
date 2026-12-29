@@ -3,7 +3,8 @@
 No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safari, on a computer or a phone.
 
 1. **Open** https://robertpierson.github.io/warpstudy/play.html
-2. **Give it notes.** Press **Upload my notes** and open a file, scan a page, or paste a few lines. No notes with you? Press **Try a sample**, or paste this:
+   The first visit asks for a nickname and grade. **Skip setup** goes straight in.
+2. **Give it notes.** Press **Upload my notes** and open a PDF, Word file, slides or photo, scan a page with your camera, or paste a few lines. No notes with you? Press **No notes with you? Try a sample**, or paste this and press **Play now**:
 
    ```
    Mitochondria: release energy from sugar
@@ -13,7 +14,7 @@ No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safa
    Ribosome: builds proteins
    Vacuole: stores water and food
    ```
-3. **Pick a mode** in the lobby (Quick flight is the shortest) and press **Play**. New notes open with a short lesson first. You can skip it.
+3. **Pick a mode** in the lobby (Quick flight is the shortest) and press **Play**. New notes open with a short lesson first. Near the end of it, Blip the co-pilot says something with great confidence. Decide if it is right.
 4. **Get a question wrong on purpose.** The answer isn't given away. You get a clue, then a worked example, and the idea comes back later in the race with new facts.
 5. **Finish the race.** The results page says which ideas you knew, which you fixed, and which are still shaky.
 6. **See everything.** In the **Hangar**, tick **Unlock everything for this visit** to try every ship, color and trail without earning them.
@@ -25,4 +26,5 @@ No account, no install, no key. Works in a current Chrome, Edge, Firefox or Safa
 - Racing a friend works by sending a link. Live races are off until you turn them on.
 - To see what a later day looks like without waiting, open https://robertpierson.github.io/warpstudy/play.html#tomorrow
 - A Windows download is on the project's GitHub Releases page.
+- The menus come in 14 languages, under **Settings**. An AI translated them and no native speaker has checked them.
 - Not tested with real students yet. Lessons made by AI can be wrong, so there is a **This question is wrong** button after every answer.

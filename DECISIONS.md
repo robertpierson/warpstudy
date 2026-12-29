@@ -2,7 +2,7 @@
 - Name: WarpStudy, no NAME.txt found.
 - PROMPT.md stays out of git: it is a private brief. goal-command.txt was in Downloads, copied nowhere.
 - Pixel scene is three.js for ships plus one CPU-drawn palette layer for the dock, trails and particles. Same 32 colors, far less code than meshes for everything.
-- Packages: vite, typescript, vitest, @playwright/test, @axe-core/playwright, three, @types/three (types for three), tesseract.js, @tesseract.js-data/eng, trystero. ffmpeg was already installed.
+- Packages: vite, typescript, vitest, @playwright/test, @axe-core/playwright, three, @types/three (types for three), tesseract.js, @tesseract.js-data/eng, trystero. ffmpeg was already installed. (tesseract.js was removed later, see the last section.)
 - From Daily Digs I borrow two ideas, redrawn: the crate that rattles harder for rarer things, and tapping a character for its own move.
 - Decks from an outside AI pass a stricter check than the ready topics: a pick-one question with a number for its answer needs proof too, and a typed answer must be 3 words or fewer and appear in the notes. Nobody can guess a typed answer that was never taught.
 - The local model is given one note line per question, least-used line first. Before that it wrote the same question over and over. A failed question is tried once more with the reason, then dropped.
@@ -57,3 +57,14 @@
 - "Call your flight" pays nothing and is not sent in links. A missed "Call it" goes first in the fix-it lap and first in the next day's flight. It changes the order, never which ideas come back or what they pay.
 - The 43 new world questions were given to a local model (qwen3.5:9b) without the answers. Its worked answers matched ours on 42. On the potted plant it said carbon dioxide comes in through the roots, which is wrong, so that question stayed. The first comparison marked 20 as different, but 19 of those were answers it had worked out right and then left out of the answer box. I read all 20 by hand.
 - The menu is the lobby. Pick a topic there, set the race there, press Play. A topic you have not studied opens its lesson first. The launch pad page is still there after a lesson and for friend races, with the same settings block. On a phone the settings fold into one line.
+
+## The scanner, the languages and the new video
+
+- onnxruntime-web and pdfjs-dist were added. The first runs the letter-reading model in the browser, the second opens PDF notes. Both files are served from this site, so nothing is fetched from elsewhere while someone plays.
+- tesseract.js and its English data were removed. On handwriting-style pages it read far worse than PP-OCRv5, and it was bigger.
+- A handwriting model (TrOCR) was tried first and dropped: every web version of it gave nonsense here.
+- The scanner skips a line it is less than 76% sure about, and refuses the page when more than half the lines are like that. A wrong fact in a lesson is worse than a missing one.
+- Word and slides are opened with our own small unzip, so there was no need for another package.
+- The menus were translated on this computer by qwen3.5:9b. Code checked that every blank, number mark and name survived. About 25 of the Spanish lines were corrected by hand. Nobody who speaks the other languages has read them, and the README says so.
+- Blip was added because kids asked to teach tend to take it more seriously than kids asked to study. The study behind that is linked in the README. It gives no score.
+- The video's voice is Kokoro-82M, run on this computer. Its usual text-to-sound step uses eSpeak NG, which is GPL, so misaki alone does that step instead. None of it is in the game.

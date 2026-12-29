@@ -18,7 +18,9 @@ What you missed comes back once in a fix-it lap, with new facts. Then one last q
 
 On another day, "Still know it?" brings your ideas back. Remember one and its star lights up in your sky. You can see that now: [this link pretends it is tomorrow](https://robertpierson.github.io/warpstudy/play.html#tomorrow).
 
-There are nine ready topics, from adding past ten to derivatives. You can also paste your own notes, and the game builds a lesson and a race from them with no AI at all. Send a friend a link and they race your recorded ship. If they got a question you missed, your results say who to ask.
+It starts with your notes. Point your camera at the page, or open a PDF, a Word file or slides, and the game builds a lesson and a race from them on your own device. If your handwriting is too messy, it says so instead of guessing. There are nine samples too, from adding past ten to derivatives.
+
+You also get a co-pilot, Blip, who is very sure and often wrong. You have to set Blip straight, because explaining something is a good way to find out if you know it. Send a friend a link and they race your recorded ship. If they got a question you missed, your results say who to ask.
 
 It runs in a browser, or as a Windows app. No account, no ads, no tracking.
 
@@ -44,7 +46,7 @@ These methods have evidence behind them. The game itself has not been tested wit
 
 I designed the game and directed Claude Code, which wrote the code, the art, the music and the questions.
 
-It is plain TypeScript. The ships are real 3D shapes drawn very small in 32 colors, so they look like pixel art but can still turn and fold. All the words are normal HTML, so a keyboard can reach them. The story in the video was built by a script in Blender.
+It is plain TypeScript. The ships are real 3D shapes drawn very small in 32 colors, so they look like pixel art but can still turn and fold. All the words are normal HTML, so a keyboard can reach them. The story in the video was built by a script in Blender, and the voice is a free AI voice.
 
 An AI never decides if you are right. Code does. It knows x(3x + 2) equals 3x² + 2x because it compares them at 18 points.
 
@@ -65,7 +67,7 @@ A race is a good reason to answer a question, but only if a mistake doesn't end 
 ## How we tested it
 
 - AI models solved 459 ready questions without seeing our answers. All but one matched, and there the model was wrong. Loose wording was rewritten, and a few questions have changed since.
-- 469 automatic tests cover the rules. Another 64 play the real game in a browser.
+- 480 automatic tests cover the rules. Another 66 play the real game in a browser.
 - In a simulation, a clearly better player wins 88% of races, and missing on purpose wins 8%. These are computer players with guessed skill.
 
 Real students have not tested it yet. That is the biggest thing missing.
