@@ -68,7 +68,7 @@
 - The menus were translated on this computer by qwen3.5:9b. Code checked that every blank, number mark and name survived. About 25 of the Spanish lines were corrected by hand. Nobody who speaks the other languages has read them, and the README says so. A review found the Filipino live race warning saying "if you leave" where it meant "if you join", so privacy, consent, saving and deleting lines now stay English in those twelve languages, and a test keeps it that way.
 - Blip was added because kids asked to teach tend to take it more seriously than kids asked to study. The study behind that is linked in the README. It gives no score.
 - The video's voice is Kokoro-82M, run on this computer. Its usual text-to-sound step uses eSpeak NG, which is GPL, so misaki alone does that step instead. None of it is in the game.
-- **The video is 2:41, not about 2 minutes.** The spoken jokes need the time. The test for its length now allows up to 3 minutes. I could not read the contest's own limit (Devpost refuses automated visits), so SUBMIT.md says to check it.
+- **The video is 2:40, not about 2 minutes.** The spoken jokes need the time. The test for its length now allows up to 3 minutes. I could not read the contest's own limit (Devpost refuses automated visits), so SUBMIT.md says to check it.
 - **The black hole.** The game was a quiz race like others, so forgetting became the villain. It uses the review dates the game already kept, and it changes no scores.
 - Blip, the season, skins, beams, launch styles, victory moves and banners were removed to keep the game simple. Each ship has its own colors now.
 - Party codes are 12 letters and numbers. A shorter one would be easier to type, and also easier for a stranger to guess.

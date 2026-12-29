@@ -1,135 +1,139 @@
 1
-00:00:00,700 --> 00:00:03,940
-Friday night. Everyone was at the party.
+00:00:00,600 --> 00:00:03,440
+Friday night. The whole town is at the party.
 
 2
-00:00:05,700 --> 00:00:08,050
-I was not. I had a worksheet.
+00:00:05,500 --> 00:00:07,510
+I'm in here. With my notes.
 
 3
-00:00:08,100 --> 00:00:09,840
-Forty questions.
+00:00:07,800 --> 00:00:10,770
+I read them six times. I remember the font.
 
 4
-00:00:10,400 --> 00:00:16,150
-The usual plan is to paste it into an AI, get a wall of text, and forget all of it.
+00:00:11,000 --> 00:00:14,880
+So instead of studying, I stayed up all night building a thing that makes me study.
 
 5
-00:00:16,200 --> 00:00:20,220
-So I did the calm, normal thing. I built it a spaceship.
+00:00:16,300 --> 00:00:18,310
+I have not blinked since Tuesday.
 
 6
-00:00:21,300 --> 00:00:24,620
-This is WarpStudy. Please remain seated.
+00:00:21,100 --> 00:00:26,240
+This is WarpStudy. A black hole eats what you forget. So you fly in and steal it back.
 
 7
-00:00:26,567 --> 00:00:30,357
-You show it your notes. It finds the page and reads it.
+00:00:26,467 --> 00:00:30,077
+Show it your notes. Your real ones. It reads them right off the page.
 
 8
-00:00:30,600 --> 00:00:34,483
-If your handwriting is a crime scene, it says so. Politely.
+00:00:30,300 --> 00:00:33,483
+If your handwriting looks like a spider fell down the stairs, it tells you.
 
 9
-00:00:34,533 --> 00:00:39,650
-Your notes become a lesson and a race. No account. I don't want to know you.
+00:00:33,533 --> 00:00:38,383
+Boom. Your notes are a lesson and a race. No account. I don't want your email, bro.
 
 10
-00:00:39,700 --> 00:00:43,390
-First, you guess. You will be wrong. That is the plan.
+00:00:38,433 --> 00:00:43,593
+You guess first. You'll probably be wrong. That's fine. I was wrong, and I made it.
 
 11
-00:00:45,933 --> 00:00:50,883
-Then it explains, in small pieces. Like feeding a very tired duck.
+00:00:46,133 --> 00:00:50,233
+Then it explains it like it's 3 a.m. and you have one brain cell left.
 
 12
-00:00:50,933 --> 00:00:55,883
-This is Blip, your co-pilot. Blip is confident. Blip is not correct.
+00:00:50,733 --> 00:00:54,473
+Then it shows you an answer. Sometimes it's lying. Right to your face.
 
 13
-00:00:56,200 --> 00:01:00,040
-You have to teach it. Yes, it's a trick. You're learning.
+00:00:54,800 --> 00:00:57,750
+So you fix it, and you feel like the smartest person alive.
 
 14
-00:01:02,200 --> 00:01:07,750
-Then the notes fold into a ship. I don't make the rules. Actually, I made all of them.
+00:00:59,900 --> 00:01:04,483
+Then your notes turn into a paper plane, and the plane turns into a ship. I was very tired.
 
 15
-00:01:07,800 --> 00:01:13,030
-Right answers fly you farther. Speed scores nothing. Slow down, Dave.
+00:01:04,533 --> 00:01:08,333
+Right answers fly you farther. Going fast gets you nothing. So chill.
 
 16
-00:01:13,500 --> 00:01:15,483
-Now, a wrong answer.
+00:01:08,833 --> 00:01:11,783
+Miss one, and a black hole eats it. Watch me mess this up.
 
 17
-00:01:15,533 --> 00:01:20,793
-No explosion. It just asks what happened. Like a very small therapist.
+00:01:11,833 --> 00:01:15,713
+It doesn't yell. It just asks what happened. Way nicer than my group chat.
 
 18
-00:01:21,133 --> 00:01:23,953
-Then you get a clue, and you go again.
+00:01:16,033 --> 00:01:18,383
+You get a clue, and you run it back.
 
 19
-00:01:26,433 --> 00:01:29,763
-Get there, and you reach the edge of the universe.
+00:01:21,333 --> 00:01:23,963
+Keep going, and you hit the edge of the universe.
 
 20
-00:01:32,300 --> 00:01:34,070
-With percentages.
+00:01:26,500 --> 00:01:27,970
+Using percentages!
 
 21
-00:01:35,333 --> 00:01:39,403
-What you missed comes back, with new numbers. It remembers.
+00:01:29,533 --> 00:01:33,143
+The black hole ate the one I missed. So I fly in and take it back.
 
 22
-00:01:39,633 --> 00:01:41,673
-It always remembers.
+00:01:33,833 --> 00:01:35,623
+Give it back, you space donut!
 
 23
-00:01:52,367 --> 00:01:57,147
-There is a shop. It does not take real money. We are terrible at business.
+00:01:46,567 --> 00:01:50,307
+There's a shop, and it can't take real money. I am so bad at business.
 
 24
-00:02:01,000 --> 00:02:07,800
-Then it asks again another day, because brains delete things. That's not an insult. That's Tuesday.
+00:01:55,500 --> 00:01:59,470
+Bring your friends. Pick a ship. Play in fourteen languages. I told you I didn't sleep.
 
 25
-00:02:09,300 --> 00:02:12,120
-One bored guy at the party tried it.
+00:02:01,467 --> 00:02:05,157
+It comes back another day, because your brain deletes stuff while you sleep. Rude.
 
 26
-00:02:15,400 --> 00:02:17,450
-He has a favorite ship now.
+00:02:06,667 --> 00:02:09,447
+Meanwhile, one bored guy at the party opens it.
 
 27
-00:02:17,500 --> 00:02:19,320
-Then the DJ.
+00:02:11,567 --> 00:02:13,087
+He's locked in.
 
 28
-00:02:21,000 --> 00:02:23,020
-Then the pizza guy.
+00:02:15,467 --> 00:02:17,457
+The DJ. Locked in.
 
 29
-00:02:24,200 --> 00:02:25,850
-Then everyone.
+00:02:17,767 --> 00:02:19,987
+The pizza guy. Also locked in.
 
 30
-00:02:25,900 --> 00:02:28,540
-Okay. That part is a cartoon.
+00:02:20,667 --> 00:02:22,677
+Everybody. Locked in!
 
 31
-00:02:30,700 --> 00:02:31,600
-(knock, knock)
+00:02:23,267 --> 00:02:25,677
+Okay, that part's fake. It's a cartoon.
 
 32
-00:02:31,700 --> 00:02:33,000
-You coming out?
+00:02:27,267 --> 00:02:28,117
+(knock, knock)
 
 33
-00:02:33,400 --> 00:02:34,960
-One more race.
+00:02:28,167 --> 00:02:29,487
+Yo, you coming out?
 
 34
-00:02:36,700 --> 00:02:41,810
-WarpStudy. It's free. The worksheet didn't get shorter. I just stopped minding.
+00:02:30,267 --> 00:02:31,527
+One more race.
+
+35
+00:02:33,367 --> 00:02:36,317
+WarpStudy. It's free. I'm going to sleep now.
